@@ -1,0 +1,49 @@
+import React from "react";
+import { Supplier } from "./types";
+
+interface Props {
+  item: Supplier;
+}
+
+export default function SupplierRow({ item }: Props) {
+  return (
+    <tr>
+      <td>{item.cuit}</td>
+      <td>{item.name}</td>
+      <td>{item.street}</td>
+      <td>{item.number}</td>
+      <td>{item.town}</td>
+      <td>{item.state}</td>
+      <td>{item.zip}</td>
+      <td>{item.tax}</td>
+      <td>{item.condition}</td>
+      <td>{item.date_updated}</td>
+      <td>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-info"
+          data-bs-toggle="modal"
+          data-bs-target="#createRetention"
+        >
+          <i className="fa-solid fa-file-invoice-dollar"></i>
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-warning"
+          data-bs-toggle="modal"
+          data-bs-target="#updateSupplier"
+        >
+          <i className="fa-solid fa-pencil"></i>
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-danger"
+          data-bs-toggle="modal"
+          data-bs-target="#deleteSupplier"
+        >
+          <i className="fa-solid fa-trash"></i>
+        </button>
+      </td>
+    </tr>
+  );
+}
