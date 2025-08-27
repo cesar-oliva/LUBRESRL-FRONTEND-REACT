@@ -1,10 +1,10 @@
-import React, { useState } from "react";
-import SuppliersHeader from "./SuppliersHeader";
-import SuppliersTable, { Supplier } from "./SuppliersTable";
-import AddSupplierModal from "./modals/AddSupplierModal";
-import DeleteSupplierModal from "./modals/DeleteSupplierModal";
-import UploadSupplierModal from "./modals/UploadSupplierModal";
-import SearchSupplierModal from "./modals/SearchSupplierModal";
+import { useState } from "react";
+import SuppliersHeader from "../components/SuppliersHeader";
+import SuppliersTable, { Supplier } from "../components/SuppliersTable";
+import AddSupplierModal from "../components/modals/AddSupplierModal";
+import DeleteSupplierModal from "../components/modals/DeleteSupplierModal";
+import UploadSupplierModal from "../components/modals/UploadSupplierModal";
+import SearchSupplierModal from "../components/modals/SearchSupplierModal";
 
 export default function SuppliersPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -12,7 +12,7 @@ export default function SuppliersPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
-  const [selectedSupplierId, setSelectedSupplierId] = useState<number | null>(null);
+  const [selectedSupplierCuit, setSelectedSupplierCuit] = useState<string | null>(null);
 
   // Agregar proveedor
   const handleAddSupplier = (newSupplier: Supplier) => {
@@ -21,13 +21,13 @@ export default function SuppliersPage() {
   };
 
   // Eliminar proveedor
-  const handleDeleteSupplier = (id: number) => {
-    setSuppliers(suppliers.filter((s) => s.id !== id));
+  const handleDeleteSupplier = (cuit: string) => {
+    setSuppliers(suppliers.filter((s) => s.cuit !== cuit));
   };
 
   // Abrir modal eliminar
-  const openDeleteModal = (id: number) => {
-    setSelectedSupplierId(id);
+  const openDeleteModal = (cuit: string) => {
+    setSelectedSupplierCuit(cuit);
     setShowDeleteModal(true);
   };
 
@@ -65,17 +65,27 @@ export default function SuppliersPage() {
       )}
 
       {/* Delete Supplier Modal */}
-      {showDeleteModal && selectedSupplierId !== null && (
+      {showDeleteModal && selectedSupplierCuit !== null && (
         <>
-          <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={() => setShowDeleteModal(false)} />
-          <div className="modal fade show" style={{ display: "block", zIndex: 1050 }} tabIndex={-1} role="dialog" aria-modal="true">
+          <div
+            className="modal-backdrop fade show"
+            style={{ zIndex: 1040 }}
+            onClick={() => setShowDeleteModal(false)}
+          />
+          <div
+            className="modal fade show"
+            style={{ display: "block", zIndex: 1050 }}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+          >
             <DeleteSupplierModal
               message="¿Estás seguro que querés eliminar este proveedor?"
               onCancel={() => setShowDeleteModal(false)}
               onDelete={() => {
-                handleDeleteSupplier(selectedSupplierId);
+                handleDeleteSupplier(selectedSupplierCuit);
                 setShowDeleteModal(false);
-                setSelectedSupplierId(null);
+                setSelectedSupplierCuit(null);
               }}
             />
           </div>

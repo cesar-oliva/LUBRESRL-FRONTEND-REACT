@@ -1,11 +1,11 @@
-import React from "react";
-import { Supplier } from "./types";
+import { Supplier } from "../types/supplier";
 
 interface Props {
   item: Supplier;
+  onDelete: (cuit: string) => void;
 }
 
-export default function SupplierRow({ item }: Props) {
+export default function SupplierRow({ item, onDelete }: Props) {
   return (
     <tr>
       <td>{item.cuit}</td>
@@ -40,6 +40,7 @@ export default function SupplierRow({ item }: Props) {
           className="btn btn-sm btn-outline-danger"
           data-bs-toggle="modal"
           data-bs-target="#deleteSupplier"
+          onClick={() => onDelete(item.cuit)}
         >
           <i className="fa-solid fa-trash"></i>
         </button>

@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import $ from "jquery";
 import "datatables.net-bs5";
 import "datatables.net-responsive-bs5";
@@ -20,9 +20,10 @@ export interface Supplier {
 
 interface Props {
   suppliers: Supplier[];
+  onDelete: (cuit: string) => void;
 }
 
-export default function SuppliersTable({ suppliers }: Props) {
+export default function SuppliersTable({ suppliers, onDelete }: Props) {
   useEffect(() => {
     if (suppliers.length > 0) {
       const table = $("#datatable_Suppliers").DataTable({
@@ -47,7 +48,7 @@ export default function SuppliersTable({ suppliers }: Props) {
           aria: {
             sortAscending: ": activar para ordenar la columna ascendente",
             sortDescending: ": activar para ordenar la columna descendente",
-          },
+          } as any 
         },
       });
 
@@ -80,7 +81,7 @@ export default function SuppliersTable({ suppliers }: Props) {
       </thead>
       <tbody>
         {suppliers.map((s) => (
-          <SupplierRow key={s.id} item={s} />
+          <SupplierRow key={s.cuit} item={s} onDelete={onDelete} />
         ))}
       </tbody>
     </table>

@@ -1,0 +1,50 @@
+.notfound-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background-color: var(--bg-color-light);
+  text-align: center;
+  padding: 1rem;
+}
+
+.notfound-content {
+  max-width: 500px;
+}
+
+.notfound-title {
+  font-size: 8rem;
+  font-weight: bold;
+  color: var(--bg-color-black);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.homer-img {
+  width: 150px;
+  height: auto;
+  transform: rotate(15deg);
+  margin: 0 10px;
+}
+
+
+.notfound-message {
+  font-size: 1.5rem;
+  color: var(--bg-color-text);
+  margin: 20px 0;
+}
+
+.back-home {
+  padding: 10px 20px;
+  background-color: var(--bg-color-green);
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.back-home:hover {
+  background-color: #008037;
+}

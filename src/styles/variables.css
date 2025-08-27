@@ -1,0 +1,26 @@
+:root {
+  /*===== Color palette =====*/
+  --bg-color-green: #00AF41;
+  --bg-color-black: #000000;
+  --bg-color-blue: #0091D2;
+  --bg-color-brown: #B8876E;
+  --bg-color-white: #ffffff;
+  --bg-color-sidebar: #fff;
+  --bg-color-text: #707070;
+  --bg-color-toggle: #DDD;
+  --bg-color-body: #E4E9F7;
+  --bg-color-light: #F6F5FF;
+}
+
+.dark-theme {
+  --bg-color-green: #00AF41; 
+  --bg-color-black: #ffffff; 
+  --bg-color-blue: #4AB8FF;  
+  --bg-color-brown: #A67C52; 
+  --bg-color-white: #121212; 
+  --bg-color-sidebar: #1E1E1E; 
+  --bg-color-text: #CCCCCC; 
+  --bg-color-toggle: #555555;
+  --bg-color-body: #121212; 
+  --bg-color-light: #333333;
+}
