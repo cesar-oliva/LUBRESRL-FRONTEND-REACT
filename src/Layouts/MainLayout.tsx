@@ -1,7 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { useState } from "react";
-import Header from "../components/Header";
 import "../styles/MainLayout.css";
 
 export default function MainLayout() {

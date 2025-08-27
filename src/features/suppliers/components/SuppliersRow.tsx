@@ -1,7 +1,7 @@
-import { Supplier } from "../types/supplier";
+import SupplierTypes from "../types/supplier";
 
 interface Props {
-  item: Supplier;
+  item: SupplierTypes;
   onDelete: (cuit: string) => void;
 }
 
@@ -12,10 +12,10 @@ export default function SupplierRow({ item, onDelete }: Props) {
       <td>{item.name}</td>
       <td>{item.street}</td>
       <td>{item.number}</td>
-      <td>{item.town}</td>
-      <td>{item.state}</td>
-      <td>{item.zip}</td>
-      <td>{item.tax}</td>
+      <td>{item.phone}</td>
+      <td>{item.email}</td>
+      <td>{item.website}</td>
+      <td>{item.contact_person}</td>
       <td>{item.condition}</td>
       <td>{item.date_updated}</td>
       <td>

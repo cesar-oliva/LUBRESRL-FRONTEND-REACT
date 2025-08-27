@@ -104,3 +104,35 @@
   margin: 0 auto;       /* Centra horizontalmente */
 }
 
+.submenu-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.submenu-toggle {
+  justify-content: flex-start; /* Alinea íconos a la izquierda */
+  gap: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.submenu-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%; /* ocupa el espacio restante para alinear el texto a la izquierda y la flecha a la derecha */
+}
+
+.submenu-items {
+  padding-left: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.submenu-text {
+  font-size: 0.9rem;
+  color: var(--bg-color-text);
+}

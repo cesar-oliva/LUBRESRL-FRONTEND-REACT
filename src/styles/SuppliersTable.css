@@ -1,0 +1,11 @@
+/* src/styles/SuppliersTable.css */
+#datatable_Suppliers th, #datatable_Suppliers td {
+  text-align: left;         /* Centra horizontalmente */
+  vertical-align: middle;     /* Centra verticalmente */
+}
+
+/* Opcional: que los títulos no se rompan y anchos automáticos */
+#datatable_Suppliers th {
+  white-space: nowrap;
+  width: auto;
+}

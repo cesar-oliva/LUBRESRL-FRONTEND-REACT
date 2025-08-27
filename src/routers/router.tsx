@@ -4,7 +4,7 @@ import Home from "../pages/Home";
 import About from "../pages/About";
 import Contact from "../pages/Contact";
 import Dashboard from "../pages/Dashboard";
-import ProtectedRoute from "../router/ProtectedRoute";
+import ProtectedRoute from "./ProtectedRoute";
 import SupplierPage from "../features/suppliers/pages/SuppliersPage";
 import NotFound from "../pages/NotFound";
 

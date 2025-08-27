@@ -1,21 +1,51 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import SuppliersHeader from "../components/SuppliersHeader";
-import SuppliersTable, { Supplier } from "../components/SuppliersTable";
+import SuppliersTable from "../components/SuppliersTable";
+import SupplierTypes from "../types/supplier";
 import AddSupplierModal from "../components/modals/AddSupplierModal";
 import DeleteSupplierModal from "../components/modals/DeleteSupplierModal";
 import UploadSupplierModal from "../components/modals/UploadSupplierModal";
 import SearchSupplierModal from "../components/modals/SearchSupplierModal";
+import { fetchSuppliers } from "../../../apis/supplier";
+import { getApiBaseUrl } from "../../../apis"; 
+import useTenant from '../../../hooks/useTenant';
 
 export default function SuppliersPage() {
-  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const tenant = useTenant(); // ✅ Aquí sí se puede usar
+
+  const [suppliers, setSuppliers] = useState<SupplierTypes[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedSupplierCuit, setSelectedSupplierCuit] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadSuppliers = async () => {
+      try {
+        const url = `${getApiBaseUrl(tenant!)}/supply/suppliers`;
+        const data = await fetchSuppliers(url);
+        setSuppliers(data);
+      } catch (err) {
+        console.error("Error al obtener proveedores:", err);
+        setError("No se pudieron cargar los proveedores.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (tenant) {
+      loadSuppliers();
+    } else {
+      setError("No se detectó el tenant.");
+      setLoading(false);
+    }
+  }, [tenant]); // ⬅️ también lo agregamos como dependencia
 
   // Agregar proveedor
-  const handleAddSupplier = (newSupplier: Supplier) => {
+  const handleAddSupplier = (newSupplier: SupplierTypes) => {
     setSuppliers([...suppliers, { ...newSupplier, id: suppliers.length + 1 }]);
     setShowAddModal(false);
   };
@@ -52,7 +82,10 @@ export default function SuppliersPage() {
         onSearch={() => setShowSearchModal(true)}
       />
 
-      <SuppliersTable suppliers={suppliers} onDelete={openDeleteModal} />
+      {loading && <p>Cargando proveedores...</p>}
+      {error && <p>{error}</p>}
+
+      {!loading && !error && <SuppliersTable suppliers={suppliers} onDelete={openDeleteModal} />}
 
       {/* Add Supplier Modal */}
       {showAddModal && (
