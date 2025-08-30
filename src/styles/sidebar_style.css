@@ -1,3 +1,12 @@
+/* Valores por defecto (modo claro) */
+:root {
+  --bg-color-sidebar: #2c3e50; /* tu color original */
+  --bg-color-text: #ecf0f1;
+  --bg-color-green: #27ae60;
+  --bg-color-toggle: rgba(255, 255, 255, 0.1);
+  --bg-color-blue: #3498db;
+}
+
 .sidebar {
   width: 220px;
   height: 100vh;
@@ -157,4 +166,121 @@
 .btn-logout:hover {
   background-color: var(--bg-color-toggle);
   color: var(--bg-color-green);
+}
+
+/* Sidebar Dark Mode Toggle */
+.mode {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 15px;
+  margin-top: auto; /* Siempre abajo */
+  cursor: pointer;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.moon-sun {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon {
+  font-size: 1.5rem;
+  transition: 0.3s;
+  color: #f1c40f; /* default color sun */
+}
+
+.icon.moon {
+  color: #f39c12;
+}
+
+.mode-text {
+  flex: 1;
+  margin-left: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--bg-color-text);
+}
+
+.toggle-switch {
+  position: relative;
+  height: 22px;
+  width: 44px;
+  border-radius: 25px;
+  background: var(--bg-color-blue);
+  flex-shrink: 0;
+  transition: 0.3s;
+}
+
+.switch {
+  content: '';
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  top: 50%;
+  left: 2px;
+  transform: translateY(-50%);
+  background: var(--bg-color-sidebar);
+  transition: 0.3s;
+}
+
+/* Dark Mode Styles */
+body.dark {
+  --bg-color-sidebar: #1e1e2f;
+  --bg-color-text: #eee;
+  --bg-color-blue: #2980b9;
+}
+
+/* Transiciones suaves */
+body {
+  transition: background 0.3s, color 0.3s;
+}
+
+.sidebar-link.mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;       /* igual que .sidebar-link */
+  padding: 5px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.3s;
+}
+
+.sidebar-link.mode:hover {
+  background-color: var(--bg-color-toggle);
+  color: var(--bg-color-green);
+}
+
+.sidebar-link.mode .moon-sun {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-link.mode.collapsed .moon-sun {
+  margin: 0 auto; /* centra el ícono cuando el sidebar está cerrado */
+}
+
+.toggle-switch {
+  position: relative;
+  height: 22px;          /* altura del elipse */
+  width: 44px;           /* ancho del elipse */
+  border-radius: 25px;
+  background: var(--bg-color-blue, #3498db);
+  flex-shrink: 0;
+  transition: 0.3s;
+  display: flex;         /* añadimos flex para centrar el círculo */
+  align-items: center;   /* centra verticalmente */
+  padding: 2px;          /* espacio interno para que el switch no toque bordes */
+}
+
+.switch {
+  height: 18px;           /* tamaño del círculo */
+  width: 18px;
+  border-radius: 50%;
+  background: var(--bg-color-sidebar, #fff);
+  transition: 0.3s;
+  margin-top: -9px; /* mueve el círculo hacia arriba */
 }

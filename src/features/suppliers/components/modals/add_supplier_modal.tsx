@@ -163,14 +163,6 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
     onCancel();
   };
 
-  useEffect(() => {
-    if (statusMessage) {
-      const timer = setTimeout(() => setStatusMessage(null), 5000);
-      return () => clearTimeout(timer);
-    }
-  }, [statusMessage]);
-
-
   if (loadingTowns) return <p>Cargando localidades...</p>;
   if (errorTowns) return <p>Error: {errorTowns}</p>;
   if (loadingDocuments) return <p>Cargando documentos...</p>;
