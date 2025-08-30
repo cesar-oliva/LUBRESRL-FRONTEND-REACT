@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { NavLink } from "react-router-dom";
 import {
   FaHome,
@@ -9,8 +10,9 @@ import {
   FaChevronDown,
   FaChevronUp,
   FaChartBar,
+  FaSignOutAlt,
 } from "react-icons/fa";
-import "../styles/Sidebar.css";
+import "@styles/sidebar_style.css";
 
 interface SidebarProps {
   collapsed: boolean;
@@ -19,6 +21,7 @@ interface SidebarProps {
 
 export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const [openSubmenu, setOpenSubmenu] = useState(false);
+  const navigate = useNavigate();
 
   const toggleSubmenu = () => {
     if (collapsed) {
@@ -29,13 +32,21 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+
+    navigate("/login", { replace: true });
+  };
+
+
   const linkClass = ({ isActive }: { isActive: boolean }) =>
   "sidebar-link" + (isActive ? " active" : "");
 
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
       <div className="sidebar-header">
-        {!collapsed && <h2 className="sidebar-title">SARHA</h2>}
+        {!collapsed && <h2 className="sidebar-title">SAMARHA</h2>}
         <button className="toggle-btn" onClick={() => setCollapsed(!collapsed)}>
           <FaBars />
         </button>
@@ -80,6 +91,10 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
           <FaEnvelope />
           {!collapsed && <span>Contacto</span>}
         </NavLink>
+        <button className="btn-logout" onClick={handleLogout}>
+          <FaSignOutAlt />
+          {!collapsed && <span>Logout</span>}
+        </button>
       </nav>
     </aside>
   );

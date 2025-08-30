@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import "../styles/NotFound.css"; 
-import donaImg from "../assets/png/dona.png"
+import "@styles/not_found_style.css"; 
+import donaImg from "@assets/png/dona.png"
 
 export default function NotFound() {
   return (

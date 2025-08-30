@@ -17,6 +17,20 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /*abreviations*/
+    "baseUrl": "./src",
+    "paths": {
+      "@hooks/*": ["hooks/*"],
+      "@apis/*": ["apis/*"],
+      "@components/*": ["components/*"],
+      "@types/*": ["types/*"],
+      "@features/*": ["features/*"],
+      "@styles/*": ["styles/*"],
+      "@pages/*": ["pages/*"],
+      "@layouts/*": ["layouts/*"],
+      "@services/*": ["services/*"],
+    },
+
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
@@ -25,3 +39,4 @@
   },
   "include": ["src"]
 }
+

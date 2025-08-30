@@ -4,6 +4,20 @@ import fs from 'fs';
 import path from 'path';
 
 export default defineConfig(({ mode }) => ({
+  resolve: {
+    alias: {
+      '@apis': path.resolve(__dirname, 'src/apis'),
+      '@hooks': path.resolve(__dirname, 'src/hooks'),
+      '@components': path.resolve(__dirname, 'src/components'),
+      '@types': path.resolve(__dirname, 'src/types'),
+      '@features': path.resolve(__dirname, 'src/features'),
+      '@styles': path.resolve(__dirname, 'src/styles'),
+      '@pages': path.resolve(__dirname, 'src/pages'),
+      '@assets': path.resolve(__dirname, 'src/assets'),
+      '@layouts': path.resolve(__dirname, 'src/layouts'),
+      '@services': path.resolve(__dirname, 'src/services'),
+    },
+  },
   plugins: [react()],
   server: {
     host: '0.0.0.0',

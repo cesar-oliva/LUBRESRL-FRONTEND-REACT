@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FaSun, FaMoon, FaUserCircle } from "react-icons/fa";
-import "../styles/Header.css";
+import "@styles/header_style.css";
 
 export default function Header() {
   const [darkMode, setDarkMode] = useState(false);

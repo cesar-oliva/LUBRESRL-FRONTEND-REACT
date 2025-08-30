@@ -1,4 +1,4 @@
-import SupplierTypes from "../types/supplier";
+import { SupplierTypes } from 'types/supplier_type';
 
 interface Props {
   item: SupplierTypes;
@@ -8,17 +8,21 @@ interface Props {
 export default function SupplierRow({ item, onDelete }: Props) {
   return (
     <tr>
-      <td>{item.cuit}</td>
-      <td>{item.name}</td>
-      <td>{item.street}</td>
-      <td>{item.number}</td>
-      <td>{item.phone}</td>
-      <td>{item.email}</td>
-      <td>{item.website}</td>
-      <td>{item.contact_person}</td>
-      <td>{item.condition}</td>
-      <td>{item.date_updated}</td>
-      <td>
+      <td className="td-item">{item.cuit}</td>
+      <td className="td-item">{item.tax_condition?.name ?? "-"}</td>
+      <td className="td-item">{item.name}</td>
+      <td className="td-item">{item.street}</td>
+      <td className="td-item">{item.number}</td>
+      <td className="td-item">{item.town?.code ?? "-"}</td>
+      <td className="td-item">{item.town?.city?.name ?? "-"}</td>
+      <td className="td-item">{item.town?.name ?? "-"}</td>
+      <td className="td-item">{item.contact_person}</td>
+      <td className="td-item">{item.phone}</td>
+      <td className="td-item">{item.email}</td>
+      <td className="td-item">{item.website}</td>
+      <td className="td-item">{item.date_updated}</td>
+      <td className="td-item">{item.is_active}</td>
+      <td className="td-item">
         <button
           type="button"
           className="btn btn-sm btn-outline-info"

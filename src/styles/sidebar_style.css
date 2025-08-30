@@ -15,7 +15,6 @@
 
 .sidebar.collapsed {
   width: 60px;
-  margin-top: 7px;
   padding: 1rem;
 }
 
@@ -135,4 +134,27 @@
 .submenu-text {
   font-size: 0.9rem;
   color: var(--bg-color-text);
+}
+
+/* Botón logout con estilo igual que links del sidebar */
+.btn-logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;                /* Igual que .sidebar-link */
+  color: var(--bg-color-text);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 4px;
+  font-size: 1rem;
+  text-align: left;
+  width: 100%;
+  transition: background-color 0.2s, color 0.3s;
+}
+
+/* Hover igual que links */
+.btn-logout:hover {
+  background-color: var(--bg-color-toggle);
+  color: var(--bg-color-green);
 }
