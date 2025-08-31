@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import SuppliersHeader from "@features/suppliers/components/supplier_header_components";
 import SuppliersTable from "@features/suppliers/components/supplier_table_components";
-import { SupplierTypes } from 'types/supplier_type';
+import { SupplierType } from 'types/supplier_type';
 import AddSupplierModal from "@features/suppliers/components/modals/add_supplier_modal";
 import DeleteSupplierModal from "@features/suppliers/components/modals/delete_supplier_modal";
 import UploadSupplierModal from "@features/suppliers/components/modals/upload_supplier_modal";

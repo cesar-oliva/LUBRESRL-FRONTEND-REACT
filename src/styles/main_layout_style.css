@@ -1,29 +1,29 @@
-.main-content {
-  padding: 1rem;
-  width: 100%;
-  transition: margin-left 0.3s ease;
-  margin-left: 220px; /* sidebar expandido */
+main {
+  background-color: var(--bg-color-body);
+  color: var(--bg-color-text);
+  transition: background-color 0.3s, color 0.3s;
 }
 
-/* Sidebar colapsado */
+.main-content {
+  padding: 1rem;
+  margin-left: 220px;
+  width: calc(100vw - 220px); /* ✅ ocupa solo el espacio restante */
+  height: 1000px;
+  max-width: calc(100vw - 220px); /* ✅ asegura que no se pase */
+  overflow-x: hidden; /* ✅ oculta cualquier overflow interno */
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
 .main-content.collapsed {
   margin-left: 60px;
+  width: calc(100vw - 60px); /* ✅ adaptado al sidebar colapsado */
+  max-width: calc(100vw - 60px);
 }
 
 .app-container {
   display: flex;
   height: 100vh;
   width: 100%;
-}
-
-#sidebar {
-  flex: 0 0 220px; /* ancho fijo */
-}
-
-.main-content {
-  flex: 1;
-  margin-left: 220px; /* ancho sidebar expandido */
-  transition: margin-left 0.3s ease;
 }
 
 .app-container.collapsed .main-content {
@@ -37,19 +37,8 @@
   background-color: var(--bg-color-body);
 }
 
-
 /* En pantallas pequeñas, sacamos el margen para que el main ocupe todo */
 @media (max-width: 768px) {
-  #sidebar {
-    /* Podrías ocultar o colapsar el sidebar completamente */
-    margin-left: -220px;
-    position: fixed; /* opcional si querés overlay */
-  }
-
-  #sidebar.active { /* cuando esté abierto */
-    margin-left: 0;
-  }
-
   .main-content {
     margin-left: 80 !important; /* ocupa todo el ancho */
     padding: 1rem;

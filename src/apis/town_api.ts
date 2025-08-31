@@ -1,4 +1,4 @@
-import { TownTypes } from "types/town_type";
+import { TownType } from "types/town_type";
 import useTenant from "@hooks/use_tenant_hook";
 import createAxiosInstance from "@services/axios_instance_service";
 

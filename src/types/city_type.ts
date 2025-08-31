@@ -1,4 +1,4 @@
-import { StateTypes } from "types/state_type";
+import { StateType } from "types/state_type";
 
 export interface CityTypes {
   id: number;

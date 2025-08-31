@@ -1,4 +1,4 @@
-export interface TaxConditionTypes {
+export interface TaxConditionType {
   id: number;
   name: string;
 }

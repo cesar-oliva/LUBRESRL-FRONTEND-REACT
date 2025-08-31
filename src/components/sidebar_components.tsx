@@ -11,7 +11,9 @@ import {
   FaChartBar,
   FaSignOutAlt,
   FaMoon,
-  FaSun
+  FaSun,
+  FaCopy,
+  FaIdBadge
 } from "react-icons/fa";
 import "@styles/sidebar_style.css";
 
@@ -67,6 +69,7 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
     setDarkMode(prev => !prev);
   };
 
+
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     "sidebar-link" + (isActive ? " active" : "");
 
@@ -99,7 +102,12 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
           {!collapsed && openSubmenu && (
             <div className="submenu-items">
               <NavLink to="/supplier" className={linkClass}>
+                <FaIdBadge />
                 <span className="submenu-text">Proveedores</span>
+              </NavLink>
+              <NavLink to="/withholding" className={linkClass}>
+                <FaCopy />
+                <span className="submenu-text">Retenciones</span>
               </NavLink>
               <NavLink to="/dashboard" className={linkClass}>
                 <FaChartBar />

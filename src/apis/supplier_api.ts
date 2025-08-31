@@ -1,4 +1,4 @@
-import { SupplierTypes } from "types/supplier_type";
+import { SupplierType } from "types/supplier_type";
 import useTenant from "@hooks/use_tenant_hook";
 import createAxiosInstance from "@services/axios_instance_service";
 
@@ -12,6 +12,7 @@ export const fetchSuppliers = async () => {
 export const createSupplier = async (data: SupplierTypes) => {
   const axiosInstance = createAxiosInstance();
   const response = await axiosInstance.post("/supply/suppliers/", data);
+  console.log(data)
   return response.data;
 };
 

@@ -1,4 +1,4 @@
-import { DocumentTypes } from "types/document_type";
+import { DocumentType } from "types/document_type";
 import useTenant from "@hooks/use_tenant_hook";
 import createAxiosInstance from "@services/axios_instance_service";
 

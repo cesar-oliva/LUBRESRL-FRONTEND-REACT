@@ -1,10 +1,6 @@
-/* Valores por defecto (modo claro) */
-:root {
-  --bg-color-sidebar: #2c3e50; /* tu color original */
-  --bg-color-text: #ecf0f1;
-  --bg-color-green: #27ae60;
-  --bg-color-toggle: rgba(255, 255, 255, 0.1);
-  --bg-color-blue: #3498db;
+
+#sidebar {
+  flex: 0 0 220px; /* ancho fijo */
 }
 
 .sidebar {
@@ -145,6 +141,40 @@
   color: var(--bg-color-text);
 }
 
+/* Para los enlaces del sidebar */
+.sidebar-link:hover,
+.sidebar-link.active {
+  background-color: var(--bg-color-toggle);
+  color: var(--bg-color-green); /* Puedes cambiarlo por el color que prefieras */
+}
+
+/* Para los elementos dentro del submenú */
+.submenu-items .submenu-text:hover,
+.submenu-items .submenu-text.active {
+  background-color: var(--bg-color-toggle);
+  color: var(--bg-color-green); /* Mismo color de texto en hover y active */
+}
+
+/* Estilo de los enlaces de submenú */
+.submenu-items .submenu-text {
+  color: var(--bg-color-text);
+  padding: 5px;
+  border-radius: 4px;
+  transition: background-color 0.2s, color 0.3s;
+}
+
+/* Si los submenús tienen una clase específica para el hover */
+.submenu-toggle:hover .submenu-items .submenu-text {
+  background-color: var(--bg-color-toggle);
+  color: var(--bg-color-green);
+}
+
+/* Si tienes submenú colapsado, también puedes añadir un hover aquí */
+.sidebar.collapsed .submenu-items .submenu-text:hover {
+  background-color: var(--bg-color-toggle);
+  color: var(--bg-color-green);
+}
+
 /* Botón logout con estilo igual que links del sidebar */
 .btn-logout {
   display: flex;
@@ -226,18 +256,6 @@
   transition: 0.3s;
 }
 
-/* Dark Mode Styles */
-body.dark {
-  --bg-color-sidebar: #1e1e2f;
-  --bg-color-text: #eee;
-  --bg-color-blue: #2980b9;
-}
-
-/* Transiciones suaves */
-body {
-  transition: background 0.3s, color 0.3s;
-}
-
 .sidebar-link.mode {
   display: flex;
   align-items: center;
@@ -283,4 +301,18 @@ body {
   background: var(--bg-color-sidebar, #fff);
   transition: 0.3s;
   margin-top: -9px; /* mueve el círculo hacia arriba */
+}
+
+
+@media (max-width: 768px) {
+  #sidebar {
+    /* Podrías ocultar o colapsar el sidebar completamente */
+    margin-left: -220px;
+    position: fixed; /* opcional si querés overlay */
+  }
+
+  #sidebar.active { /* cuando esté abierto */
+    margin-left: 0;
+  }
+
 }
