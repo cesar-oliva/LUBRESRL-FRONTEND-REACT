@@ -1,4 +1,4 @@
-export interface DocumentTypes {
+export interface DocumentType {
   id: number;
   name: string;
 }

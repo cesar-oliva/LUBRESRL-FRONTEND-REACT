@@ -1,29 +1,33 @@
-import React, { useState, useEffect } from "react";
-import { TownTypes } from 'types/town_type';
-import { DocumentTypes } from 'types/document_type';
-import { TaxConditionType } from 'types/tax_condition_type';
-import { useTaxConditionApi } from "@apis/tax_condition_api";
-import { useDocumentApi } from "@apis/document_type_api";
-import { useSupplierApi } from "@apis/supplier_api";
-import { useTownApi } from "@apis/town_api";
+import React, { useState, useEffect } from "react"; // React y hooks
+import { TownType } from 'types/town_type'; // Tipado de Town
+import { DocumentType } from 'types/document_type'; // Tipado de DocumentType
+import { TaxConditionType } from 'types/tax_condition_type'; // Tipado de TaxCondition
+import { useTaxConditionApi } from "@apis/tax_condition_api"; // API para condiciones tributarias
+import { useDocumentApi } from "@apis/document_type_api"; // API para tipos de documentos
+import { useSupplierApi } from "@apis/supplier_api"; // API para proveedores
+import { useTownApi } from "@apis/town_api"; // API para localidades
 
+// Props que recibe el modal
 interface SupplierFormProps {
-  onSubmit: (data: any) => void;
-  onCancel: () => void;
-  onSuccess: (message: string) => void;
-  initialData?: any;
+  onSubmit: (data: any) => void; // callback al enviar (actualmente no se usa onSubmit dentro del modal, se podría integrar)
+  onCancel: () => void; // callback para cerrar modal
+  onSuccess: (message: string) => void; // callback para mostrar mensaje de éxito
+  initialData?: any; // datos iniciales (para edición)
 }
 
+// Componente principal
 export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialData }: SupplierFormProps) {
   const { fetchTownList } = useTownApi();
   const { fetchDocumentTypes } = useDocumentApi();
   const { createSupplier } = useSupplierApi();
   const { fetchTaxConditions } = useTaxConditionApi();
 
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  // Estados de carga y mensaje general
+  const [loading, setLoading] = useState(false); // Indica si se está enviando el formulario
+  const [message, setMessage] = useState<string | null>(null); // Mensajes de error o info
 
-  const blankTown: TownTypes = {
+  // BlankTown: objeto por defecto para town (evita nulls)
+  const blankTown: TownType = {
     id: 0,
     code: "",
     name: "",
@@ -44,6 +48,7 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
     },
   };
 
+  // Estado del formulario
   const [formData, setFormData] = useState({
     document_type: initialData?.document_type.toString() || "",
     cuit: initialData?.cuit || "",
@@ -60,16 +65,20 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
     email: initialData?.email || "",
   });
 
-  const [towns, setTowns] = useState<TownTypes[]>([]);
+  // Estados de datos externos
+  const [towns, setTowns] = useState<TownType[]>([]);
   const [loadingTowns, setLoadingTowns] = useState(true);
   const [errorTowns, setErrorTowns] = useState<string | null>(null);
-  const [documents, setDocuments] = useState<DocumentTypes[]>([]);
+
+  const [documents, setDocuments] = useState<DocumentType[]>([]);
   const [loadingDocuments, setLoadingDocuments] = useState(true);
   const [errorDocuments, setErrorDocuments] = useState<string | null>(null);
+
   const [taxConditions, setTaxConditions] = useState<TaxConditionType[]>([]);
   const [loadingTaxCond, setLoadingTaxCond] = useState(true);
   const [errorTaxCond, setErrorTaxCond] = useState<string | null>(null);
 
+  // useEffect para cargar todos los datos necesarios al montar el modal
   useEffect(() => {
     fetchTownList()
       .then(data => setTowns(data))
@@ -87,7 +96,7 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
       .finally(() => setLoadingTaxCond(false));
   }, []);
 
-  // Extraer provincias únicas para select
+  // Extraer provincias únicas para el select
   const states = [...new Map(towns.map(t => [t.state.id, t.state])).values()];
 
   // Filtrar códigos postales por provincia seleccionada
@@ -100,11 +109,13 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
   // Filtrar localidades por código postal seleccionado
   const filteredTowns = towns.filter(t => t.code === formData.code);
 
+  // Handler genérico para inputs y selects
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  // Handler de submit
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -125,12 +136,12 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
         email: formData.email || null,
       };
 
-      console.log("Payload a enviar:", payload);
+      console.log("Payload a enviar:", payload); // útil para debugging
 
-      const result = await createSupplier(payload);
-      onSuccess("Proveedor creado con éxito");
+      const result = await createSupplier(payload); // Llamada API
+      onSuccess("Proveedor creado con éxito"); // Callback al éxito
 
-        // Resetear form
+      // Resetear form
       setFormData({
         document_type: "",
         cuit: "",
@@ -147,14 +158,15 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
         email: "",
       });
 
-      onCancel();
+      onCancel(); // Cierra el modal
     } catch (err: any) {
-      setMessage(err?.message || "Error desconocido");
+      setMessage(err?.message || "Error desconocido"); // Mostrar error
     } finally {
       setLoading(false);
     }
   };
 
+  // Handler de cancelar (resetea town)
   const handleCancel = () => {
     setFormData({
       ...formData,
@@ -163,13 +175,15 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
     onCancel();
   };
 
-  if (loadingTowns) return <p>Cargando localidades...</p>;
+  // Mostrar estados de carga y errores
+  if (loadingTowns) return <p>Cargando localidades...</p>; // Puede combinarse con un loader único
   if (errorTowns) return <p>Error: {errorTowns}</p>;
   if (loadingDocuments) return <p>Cargando documentos...</p>;
   if (errorDocuments) return <p>Error: {errorDocuments}</p>;
   if (loadingTaxCond) return <p>Cargando condiciones tributarias...</p>;
   if (errorTaxCond) return <p>Error: {errorTaxCond}</p>;
 
+  // JSX del modal
   return (
     <div className="modal-dialog modal-lg">
       <div className="modal-content">
@@ -323,8 +337,8 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
                 name="town"
                 value={formData.town.id}
                 onChange={e => {
-                  const sel = filteredTowns.find(t => t.id === parseInt(e.target.value));
-                  sel && setFormData(prev => ({ ...prev, town: sel }));
+                  const townId = parseInt(e.target.value);
+                  setFormData(prev => ({ ...prev, town: townId }));
                 }}
                 disabled={!formData.code}
               >
@@ -383,7 +397,6 @@ export default function SupplierModal({ onSubmit, onCancel, onSuccess, initialDa
                   className="form-control"
                   value={formData.website}
                   onChange={handleChange}
-                  required
                 />
               </div>       
             </div>

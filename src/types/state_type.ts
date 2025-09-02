@@ -1,4 +1,4 @@
-import { CountryTypes } from "types/country_type";
+import { CountryType } from "types/country_type";
 
 export interface StateType {
   id: number;
@@ -6,7 +6,7 @@ export interface StateType {
   full_name : string;
   iso_id : string;
   iso_name : string;
-  country: CountryTypes;
+  country: CountryType;
 }
   
     

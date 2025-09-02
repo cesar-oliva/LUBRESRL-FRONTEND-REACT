@@ -1,6 +1,5 @@
 import axios from "axios";
 import getApiBaseUrl from "@services/index_service";
-import getApiBaseUrl from '@services/index_service';
 import useTenant from "@hooks/use_tenant_hook";
 
 const createAxiosInstance = () => {

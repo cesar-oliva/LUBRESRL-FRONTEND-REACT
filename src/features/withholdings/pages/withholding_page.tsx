@@ -3,13 +3,13 @@ import WithholdingsHeader from "@features/withholdings/components/withholding_he
 import WithholdingsTable from "@features/withholdings/components/withholding_table_component";
 import { WithholdingType } from "types/withholding_type";
 import { useWithholdingApi } from "@apis/withholding_api";
-import useTenant from "@hooks/use_tenant_hook";
-
 import AddWithholdingModal from "@features/withholdings/components/modals/add_withholding_modal";
 import UpdateWithholdingModal from "@features/withholdings/components/modals/update_withholding_modal";
 import DeleteWithholdingModal from "@features/withholdings/components/modals/delete_withholding_modal";
 import DownloadWithholdingModal from "@features/withholdings/components/modals/download_withholding_modal";
 import ViewWithholdingModal from "@features/withholdings/components/modals/view_pdf_withholding_modal";
+import useTenant from "@hooks/use_tenant_hook";
+
 
 export default function WithholdingPage() {
   const tenant = useTenant();
@@ -115,7 +115,7 @@ export default function WithholdingPage() {
 
       {!loading && !error && (
         <div className="accordion" id="withholdingAccordion">
-          {["IIBB", "Ganancias"].map((type) => {
+          {["Ingresos Brutos", "Ganancias"].map((type) => {
             const filtered = withholdings.filter((w) => w.type === type);
             return (
               <div key={type} className="accordion-item">

@@ -1,14 +1,12 @@
-import { useState, useEffect } from "react";
+import React from "react";
+import { IncomeTax } from "../types";
 
-export default function IncomeTaxCard({ onChange }: { onChange: (val: any) => void }) {
-  const [regime, setRegime] = useState("");
-  const [minimum, setMinimum] = useState("");
-  const [amount, setAmount] = useState("");
+interface IncomeTaxCardProps {
+  incomeTax: IncomeTax;
+  setIncomeTax: (val: IncomeTax) => void;
+}
 
-  useEffect(() => {
-    onChange({ regime, minimum, amount });
-  }, [regime, minimum, amount]);
-
+export default function IncomeTaxCard({ incomeTax, setIncomeTax }: IncomeTaxCardProps) {
   return (
     <div className="card mb-3 bg-light p-3">
       <div className="mb-3">
@@ -16,8 +14,8 @@ export default function IncomeTaxCard({ onChange }: { onChange: (val: any) => vo
         <input
           type="text"
           className="form-control"
-          value={regime}
-          onChange={(e) => setRegime(e.target.value)}
+          value={incomeTax.regime}
+          onChange={(e) => setIncomeTax({ ...incomeTax, regime: e.target.value })}
         />
       </div>
       <div className="mb-3">
@@ -25,8 +23,8 @@ export default function IncomeTaxCard({ onChange }: { onChange: (val: any) => vo
         <input
           type="number"
           className="form-control"
-          value={minimum}
-          onChange={(e) => setMinimum(e.target.value)}
+          value={incomeTax.minimum}
+          onChange={(e) => setIncomeTax({ ...incomeTax, minimum: e.target.value })}
         />
       </div>
       <div className="mb-3">
@@ -34,8 +32,8 @@ export default function IncomeTaxCard({ onChange }: { onChange: (val: any) => vo
         <input
           type="number"
           className="form-control"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          value={incomeTax.amount}
+          onChange={(e) => setIncomeTax({ ...incomeTax, amount: e.target.value })}
         />
       </div>
     </div>

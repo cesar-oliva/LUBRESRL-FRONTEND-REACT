@@ -6,15 +6,15 @@ import { LetterType } from "types/letter_type";
 
 export interface GrossIncomeTaxWithholdingType {
   id?: number; 
-  withholding_type: WithholdingTypes;
-  number: string?; 
+  withholding_type: WithholdingType;
+  number: string; 
   issue_date: string; 
-  document_type: DocumentTypes; 
-  supplier: SupplierTypes; 
+  document_type: DocumentType; 
+  supplier: SupplierType; 
   tax: number; 
-  receipt_type: ReceiptTypes;
-  letter_type?: LetterTypes; 
-  place_of_issue: number;  /**ver */
+  receipt_type: ReceiptType;
+  letter_type?: LetterType; 
+  place_of_issue: number;  
   number_receipt: number; 
   amount: number; 
   base_calculation: number; 

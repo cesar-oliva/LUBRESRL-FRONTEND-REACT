@@ -1,14 +1,12 @@
-import { useState, useEffect } from "react";
+import React from "react";
+import { GrossIncomeTaxWithholdingType } from "types/gross_income_tax_withholding_type"; // define los tipos en un archivo types.ts
 
-export default function IIBBCard({ onChange }: { onChange: (val: any) => void }) {
-  const [jurisdiction, setJurisdiction] = useState("");
-  const [rate, setRate] = useState("");
-  const [amount, setAmount] = useState("");
+interface IIBBCardProps {
+  iibb: GrossIncomeTaxWithholdingType;
+  setIibb: (val: GrossIncomeTaxWithholdingType) => void;
+}
 
-  useEffect(() => {
-    onChange({ jurisdiction, rate, amount });
-  }, [jurisdiction, rate, amount]);
-
+export default function IIBBCard({ iibb, setIibb }: IIBBCardProps) {
   return (
     <div className="card mb-3 bg-light p-3">
       <div className="mb-3">
@@ -16,8 +14,8 @@ export default function IIBBCard({ onChange }: { onChange: (val: any) => void })
         <input
           type="text"
           className="form-control"
-          value={jurisdiction}
-          onChange={(e) => setJurisdiction(e.target.value)}
+          value={iibb.jurisdiction}
+          onChange={(e) => setIibb({ ...iibb, jurisdiction: e.target.value })}
         />
       </div>
       <div className="mb-3">
@@ -25,8 +23,8 @@ export default function IIBBCard({ onChange }: { onChange: (val: any) => void })
         <input
           type="number"
           className="form-control"
-          value={rate}
-          onChange={(e) => setRate(e.target.value)}
+          value={iibb.rate}
+          onChange={(e) => setIibb({ ...iibb, rate: e.target.value })}
         />
       </div>
       <div className="mb-3">
@@ -34,8 +32,8 @@ export default function IIBBCard({ onChange }: { onChange: (val: any) => void })
         <input
           type="number"
           className="form-control"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          value={iibb.amount}
+          onChange={(e) => setIibb({ ...iibb, amount: e.target.value })}
         />
       </div>
     </div>

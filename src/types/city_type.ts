@@ -1,12 +1,13 @@
 import { StateType } from "types/state_type";
+import { CentroidType } from "types/centroid_type";
 
-export interface CityTypes {
+export interface CityType {
   id: number;
   name: string;
   full_name : string;
   category : string;
-  centroid : CentroidTypes;
-  state: StateTypes;
+  centroid : CentroidType;
+  state: StateType;
 }
   
     

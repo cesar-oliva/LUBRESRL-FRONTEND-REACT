@@ -26,7 +26,7 @@ export default function SuppliersHeader({ onAdd, onUpload, onSearch }: Props) {
         <button
           type="button"
           className="btn btn-outline-success"
-          onClick={onAdd} // ahora se conecta con React
+          onClick={onAdd} 
         >
           <i className="fa-solid fa-add"></i> Agregar Proveedor
         </button>

@@ -3,9 +3,7 @@ import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import { router } from "./routers/router";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
-import "datatables.net-bs5/css/dataTables.bootstrap5.min.css";
-import "datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css"; 
+import "bootstrap/dist/js/bootstrap.bundle.min.js"
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "@styles/index_style.css";
 
