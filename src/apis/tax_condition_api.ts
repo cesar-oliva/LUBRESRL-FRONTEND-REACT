@@ -1,15 +1,13 @@
-import { TaxConditionType } from "types/tax_condition_type";
-import createAxiosInstance from "@services/axios_instance_service";
+import { TaxConditionType } from 'types/tax_condition_type';
+import createAxiosInstance from '@services/axios_instance_service';
 
 export const useTaxConditionApi = () => {
   const axios = createAxiosInstance();
 
-  const fetchTaxConditions = async (): Promise<TaxConditionType[]> => {
-    const response = await axios.get("/supply/tax-condition/");
+  const fetchTaxConditionsList = async (): Promise<TaxConditionType[]> => {
+    const response = await axios.get('/supply/tax-condition/');
     return response.data;
   };
 
-  return { fetchTaxConditions };
+  return { fetchTaxConditionsList };
 };
-
-

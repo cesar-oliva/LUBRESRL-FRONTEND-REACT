@@ -1,11 +1,13 @@
-import { useState, useEffect } from "react";
-import SuppliersHeader from "@features/suppliers/components/supplier_header_components";
-import SuppliersTable from "@features/suppliers/components/supplier_table_components";
-import AddSupplierModal from "@features/suppliers/components/modals/add_supplier_modal";
-import DeleteSupplierModal from "@features/suppliers/components/modals/delete_supplier_modal";
-import UploadSupplierModal from "@features/suppliers/components/modals/upload_supplier_modal";
-import SearchSupplierModal from "@features/suppliers/components/modals/search_supplier_modal";
-import { useSupplierApi, deleteSupplier } from "@apis/supplier_api";
+import { useState, useEffect } from 'react';
+import SuppliersHeader from '@features/suppliers/components/supplier_header_components';
+import SuppliersTable from '@features/suppliers/components/supplier_table_components';
+import AddSupplierModal from '@features/suppliers/components/modals/add_supplier_modal';
+import DeleteSupplierModal from '@features/suppliers/components/modals/delete_supplier_modal';
+import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
+import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
+import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
+import { ModalWrapper } from '@components/wrapper_component';
+import { SupplierFormValues } from '@features/suppliers/Types/supplier_form_values_type';
 import useTenant from '@hooks/use_tenant_hook';
 import { SupplierType } from 'types/supplier_type';
 
@@ -26,10 +28,12 @@ export default function SuppliersPage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
-  const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(null);
+  const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(
+    null
+  );
 
   // API hooks
-  const { createSupplier, fetchSuppliers } = useSupplierApi();
+  const { createSupplier, fetchSuppliersList } = useSupplierApi();
 
   // ======== FUNCIONES PRINCIPALES ========
 
@@ -39,12 +43,12 @@ export default function SuppliersPage() {
   const loadSuppliers = async () => {
     try {
       setLoading(true);
-      const data = await fetchSuppliers();
+      const data = await fetchSuppliersList();
       setSuppliers(data);
       setError(null);
     } catch (err) {
-      console.error("Error al obtener proveedores:", err);
-      setError("No se pudieron cargar los proveedores.");
+      console.error('Error al obtener proveedores:', err);
+      setError('No se pudieron cargar los proveedores.');
     } finally {
       setLoading(false);
     }
@@ -53,20 +57,19 @@ export default function SuppliersPage() {
   /**
    * handleAddSupplier: Agrega un proveedor y recarga la lista
    */
-  const handleAddSupplier = async (newSupplier: SupplierType) => {
+  const handleAddSupplier = async (newSupplier: SupplierFormValues) => {
     try {
-      // createSupplier devuelve el proveedor recién creado
-      const createdSupplier = await createSupplier(newSupplier);
-      console.log(createdSupplier);
-
-      // Añadimos el proveedor directamente al estado local
-      setSuppliers(prev => [...prev, createdSupplier]);
-
+      const supplierWithDate: SupplierType = {
+        ...newSupplier,
+        // date_updated: new Date().toISOString(),
+      };
+      const createdSupplier = await createSupplier(supplierWithDate);
+      setSuppliers((prev) => [...prev, createdSupplier]);
       setShowAddModal(false);
-      setStatusMessage("Proveedor agregado correctamente.");
+      setStatusMessage('Proveedor agregado correctamente.');
       setError(null);
     } catch (err: any) {
-      return err.message || "Error al agregar proveedor";
+      setError(err.message || 'Error al agregar proveedor');
     }
   };
 
@@ -87,8 +90,8 @@ export default function SuppliersPage() {
       // Mensaje de éxito
       setStatusMessage(`Proveedor ${supplier.name} eliminado correctamente.`);
     } catch (err) {
-      console.error("Error al eliminar proveedor:", err);
-      setError("No se pudo eliminar el proveedor.");
+      console.error('Error al eliminar proveedor:', err);
+      setError('No se pudo eliminar el proveedor.');
     }
   };
 
@@ -96,7 +99,7 @@ export default function SuppliersPage() {
    * handleUpload: Recibe un archivo para subir proveedores y recarga la lista
    */
   const handleUpload = async (file: File) => {
-    console.log("Archivo subido:", file);
+    console.log('Archivo subido:', file);
     setShowUploadModal(false);
     await loadSuppliers();
   };
@@ -105,14 +108,14 @@ export default function SuppliersPage() {
    * handleSearch: Simulación de búsqueda por CUIT
    */
   const handleSearch = async (cuit: string) => {
-    return { status: "success", message: `Proveedor ${cuit} encontrado.` };
+    return { status: 'success', message: `Proveedor ${cuit} encontrado.` };
   };
 
   /**
    * openDeleteModal: Abre el modal de eliminación de proveedor
    */
   const openDeleteModal = (supplier: SupplierType) => {
-    setSelectedSupplier(supplier);  // Guardamos todo el proveedor
+    setSelectedSupplier(supplier); // Guardamos todo el proveedor
     setShowDeleteModal(true);
   };
 
@@ -122,7 +125,7 @@ export default function SuppliersPage() {
     if (tenant) {
       loadSuppliers();
     } else {
-      setError("No se detectó el tenant.");
+      setError('No se detectó el tenant.');
       setLoading(false);
     }
   }, [tenant]);
@@ -146,7 +149,9 @@ export default function SuppliersPage() {
       />
 
       {/* Mensajes de operación */}
-      {statusMessage && <div className="alert alert-success">{statusMessage}</div>}
+      {statusMessage && (
+        <div className="alert alert-success">{statusMessage}</div>
+      )}
       {loading && <p>Cargando proveedores...</p>}
       {error && <p>{error}</p>}
 
@@ -160,6 +165,7 @@ export default function SuppliersPage() {
       </div>
 
       {/* MODALES */}
+
       {showAddModal && (
         <ModalWrapper onClose={() => setShowAddModal(false)}>
           <AddSupplierModal
@@ -173,8 +179,8 @@ export default function SuppliersPage() {
       {showDeleteModal && selectedSupplier && (
         <ModalWrapper onClose={() => setShowDeleteModal(false)}>
           <DeleteSupplierModal
-            name={selectedSupplier.name}     // Ahora pasamos el nombre
-            cuit={selectedSupplier.cuit}     // Y el CUIT
+            name={selectedSupplier.name} // Ahora pasamos el nombre
+            cuit={selectedSupplier.cuit} // Y el CUIT
             onCancel={() => setShowDeleteModal(false)}
             onDelete={() => {
               handleDeleteSupplier(selectedSupplier);
@@ -204,27 +210,3 @@ export default function SuppliersPage() {
   );
 }
 
-/**
- * ModalWrapper: Componente reutilizable para modales
- * Añade backdrop y posicionamiento para todos los modales
- */
-interface ModalWrapperProps {
-  children: React.ReactNode;
-  onClose: () => void;
-}
-function ModalWrapper({ children, onClose }: ModalWrapperProps) {
-  return (
-    <>
-      <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={onClose} />
-      <div
-        className="modal fade show"
-        style={{ display: "block", zIndex: 1050 }}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-      >
-        {children}
-      </div>
-    </>
-  );
-}

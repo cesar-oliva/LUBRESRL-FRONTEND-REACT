@@ -1,9 +1,9 @@
 import { TownType } from "types/town_type";
 import { TaxConditionType } from "types/tax_condition_type";
+import { DocumentType } from "./document_type";
 
 export interface SupplierType {
-  id?: number;
-  document_type: string
+  document_type: DocumentType
   cuit: string;
   tax_condition: TaxConditionType;
   name: string;

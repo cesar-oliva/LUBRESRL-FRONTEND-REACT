@@ -1,5 +1,5 @@
 import { Outlet } from "react-router-dom";
-import Sidebar from "@components/sidebar_components";
+import Sidebar from "@components/sidebar_component";
 import { useState, useEffect } from "react";
 import "@styles/main_layout_style.css";
 

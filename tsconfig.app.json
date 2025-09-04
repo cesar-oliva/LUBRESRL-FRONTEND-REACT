@@ -22,6 +22,7 @@
     "paths": {
       "@hooks/*": ["hooks/*"],
       "@apis/*": ["apis/*"],
+      "@apis*": ["apis/index.ts"],
       "@components/*": ["components/*"],
       "@types/*": ["types/*"],
       "@features/*": ["features/*"],

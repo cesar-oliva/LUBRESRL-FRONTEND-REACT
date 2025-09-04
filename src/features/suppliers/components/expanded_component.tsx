@@ -10,6 +10,9 @@ export default function ExpandedComponent({ data }: ExpandedComponentProps) {
       <h6>Detalles del proveedor</h6>
       <div className="row">
         <div className="col-md-6">
+          {/* <strong>Código Postal:</strong> {data.town.code} <br />
+          <strong>Provincia:</strong> {data.town.city.state.name} <br />
+          <strong>Localidad:</strong> {data.town.city.name} <br /> */}
           <strong>Contacto:</strong> {data.contact_person} <br />
           <strong>Teléfono:</strong> {data.phone} <br />
           <strong>Email:</strong> {data.email} <br />
@@ -21,3 +24,5 @@ export default function ExpandedComponent({ data }: ExpandedComponentProps) {
     </div>
   );
 }
+
+
