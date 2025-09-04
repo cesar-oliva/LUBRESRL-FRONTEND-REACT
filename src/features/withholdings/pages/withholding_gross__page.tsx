@@ -11,7 +11,7 @@ import ViewWithholdingModal from "@features/withholdings/components/modals/view_
 import useTenant from "@hooks/use_tenant_hook";
 
 
-export default function WithholdingPage() {
+export default function WithholdingGrossPage() {
   const tenant = useTenant();
 
   const [withholdings, setWithholdings] = useState<WithholdingType[]>([]);
@@ -105,8 +105,8 @@ export default function WithholdingPage() {
   return (
     <div className="container-fluid mt-4">
       <WithholdingsHeader
-        onAdd={() => setShowAddModal(true)}
         onDownload={() => setShowDownloadModal(true)}
+        title ="Retenciones Ingresos Brutos"
       />
 
       {statusMessage && <div className="alert alert-success">{statusMessage}</div>}

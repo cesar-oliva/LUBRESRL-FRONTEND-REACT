@@ -13,7 +13,9 @@ import {
   FaMoon,
   FaSun,
   FaCopy,
-  FaIdBadge
+  FaIdBadge,
+  FaCoins,
+  FaFileAlt
 } from "react-icons/fa";
 import "@styles/sidebar_style.css";
 
@@ -68,6 +70,11 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const toggleDarkMode = () => {
     setDarkMode(prev => !prev);
   };
+  // Estado para submenu de retenciones
+  const [openWithholdingSubmenu, setOpenWithholdingSubmenu] = useState(false);
+
+  // Función para toggle
+  const toggleWithholdingSubmenu = () => setOpenWithholdingSubmenu(prev => !prev);
 
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
@@ -101,14 +108,37 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
 
           {!collapsed && openSubmenu && (
             <div className="submenu-items">
-              <NavLink to="/supplier" className={linkClass}>
+              <NavLink to="/suppliers" className={linkClass}>
                 <FaIdBadge />
                 <span className="submenu-text">Proveedores</span>
               </NavLink>
-              <NavLink to="/withholding" className={linkClass}>
+              <NavLink to="/payments" className={linkClass}>
+                <FaCoins />
+                <span className="submenu-text">Pagos</span>
+              </NavLink>
+              <NavLink
+                to="#"
+                className="sidebar-link submenu-toggle"
+                onClick={toggleWithholdingSubmenu}
+              >
                 <FaCopy />
                 <span className="submenu-text">Retenciones</span>
+                {openWithholdingSubmenu ? <FaChevronUp /> : <FaChevronDown />}
               </NavLink>
+
+              {openWithholdingSubmenu && (
+                <div className="submenu-items nested">
+                  <NavLink to="/withholding/gross" className={linkClass}>
+                    <FaFileAlt />
+                    <span className="submenu-text">IIBB</span>
+                      
+                  </NavLink>
+                  <NavLink to="/withholding/income" className={linkClass}>
+                    <FaFileAlt />
+                    <span className="submenu-text">Ganancias</span>
+                  </NavLink>
+                </div>
+              )}
               <NavLink to="/dashboard" className={linkClass}>
                 <FaChartBar />
                 <span className="submenu-text">Dashboard</span>
