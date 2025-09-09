@@ -1,10 +1,12 @@
-import { SupplierType } from "types/supplier_type";
+import { SupplierType } from 'types/supplier_type';
 
 interface ExpandedComponentProps {
   data: SupplierType;
 }
 
-export default function ExpandedComponent({ data }: ExpandedComponentProps) {
+export default function SuppliersExpandedComponent({
+  data,
+}: ExpandedComponentProps) {
   return (
     <div className="p-3 border bg-light">
       <h6>Detalles del proveedor</h6>
@@ -18,11 +20,10 @@ export default function ExpandedComponent({ data }: ExpandedComponentProps) {
           <strong>Email:</strong> {data.email} <br />
           <strong>Website:</strong> {data.website} <br />
           <strong>Fecha actualización:</strong> {data.date_updated} <br />
-          <strong>Estado:</strong> {data.is_active ? "Activo" : "Inactivo"} <br />
+          <strong>Estado:</strong> {data.is_active ? 'Activo' : 'Inactivo'}{' '}
+          <br />
         </div>
       </div>
     </div>
   );
 }
-
-

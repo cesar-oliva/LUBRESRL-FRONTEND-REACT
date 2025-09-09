@@ -1,24 +1,22 @@
 import { useState, useEffect } from 'react';
-import SuppliersHeader from '@features/suppliers/components/supplier_header_components';
-import SuppliersTable from '@features/suppliers/components/supplier_table_components';
-import AddSupplierModal from '@features/suppliers/components/modals/add_supplier_modal';
-import DeleteSupplierModal from '@features/suppliers/components/modals/delete_supplier_modal';
-import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
-import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
-import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
+import PaymentsHeader from '@features/payments/components/payment_header_components';
+import PaymentsTable from '@features/payments/components/payment_table_components';
+import AddPaymentModal from '@features/payments/components/modals/add_payment_modal';
+import DeletePaymentModal from '@features/payments/components/modals/delete_payment_modal';
+import { usePaymentApi, deletePayment } from '@apis/payment_api';
 import { ModalWrapper } from '@components/wrapper_component';
-import { SupplierFormValues } from '@features/suppliers/Types/supplier_form_values_type';
+import { PaymentFormValues } from '@features/payments/types/payment_form_values_type';
 import useTenant from '@hooks/use_tenant_hook';
-import { SupplierType } from 'types/supplier_type';
+import { PaymentType } from 'types/payment_type';
 
 /**
- * SuppliersPage: Página principal de proveedores.
- * Maneja la lista de proveedores y modales CRUD.
+ * PaymentPage: Página principal de pagos.
+ * Maneja la lista de pagos y modales CRUD.
  */
 export default function PaymentsPage() {
   // ======== ESTADOS ========
   const tenant = useTenant(); // Tenant actual
-  const [suppliers, setSuppliers] = useState<SupplierType[]>([]); // Lista de proveedores
+  const [payments, setPayments] = useState<PaymentType[]>([]); // Lista de pagos
   const [loading, setLoading] = useState<boolean>(true); // Loading general
   const [error, setError] = useState<string | null>(null); // Error global
   const [statusMessage, setStatusMessage] = useState<string | null>(null); // Mensajes temporales de operación
@@ -26,25 +24,23 @@ export default function PaymentsPage() {
   // Estados de modales
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showUploadModal, setShowUploadModal] = useState(false);
-  const [showSearchModal, setShowSearchModal] = useState(false);
-  const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(
+  const [selectedPayment, setSelectedPayment] = useState<PaymentType | null>(
     null
   );
 
   // API hooks
-  const { createSupplier, fetchSuppliersList } = useSupplierApi();
+  const { createPayment, fetchPaymentsList } = usePaymentApi();
 
   // ======== FUNCIONES PRINCIPALES ========
 
   /**
    * loadSuppliers: Carga todos los proveedores desde el backend
    */
-  const loadSuppliers = async () => {
+  const loadPayments = async () => {
     try {
       setLoading(true);
-      const data = await fetchSuppliersList();
-      setSuppliers(data);
+      const data = await fetchPaymentsList();
+      setPayments(data);
       setError(null);
     } catch (err) {
       console.error('Error al obtener pagos:', err);
@@ -57,14 +53,14 @@ export default function PaymentsPage() {
   /**
    * handleAddSupplier: Agrega un proveedor y recarga la lista
    */
-  const handleAddSupplier = async (newSupplier: SupplierFormValues) => {
+  const handleAddPayment = async (newPayment: PaymentFormValues) => {
     try {
-      const supplierWithDate: SupplierType = {
-        ...newSupplier,
+      const paymentWithDate: PaymentType = {
+        ...newPayment,
         // date_updated: new Date().toISOString(),
       };
-      const createdSupplier = await createSupplier(supplierWithDate);
-      setSuppliers((prev) => [...prev, createdSupplier]);
+      const createdPayment = await createPayment(paymentWithDate);
+      setPayments((prev) => [...prev, createdPayment]);
       setShowAddModal(false);
       setStatusMessage('Pago agregado correctamente.');
       setError(null);
@@ -76,19 +72,19 @@ export default function PaymentsPage() {
   /**
    * handleDeleteSupplier: Elimina un proveedor y recarga la lista
    */
-  const handleDeleteSupplier = async (supplier: SupplierType) => {
+  const handleDeletePayment = async (payment: PaymentType) => {
     try {
       // Aquí llamás a la API usando el CUIT del proveedor
-      await deleteSupplier(supplier.cuit);
+      await deletePayment(payment.id);
 
       // Recarga la lista de proveedores
-      await loadSuppliers();
+      await loadPayments();
 
       // Cierra el modal
       setShowDeleteModal(false);
 
       // Mensaje de éxito
-      setStatusMessage(`Pago ${supplier.name} eliminado correctamente.`);
+      setStatusMessage(`Pago ${payment.id} eliminado correctamente.`);
     } catch (err) {
       console.error('Error al eliminar pago:', err);
       setError('No se pudo eliminar el pago.');
@@ -96,26 +92,10 @@ export default function PaymentsPage() {
   };
 
   /**
-   * handleUpload: Recibe un archivo para subir proveedores y recarga la lista
-   */
-  const handleUpload = async (file: File) => {
-    console.log('Archivo subido:', file);
-    setShowUploadModal(false);
-    await loadSuppliers();
-  };
-
-  /**
-   * handleSearch: Simulación de búsqueda por CUIT
-   */
-  const handleSearch = async (cuit: string) => {
-    return { status: 'success', message: `Pago ${cuit} encontrado.` };
-  };
-
-  /**
    * openDeleteModal: Abre el modal de eliminación de proveedor
    */
-  const openDeleteModal = (supplier: SupplierType) => {
-    setSelectedSupplier(supplier); // Guardamos todo el proveedor
+  const openDeleteModal = (payment: PaymentType) => {
+    setSelectedPayment(payment); // Guardamos todo el proveedor
     setShowDeleteModal(true);
   };
 
@@ -123,7 +103,7 @@ export default function PaymentsPage() {
   // Cargar proveedores al montar la página
   useEffect(() => {
     if (tenant) {
-      loadSuppliers();
+      loadPayments();
     } else {
       setError('No se detectó el tenant.');
       setLoading(false);
@@ -142,7 +122,7 @@ export default function PaymentsPage() {
   return (
     <div className="container-fluid mt-4">
       {/* HEADER CON BOTONES CRUD */}
-      <SuppliersHeader
+      <PaymentsHeader
         onAdd={() => setShowAddModal(true)}
         onUpload={() => setShowUploadModal(true)}
         onSearch={() => setShowSearchModal(true)}
@@ -159,7 +139,7 @@ export default function PaymentsPage() {
       <div className="card">
         <div className="card-body">
           {!loading && !error && (
-            <SuppliersTable suppliers={suppliers} onDelete={openDeleteModal} />
+            <PaymentsTable payments={payments} onDelete={openDeleteModal} />
           )}
         </div>
       </div>
@@ -168,45 +148,25 @@ export default function PaymentsPage() {
 
       {showAddModal && (
         <ModalWrapper onClose={() => setShowAddModal(false)}>
-          <AddSupplierModal
-            onSubmit={handleAddSupplier}
+          <AddPaymentModal
+            onSubmit={handleAddPayment}
             onCancel={() => setShowAddModal(false)}
             onSuccess={(msg: string) => setStatusMessage(msg)}
           />
         </ModalWrapper>
       )}
 
-      {showDeleteModal && selectedSupplier && (
+      {showDeleteModal && selectedPayment && (
         <ModalWrapper onClose={() => setShowDeleteModal(false)}>
-          <DeleteSupplierModal
-            name={selectedSupplier.name} // Ahora pasamos el nombre
-            cuit={selectedSupplier.cuit} // Y el CUIT
+          <DeletePaymentModal
+            id={selectedPayment.id} // Y el CUIT
             onCancel={() => setShowDeleteModal(false)}
             onDelete={() => {
-              handleDeleteSupplier(selectedSupplier);
+              handleDeletePayment(selectedPayment);
             }}
-          />
-        </ModalWrapper>
-      )}
-
-      {showUploadModal && (
-        <ModalWrapper onClose={() => setShowUploadModal(false)}>
-          <UploadSupplierModal
-            onCancel={() => setShowUploadModal(false)}
-            onUpload={handleUpload}
-          />
-        </ModalWrapper>
-      )}
-
-      {showSearchModal && (
-        <ModalWrapper onClose={() => setShowSearchModal(false)}>
-          <SearchSupplierModal
-            onCancel={() => setShowSearchModal(false)}
-            onSearch={handleSearch}
           />
         </ModalWrapper>
       )}
     </div>
   );
 }
-

@@ -1,23 +1,24 @@
 /* src/styles/SuppliersTable.css */
-#datatable_Suppliers th, #datatable_Suppliers td {
-  text-align: left;         /* Centra horizontalmente */
-  vertical-align: middle;     /* Centra verticalmente */
+#datatable_Suppliers th,
+#datatable_Suppliers td {
+  text-align: left; /* Centra horizontalmente */
+  vertical-align: middle; /* Centra verticalmente */
 }
 
 #datatable_Suppliers {
   width: 100%;
-  overflow-x: auto;  /* Permitir desplazamiento horizontal */
+  overflow-x: auto; /* Permitir desplazamiento horizontal */
 }
 
-.centered{
-    text-align: left !important;
-    vertical-align: middle !important;
-    font-size: 14px;
+.centered {
+  text-align: left !important;
+  vertical-align: middle !important;
+  font-size: 14px;
 }
 
-.td-item { 
-    font-size: 14px; 
-    text-align: left !important;
+.td-item {
+  font-size: 14px;
+  text-align: left !important;
 }
 
 .loader {
@@ -29,10 +30,10 @@
   color: #007bff;
 }
 
-
 /* Asegura que las celdas y las filas estén alineadas correctamente en pantallas pequeñas */
 @media (max-width: 764px) {
-  #datatable_Suppliers th, #datatable_Suppliers td {
+  #datatable_Suppliers th,
+  #datatable_Suppliers td {
     padding: 8px; /* Reducir el padding */
     font-size: 12px; /* Reducir el tamaño de la fuente */
   }

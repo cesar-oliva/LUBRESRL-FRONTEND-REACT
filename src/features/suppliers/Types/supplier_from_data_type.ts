@@ -1,6 +1,6 @@
 export interface SupplierFormDataType {
   document_type: string;
-  cuit: string;
+  document_number: string;
   tax_condition: string;
   name: string;
   street: string;

@@ -1,6 +1,6 @@
-import { DocumentType } from "types/document_type";
-import { TaxConditionType } from "types/tax_condition_type";
-import { TownType } from "types/town_type";
+import { DocumentType } from 'types/document_type';
+import { TaxConditionType } from 'types/tax_condition_type';
+import { TownType } from 'types/town_type';
 
 export interface DocumentFieldProps {
   value: string;
@@ -25,10 +25,9 @@ export interface ContactFieldsProps {
   handleChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-
 export interface SupplierFormData {
   document_type: string;
-  cuit: string;
+  document_number: string;
   tax_condition: string;
   name: string;
   street: string;

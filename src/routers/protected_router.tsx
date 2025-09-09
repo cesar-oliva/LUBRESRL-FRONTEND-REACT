@@ -1,17 +1,16 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from 'react-router-dom';
 
 interface ProtectedRouteProps {
   children: JSX.Element;
 }
 
 const isAuthenticated = () => {
-  return localStorage.getItem("accessToken");
+  return localStorage.getItem('access_token');
 };
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
   if (!isAuthenticated()) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
   return children;
 }
-

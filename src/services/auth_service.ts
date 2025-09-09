@@ -1,15 +1,15 @@
-import useTenant from '@hooks/use_tenant_hook';
 import getApiBaseUrl from '@services/index_service';
 
 const TOKEN_KEY = 'access_token';
 const REFRESH_KEY = 'refresh_token';
 
-
-export const login = async (username: string, password: string) => {
-
-  const tenant = useTenant();
+export const login = async (
+  username: string,
+  password: string,
+  tenant: string
+) => {
+  // <-- Se agrega el parámetro
   const apiUrl = getApiBaseUrl(tenant) + '/token/';
-
   const response = await fetch(apiUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -25,7 +25,6 @@ export const login = async (username: string, password: string) => {
   localStorage.setItem(REFRESH_KEY, data.refresh);
   return data;
 };
-
 export const logout = () => {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);

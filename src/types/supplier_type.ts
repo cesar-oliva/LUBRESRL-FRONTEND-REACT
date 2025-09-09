@@ -1,15 +1,16 @@
-import { TownType } from "types/town_type";
-import { TaxConditionType } from "types/tax_condition_type";
-import { DocumentType } from "./document_type";
+import { TownType } from 'types/town_type';
+import { TaxConditionType } from 'types/tax_condition_type';
+import { DocumentType } from './document_type';
 
 export interface SupplierType {
-  document_type: DocumentType
-  cuit: string;
+  document_type: DocumentType;
+  document_number: string;
   tax_condition: TaxConditionType;
   name: string;
   street: string;
   number: string;
-  town: TownType;
+  town: number;
+  town_detail?: TownType;
   website: string;
   contact_person: string;
   phone: string;
@@ -17,5 +18,3 @@ export interface SupplierType {
   date_updated: string;
   is_active: boolean;
 }
-
-

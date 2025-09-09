@@ -1,4 +1,4 @@
-import { Message } from "../Types/supplier";
+import { Message } from '../types/supplier';
 
 interface Props {
   messages: Message[];

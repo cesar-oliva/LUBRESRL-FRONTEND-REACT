@@ -4,10 +4,11 @@ import SuppliersTable from '@features/suppliers/components/supplier_table_compon
 import AddSupplierModal from '@features/suppliers/components/modals/add_supplier_modal';
 import DeleteSupplierModal from '@features/suppliers/components/modals/delete_supplier_modal';
 import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
+import UpdateSupplierModal from '@features/suppliers/components/modals/update_supplier_modal';
 import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
 import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
 import { ModalWrapper } from '@components/wrapper_component';
-import { SupplierFormValues } from '@features/suppliers/Types/supplier_form_values_type';
+import { SupplierFormValues } from '@features/suppliers/types/supplier_form_values_type';
 import useTenant from '@hooks/use_tenant_hook';
 import { SupplierType } from 'types/supplier_type';
 
@@ -26,6 +27,7 @@ export default function SuppliersPage() {
   // Estados de modales
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(
@@ -79,7 +81,7 @@ export default function SuppliersPage() {
   const handleDeleteSupplier = async (supplier: SupplierType) => {
     try {
       // Aquí llamás a la API usando el CUIT del proveedor
-      await deleteSupplier(supplier.cuit);
+      await deleteSupplier(supplier.document_number);
 
       // Recarga la lista de proveedores
       await loadSuppliers();
@@ -107,8 +109,11 @@ export default function SuppliersPage() {
   /**
    * handleSearch: Simulación de búsqueda por CUIT
    */
-  const handleSearch = async (cuit: string) => {
-    return { status: 'success', message: `Proveedor ${cuit} encontrado.` };
+  const handleSearch = async (document_number: string) => {
+    return {
+      status: 'success',
+      message: `Proveedor ${document_number} encontrado.`,
+    };
   };
 
   /**
@@ -117,6 +122,13 @@ export default function SuppliersPage() {
   const openDeleteModal = (supplier: SupplierType) => {
     setSelectedSupplier(supplier); // Guardamos todo el proveedor
     setShowDeleteModal(true);
+  };
+  /**
+   * openUpdateModal: Abre el modal de actualización de proveedor
+   */
+  const openUpdateModal = (supplier: SupplierType) => {
+    setSelectedSupplier(supplier);
+    setShowUpdateModal(true);
   };
 
   // ======== USE EFFECT ========
@@ -159,7 +171,7 @@ export default function SuppliersPage() {
       <div className="card">
         <div className="card-body">
           {!loading && !error && (
-            <SuppliersTable suppliers={suppliers} onDelete={openDeleteModal} />
+            <SuppliersTable suppliers={suppliers} onDelete={openDeleteModal} onUpdate={openUpdateModal} />
           )}
         </div>
       </div>
@@ -180,7 +192,7 @@ export default function SuppliersPage() {
         <ModalWrapper onClose={() => setShowDeleteModal(false)}>
           <DeleteSupplierModal
             name={selectedSupplier.name} // Ahora pasamos el nombre
-            cuit={selectedSupplier.cuit} // Y el CUIT
+            cuit={selectedSupplier.document_number} // Y el CUIT
             onCancel={() => setShowDeleteModal(false)}
             onDelete={() => {
               handleDeleteSupplier(selectedSupplier);
@@ -188,7 +200,18 @@ export default function SuppliersPage() {
           />
         </ModalWrapper>
       )}
-
+      {showUpdateModal && (
+        <ModalWrapper onClose={() => setShowUpdateModal(false)}>
+          <UpdateSupplierModal
+            supplier={selectedSupplier}
+            onCancel={() => setShowUpdateModal(false)}
+            onUpdate={(updated) => {
+              console.log('Proveedor actualizado:', updated);
+              setShowUpdateModal(false);
+            }}
+          />
+        </ModalWrapper>
+      )}
       {showUploadModal && (
         <ModalWrapper onClose={() => setShowUploadModal(false)}>
           <UploadSupplierModal
@@ -209,4 +232,3 @@ export default function SuppliersPage() {
     </div>
   );
 }
-

@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useNavigate, NavLink } from "react-router-dom";
+import { useState, useEffect } from 'react';
+import { useNavigate, NavLink } from 'react-router-dom';
 import {
   FaHome,
   FaInfoCircle,
@@ -15,9 +15,9 @@ import {
   FaCopy,
   FaIdBadge,
   FaCoins,
-  FaFileAlt
-} from "react-icons/fa";
-import "@styles/sidebar_style.css";
+  FaFileAlt,
+} from 'react-icons/fa';
+import '@styles/sidebar_style.css';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -27,7 +27,7 @@ interface SidebarProps {
 export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const [openSubmenu, setOpenSubmenu] = useState(false);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
-    const saved = localStorage.getItem("darkMode");
+    const saved = localStorage.getItem('darkMode');
     return saved ? JSON.parse(saved) : false;
   });
 
@@ -37,11 +37,11 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   useEffect(() => {
     const body = document.body;
     if (darkMode) {
-      body.classList.add("dark");
+      body.classList.add('dark');
     } else {
-      body.classList.remove("dark");
+      body.classList.remove('dark');
     }
-    localStorage.setItem("darkMode", JSON.stringify(darkMode));
+    localStorage.setItem('darkMode', JSON.stringify(darkMode));
   }, [darkMode]);
 
   const toggleSubmenu = () => {
@@ -49,39 +49,39 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
       setCollapsed(false);
       setTimeout(() => setOpenSubmenu(true), 300);
     } else {
-      setOpenSubmenu(prev => !prev);
+      setOpenSubmenu((prev) => !prev);
     }
   };
 
   const handleLogout = () => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    navigate("/login", { replace: true });
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    navigate('/login', { replace: true });
   };
 
   const toggleSidebar = () => {
-    setCollapsed(prev => {
+    setCollapsed((prev) => {
       const newState = !prev;
-      localStorage.setItem("sidebarCollapsed", JSON.stringify(newState));
+      localStorage.setItem('sidebarCollapsed', JSON.stringify(newState));
       return newState;
     });
   };
 
   const toggleDarkMode = () => {
-    setDarkMode(prev => !prev);
+    setDarkMode((prev) => !prev);
   };
   // Estado para submenu de retenciones
   const [openWithholdingSubmenu, setOpenWithholdingSubmenu] = useState(false);
 
   // Función para toggle
-  const toggleWithholdingSubmenu = () => setOpenWithholdingSubmenu(prev => !prev);
-
+  const toggleWithholdingSubmenu = () =>
+    setOpenWithholdingSubmenu((prev) => !prev);
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    "sidebar-link" + (isActive ? " active" : "");
+    'sidebar-link' + (isActive ? ' active' : '');
 
   return (
-    <aside className={`sidebar ${collapsed ? "collapsed" : ""}`}>
+    <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
       <div className="sidebar-header">
         {!collapsed && <h2 className="sidebar-title">SAMARHA</h2>}
         <button className="toggle-btn" onClick={toggleSidebar}>
@@ -131,7 +131,6 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
                   <NavLink to="/withholding/gross" className={linkClass}>
                     <FaFileAlt />
                     <span className="submenu-text">IIBB</span>
-                      
                   </NavLink>
                   <NavLink to="/withholding/income" className={linkClass}>
                     <FaFileAlt />
@@ -147,14 +146,6 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
           )}
         </div>
 
-        <NavLink to="/about" className={linkClass}>
-          <FaInfoCircle />
-          {!collapsed && <span>Acerca de</span>}
-        </NavLink>
-        <NavLink to="/contact" className={linkClass}>
-          <FaEnvelope />
-          {!collapsed && <span>Contacto</span>}
-        </NavLink>
         <button className="btn-logout" onClick={handleLogout}>
           <FaSignOutAlt />
           {!collapsed && <span>Logout</span>}
@@ -162,7 +153,7 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
 
         {/* Dark Mode toggle */}
         <li
-          className={`sidebar-link mode ${collapsed ? "collapsed" : ""}`}
+          className={`sidebar-link mode ${collapsed ? 'collapsed' : ''}`}
           onClick={toggleDarkMode}
         >
           <div className="moon-sun">
@@ -175,13 +166,13 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
           {!collapsed && (
             <>
               <span className="submenu-text">
-                {darkMode ? "Light Mode" : "Dark Mode"}
+                {darkMode ? 'Light Mode' : 'Dark Mode'}
               </span>
               <div className="toggle-switch">
                 <span
                   className="switch"
                   style={{
-                    transform: darkMode ? "translateX(22px)" : "translateX(0)",
+                    transform: darkMode ? 'translateX(22px)' : 'translateX(0)',
                   }}
                 />
               </div>

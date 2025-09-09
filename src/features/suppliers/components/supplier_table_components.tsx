@@ -1,39 +1,39 @@
-import React, { useState } from "react";
-import DataTable from "react-data-table-component";
-import { SupplierType } from "types/supplier_type";
-import { getColumns } from "@features/suppliers/components/supplier_columns_component";
-import ExpandedComponent from "./expanded_component";
+import React, { useState } from 'react';
+import DataTable from 'react-data-table-component';
+import { SupplierType } from 'types/supplier_type';
+import { getColumns } from '@features/suppliers/components/supplier_columns_component';
+import SuppliersExpandedComponent from './supplier_expanded_component';
 
 interface Props {
   suppliers: SupplierType[];
   onDelete: (supplier: SupplierType) => void; // ahora recibe todo el objeto
+  onUpdate: (supplier: SupplierType) => void; // ahora recibe todo el objeto
 }
 
-export default function SuppliersTable({ suppliers, onDelete }: Props) {
-  const [filterText, setFilterText] = useState("");
+export default function SuppliersTable({ suppliers, onDelete, onUpdate }: Props) {
+  const [filterText, setFilterText] = useState('');
 
   // Filtrado de proveedores por nombre o CUIT
   const filteredSuppliers = suppliers.filter(
-    s =>
+    (s) =>
       s.name.toLowerCase().includes(filterText.toLowerCase()) ||
-      s.cuit.includes(filterText)
+      s.document_number.includes(filterText)
   );
 
   // Estilos personalizados
- const customStyles = {
+  const customStyles = {
     headCells: {
       style: {
-        fontSize: "0.9rem", // tamaño de fuente de encabezados
-        fontWeight: "bold",
+        fontSize: '0.9rem', // tamaño de fuente de encabezados
+        fontWeight: 'bold',
       },
     },
     cells: {
       style: {
-        fontSize: "0.85rem", // tamaño de fuente de celdas
+        fontSize: '0.85rem', // tamaño de fuente de celdas
       },
     },
   };
-
 
   return (
     <div>
@@ -48,31 +48,31 @@ export default function SuppliersTable({ suppliers, onDelete }: Props) {
 
       {/* Tabla React */}
       <DataTable
-        columns={getColumns({ onDelete })}
+        columns={getColumns({ onDelete, onUpdate })}
         data={filteredSuppliers}
         pagination
         responsive
         highlightOnHover
         fixedHeader
         expandableRows
-        expandableRowsComponent={ExpandedComponent}
+        expandableRowsComponent={SuppliersExpandedComponent}
         striped
         conditionalRowStyles={[
           {
-            when: row => !row.is_active,
-            style: row => ({
+            when: (row) => !row.is_active,
+            style: (row) => ({
               backgroundColor: '#ffb3b3', // rojo claro
-              color: '#999',               // texto gris
+              color: '#999', // texto gris
               '&:hover': {
-                backgroundColor: '#ffb3b3', 
+                backgroundColor: '#ffb3b3',
               },
             }),
           },
           {
-            when: row => row.is_active,
+            when: (row) => row.is_active,
             style: {
               '&:hover': {
-                backgroundColor: '#B8876E', 
+                backgroundColor: '#B8876E',
               },
             },
           },

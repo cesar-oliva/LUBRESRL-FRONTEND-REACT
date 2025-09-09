@@ -1,5 +1,4 @@
-import "@styles/supplier_header_style.css";
-
+import '@styles/header_style.css';
 
 interface Props {
   onAdd: () => void;
@@ -26,7 +25,7 @@ export default function SuppliersHeader({ onAdd, onUpload, onSearch }: Props) {
         <button
           type="button"
           className="btn btn-outline-success"
-          onClick={onAdd} 
+          onClick={onAdd}
         >
           <i className="fa-solid fa-add"></i> Agregar Proveedor
         </button>
