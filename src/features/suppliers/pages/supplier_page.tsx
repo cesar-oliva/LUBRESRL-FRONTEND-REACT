@@ -6,7 +6,10 @@ import DeleteSupplierModal from '@features/suppliers/components/modals/delete_su
 import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
 import UpdateSupplierModal from '@features/suppliers/components/modals/update_supplier_modal';
 import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
-import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
+import {
+  useSupplierApi,
+  deleteSupplier,
+} from '@apis/supplier_api';
 import { ModalWrapper } from '@components/wrapper_component';
 import { SupplierFormValues } from '@features/suppliers/types/supplier_form_values_type';
 import useTenant from '@hooks/use_tenant_hook';
@@ -27,7 +30,7 @@ export default function SuppliersPage() {
   // Estados de modales
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(
@@ -35,7 +38,8 @@ export default function SuppliersPage() {
   );
 
   // API hooks
-  const { createSupplier, fetchSuppliersList } = useSupplierApi();
+  const { createSupplier, updateSupplier, fetchSuppliersList } =
+    useSupplierApi();
 
   // ======== FUNCIONES PRINCIPALES ========
 
@@ -49,7 +53,6 @@ export default function SuppliersPage() {
       setSuppliers(data);
       setError(null);
     } catch (err) {
-      console.error('Error al obtener proveedores:', err);
       setError('No se pudieron cargar los proveedores.');
     } finally {
       setLoading(false);
@@ -92,8 +95,35 @@ export default function SuppliersPage() {
       // Mensaje de éxito
       setStatusMessage(`Proveedor ${supplier.name} eliminado correctamente.`);
     } catch (err) {
-      console.error('Error al eliminar proveedor:', err);
       setError('No se pudo eliminar el proveedor.');
+    }
+  };
+  /**
+   * handleUpdateSupplier: actualiza un proveedor y recarga la lista
+   */
+  const handleUpdateSupplier = async (updatedSupplierData: any) => {
+    try {
+      // Llamada a la API usando document_number como ID
+      const updatedSupplier = await updateSupplier(
+        updatedSupplierData.document_number,
+        updatedSupplierData
+      );
+
+      // Reemplazar el proveedor actualizado en la lista
+      setSuppliers((prev) =>
+        prev.map((s) =>
+          s.document_number === updatedSupplier.document_number
+            ? updatedSupplier
+            : s
+        )
+      );
+
+      setShowUpdateModal(false);
+      setStatusMessage('Proveedor actualizado correctamente.');
+      setError(null);
+    } catch (err: any) {
+      console.error('Error al actualizar proveedor:', err);
+      setError(err.message || 'Error al actualizar proveedor');
     }
   };
 
@@ -101,7 +131,6 @@ export default function SuppliersPage() {
    * handleUpload: Recibe un archivo para subir proveedores y recarga la lista
    */
   const handleUpload = async (file: File) => {
-    console.log('Archivo subido:', file);
     setShowUploadModal(false);
     await loadSuppliers();
   };
@@ -150,6 +179,12 @@ export default function SuppliersPage() {
     }
   }, [statusMessage]);
 
+  useEffect(() => {
+    if (!showUpdateModal) {
+      setSelectedSupplier(null);
+    }
+  }, [showUpdateModal]);
+
   // ======== RENDER ========
   return (
     <div className="container-fluid mt-4">
@@ -171,7 +206,11 @@ export default function SuppliersPage() {
       <div className="card">
         <div className="card-body">
           {!loading && !error && (
-            <SuppliersTable suppliers={suppliers} onDelete={openDeleteModal} onUpdate={openUpdateModal} />
+            <SuppliersTable
+              suppliers={suppliers}
+              onDelete={openDeleteModal}
+              onUpdate={openUpdateModal}
+            />
           )}
         </div>
       </div>
@@ -200,15 +239,13 @@ export default function SuppliersPage() {
           />
         </ModalWrapper>
       )}
-      {showUpdateModal && (
+      {showUpdateModal && selectedSupplier && (
         <ModalWrapper onClose={() => setShowUpdateModal(false)}>
           <UpdateSupplierModal
-            supplier={selectedSupplier}
+            initialData={selectedSupplier} // proveedor seleccionado
             onCancel={() => setShowUpdateModal(false)}
-            onUpdate={(updated) => {
-              console.log('Proveedor actualizado:', updated);
-              setShowUpdateModal(false);
-            }}
+            onSuccess={(msg: string) => setStatusMessage(msg)}
+             onSubmit={(updatedData) => handleUpdateSupplier(updatedData)}// <--- renombrado
           />
         </ModalWrapper>
       )}

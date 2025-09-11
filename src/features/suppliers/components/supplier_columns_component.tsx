@@ -25,7 +25,6 @@ export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
     name: 'Domicilio',
     selector: (row: SupplierType) => row.street + '' + row.number,
   },
-  // { name: "No.", selector: (row: SupplierType) => row.number },
   {
     name: 'Código Postal',
     selector: (row: SupplierType) => row.town_detail?.code || '-',
@@ -38,17 +37,27 @@ export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
     name: 'Localidad',
     selector: (row: SupplierType) => row.town_detail?.city?.name || '-',
   },
-  // { name: "Contacto", selector: (row: SupplierType) => row.contact_person },
-  // { name: "Teléfono", selector: (row: SupplierType) => row.phone },
-  // { name: "Email", selector: (row: SupplierType) => row.email },
-  // { name: "Website", selector: (row: SupplierType) => row.website },
-  // { name: "Actualizado", selector: (row: SupplierType) => row.date_updated },
-  // { name: "Estado", selector: (row: SupplierType) => row.is_active ? "Activo" : "Inactivo" },
   {
     name: 'Opciones',
     cell: (row: SupplierType) => (
-      <>
+      <div className="d-flex gap-1">
         {/* Botones de acciones */}
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-secondary me-1"
+          onClick={() => onUpdate(row)}
+          disabled={!row.is_active}
+        >
+          <i className="fa-solid fa-ban"></i>
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-primary me-1"
+          onClick={() => onUpdate(row)}
+          disabled={!row.is_active}
+        >
+          <i className="fa-solid fa-sack-dollar"></i>
+        </button>
         <button
           type="button"
           className="btn btn-sm btn-outline-warning me-1"
@@ -65,7 +74,10 @@ export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
         >
           <i className="fa-solid fa-trash"></i>
         </button>
-      </>
+      </div>
     ),
+    style: {
+    minWidth: '190px',
+  },
   },
 ];

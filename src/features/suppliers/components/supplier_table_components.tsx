@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { SupplierType } from 'types/supplier_type';
 import { getColumns } from '@features/suppliers/components/supplier_columns_component';
@@ -31,6 +31,7 @@ export default function SuppliersTable({ suppliers, onDelete, onUpdate }: Props)
     cells: {
       style: {
         fontSize: '0.85rem', // tamaño de fuente de celdas
+        whiteSpace: 'nowrap', // evita que botones o texto largo se rompa en varias líneas
       },
     },
   };
@@ -60,13 +61,13 @@ export default function SuppliersTable({ suppliers, onDelete, onUpdate }: Props)
         conditionalRowStyles={[
           {
             when: (row) => !row.is_active,
-            style: (row) => ({
-              backgroundColor: '#ffb3b3', // rojo claro
-              color: '#999', // texto gris
-              '&:hover': {
-                backgroundColor: '#ffb3b3',
-              },
-            }),
+            style: {
+            backgroundColor: '#ffb3b3',
+            color: '#999',
+            '&:hover': {
+              backgroundColor: '#ffb3b3',
+            },
+          },
           },
           {
             when: (row) => row.is_active,

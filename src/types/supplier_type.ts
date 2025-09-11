@@ -1,6 +1,7 @@
 import { TownType } from 'types/town_type';
 import { TaxConditionType } from 'types/tax_condition_type';
 import { DocumentType } from './document_type';
+import { WithholdingType } from './withholding_type';
 
 export interface SupplierType {
   document_type: DocumentType;
@@ -15,6 +16,7 @@ export interface SupplierType {
   contact_person: string;
   phone: string;
   email: string;
-  date_updated: string;
+  updated_date: string;
   is_active: boolean;
+  withholdings?: WithholdingType[];
 }

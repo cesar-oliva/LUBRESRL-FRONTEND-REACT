@@ -1,32 +1,44 @@
-import React, { useState } from "react";
+import React, { useState } from 'react';
+import { useSupplierApi } from '@apis/supplier_api';
 
 interface Props {
   onCancel: () => void;
-  onUpload: (file: File) => void;
+  onSuccess?: () => void; // callback cuando termine upload
 }
 
-export default function UploadSupplierModal({ onCancel, onUpload }: Props) {
+export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
   const [file, setFile] = useState<File | null>(null);
-  const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  const { uploadSupplierFile } = useSupplierApi();
+
+  const handleFileUpload = async (file: File) => {
+    setUploading(true);
+    setProgress(0);
+
+    try {
+      const result = await uploadSupplierFile(file, (percent) => {
+        setProgress(percent);
+      });
+
+      console.log('Archivo procesado:', result);
+      setUploading(false);
+      setFile(null);
+      setProgress(100);
+
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      setUploading(false);
+      console.error('Error subiendo archivo:', err);
+      alert('Error subiendo archivo: ' + JSON.stringify(err));
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) return;
-
-    setUploading(true);
-    setProgress(0);
-
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          onUpload(file);
-          return 100;
-        }
-        return prev + 5;
-      });
-    }, 150); // Ajusta velocidad si querés
+    handleFileUpload(file);
   };
 
   return (
@@ -35,7 +47,7 @@ export default function UploadSupplierModal({ onCancel, onUpload }: Props) {
       <div
         className="modal-backdrop fade show"
         onClick={onCancel}
-        style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%" }}
+        style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%' }}
       ></div>
 
       {/* Modal */}
@@ -70,7 +82,7 @@ export default function UploadSupplierModal({ onCancel, onUpload }: Props) {
               {uploading && (
                 <div className="my-3">
                   <div className="text-center mb-2">Actualizando...</div>
-                  <div className="progress" style={{ height: "20px" }}>
+                  <div className="progress" style={{ height: '20px' }}>
                     <div
                       className="progress-bar progress-bar-striped progress-bar-animated bg-success"
                       role="progressbar"

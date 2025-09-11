@@ -1,6 +1,8 @@
 import { SupplierType } from 'types/supplier_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
+
+/** ─────────────────────────── CRUD Proveedores ─────────────────────────── */
 export const fetchSuppliersList = async () => {
   const axiosInstance = createAxiosInstance();
   const response = await axiosInstance.get('/supply/suppliers/');
@@ -22,26 +24,54 @@ export const createSupplier = async (data: Partial<SupplierType>) => {
 };
 
 export const updateSupplier = async (
-  cuit: string,
+  document_number: string,
   data: Partial<SupplierType>
 ) => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.put(`/supply/suppliers/${cuit}/`, data);
+  const response = await axiosInstance.put(`/supply/suppliers/${document_number}/`, data);
   return response.data;
 };
 
 export const deleteSupplier = async (cuit: string) => {
   const axiosInstance = createAxiosInstance();
-  console.log('Deleting supplier with CUIT:', cuit);
   const response = await axiosInstance.delete(`/supply/suppliers/${cuit}/`);
   return response.data;
 };
 
+/** ─────────────────────────── Upload Supplier File ─────────────────────────── */
+export const uploadSupplierFile = async (
+  file: File,
+  onProgress?: (percent: number) => void
+) => {
+  const formData = new FormData();
+  formData.append('supplierFile', file); // coincide con Django
+  const axiosInstance = createAxiosInstance();
+  const response = await axiosInstance.post('/supply/supplier-files/upload/', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    onUploadProgress: (event) => {
+      if (!event.total) return;
+      const percent = Math.round((event.loaded * 100) / event.total);
+      if (onProgress) onProgress(percent);
+    },
+  });
+
+  return response.data;
+};
+
+/** ─────────────────────────── Json Tax Groos Supplier ─────────────────────────── */
+export const getSupplierByCuil = async (cuil: string) => {
+  const axiosInstance = createAxiosInstance();
+  const response = await axiosInstance.get(`/supply/supplier-files/search-by-cuil/${cuil}/`);
+  return response.data;
+};
+/** ─────────────────────────── Hook personalizado ─────────────────────────── */
 export const useSupplierApi = () => {
   return {
     fetchSuppliersList,
     createSupplier,
     updateSupplier,
     deleteSupplier,
+    uploadSupplierFile,
+    getSupplierByCuil,
   };
 };

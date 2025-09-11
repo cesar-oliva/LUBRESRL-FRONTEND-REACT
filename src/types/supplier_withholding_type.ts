@@ -1,5 +1,5 @@
-import { SupplierType } from "types/supplier_type";
-import { WithholdingType } from "types/withholding_type";
+import { SupplierType } from 'types/supplier_type';
+import { WithholdingType } from 'types/withholding_type';
 
 export interface SupplierWithholdingType {
   id: number;
