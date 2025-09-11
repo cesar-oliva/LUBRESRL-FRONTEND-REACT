@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { TownType, DocumentType, TaxConditionType, TaxRegimenType } from 'types';
-import { SupplierFormValues } from '@features/suppliers/types/supplier_form_values_type';
+import { TownType, DocumentType, TaxConditionType, TaxRegimenType, SupplierType } from 'types';
+
 import { useTaxConditionApi, useDocumentApi, useTownApi, useTaxRegimenApi } from '@apis';
 
 export interface SupplierFormProps {
   onSubmit: (
     data: Omit<
-      SupplierFormValues,
+      SupplierType,
       'tax_condition' | 'town' | 'document_type' | 'tax_regimen'
     > & {
       document_type: number;
@@ -17,7 +17,7 @@ export interface SupplierFormProps {
   ) => void;
   onCancel: () => void;
   onSuccess: (message: string) => void;
-  initialData?: SupplierFormValues;
+  initialData?: SupplierType;
 }
 
 export default function AddSupplierModal({
@@ -53,9 +53,10 @@ export default function AddSupplierModal({
 
   const buildSupplierPayload = (data: typeof formData) => ({
     document_type: data.document_type.id,
-    document_number: data.document_number.trim(),
     tax_condition: data.tax_condition.id,
-    town: data.town.id,
+    town: data.town.id, // solo el ID
+    tax_regimen: data.tax_regimen.id, // solo el ID
+    document_number: data.document_number.trim(),
     name: data.name.trim(),
     street: data.street.trim(),
     number: parseInt(data.number as string, 10),
@@ -63,7 +64,8 @@ export default function AddSupplierModal({
     phone: data.phone.trim(),
     email: data.email.trim(),
     contact_person: data.contact_person.trim(),
-    tax_regimen: data.tax_regimen.id,
+    updated_date: new Date().toISOString(), // se puede generar aquí
+    is_active: data.is_active,
   });
 
   // ===== Carga inicial de datos =====
@@ -92,7 +94,9 @@ export default function AddSupplierModal({
         setTaxRegimens(
           taxRegimensData.map((tr) => ({
             id: tr.id,
+            code_regimen: tr.code_regimen,
             description: tr.description,
+            exclusion_value: tr.exclusion_value,
           }))
         );
        
@@ -107,41 +111,47 @@ export default function AddSupplierModal({
 
   // ===== Inicializar datos en modo edición =====
   useEffect(() => {
-    if (!initialData) return;
+  if (!initialData) return;
 
-    setFormData((prev) => ({
-      ...prev,
-      document_type: initialData.document_type || prev.document_type,
-      document_number: initialData.document_number || '',
-      tax_condition: initialData.tax_condition || { id: 0, name: '' },
-      town: initialData.town || { id: 0, name: '' },
-      state_id: initialData.town?.state?.id?.toString() || '',
-      code: initialData.town?.code || '',
-      name: initialData.name || '',
-      street: initialData.street || '',
-      number: initialData.number?.toString() || '',
-      website: initialData.website || '',
-      phone: initialData.phone || '',
-      email: initialData.email || '',
-      contact_person: initialData.contact_person || '',
-      tax_regimen: initialData.tax_regimen || { id: 0, description: '' },
-    }));
-  }, [initialData, taxRegimens]);
+  setFormData((prev) => ({
+    ...prev,
+    document_type: initialData.document_type || { id: 0, name: '' }, // DocumentType
+    document_number: initialData.document_number || '',
+    tax_condition: initialData.tax_condition || { id: 0, name: '' }, // TaxConditionType
+    town: initialData.town_detail || { id: 0, name: '' }, // siempre TownType
+    state_id: initialData.town_detail?.city?.state?.id?.toString() || '',
+    code: initialData.town_detail?.code || '',
+    name: initialData.name || '',
+    street: initialData.street || '',
+    number: initialData.number?.toString() || '',
+    website: initialData.website || '',
+    phone: initialData.phone || '',
+    email: initialData.email || '',
+    contact_person: initialData.contact_person || '',
+    tax_regimen: initialData.withholdings?.[0]?.tax_regimen || {
+      id: 0, 
+      code_regimen: 0, 
+      description: '', 
+      exclusion_value: 0 
+    }, // TaxRegimenType
+    is_active: initialData.is_active ?? true,
+  }));
+}, [initialData, taxRegimens]);
 
   // ===== Selects anidados =====
   const states = Array.from(
     new Map(
-      towns.filter((t) => t.state).map((t) => [t.state!.id, t.state!])
+      towns.filter((t) => t.city.state).map((t) => [t.city.state!.id, t.city.state!])
     ).values()
   );
 
   const filteredCodes = towns
-    .filter((t) => t.state?.id === Number(formData.state_id))
+    .filter((t) => t.city.state?.id === Number(formData.state_id))
     .map((t) => t.code)
     .filter((v, i, arr) => arr.indexOf(v) === i);
 
   const filteredTowns = towns.filter(
-    (t) => t.state?.id === Number(formData.state_id) && t.code === formData.code
+    (t) => t.city.state?.id === Number(formData.state_id) && t.code === formData.code
   );
 
   // ===== Submit =====
@@ -166,7 +176,7 @@ export default function AddSupplierModal({
       }
     }
   };
-
+  
   if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (

@@ -66,7 +66,6 @@ export default function SuppliersPage() {
     try {
       const supplierWithDate: SupplierType = {
         ...newSupplier,
-        // date_updated: new Date().toISOString(),
       };
       const createdSupplier = await createSupplier(supplierWithDate);
       setSuppliers((prev) => [...prev, createdSupplier]);
@@ -130,7 +129,7 @@ export default function SuppliersPage() {
   /**
    * handleUpload: Recibe un archivo para subir proveedores y recarga la lista
    */
-  const handleUpload = async (file: File) => {
+  const handleUpload = async () => {
     setShowUploadModal(false);
     await loadSuppliers();
   };

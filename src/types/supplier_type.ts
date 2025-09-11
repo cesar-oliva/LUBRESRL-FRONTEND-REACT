@@ -9,10 +9,10 @@ export interface SupplierType {
   tax_condition: TaxConditionType;
   name: string;
   street: string;
-  number: string;
-  town: number;
+  number: number;
+  town: TownType;
   town_detail?: TownType;
-  website: string;
+  website: string | null;
   contact_person: string;
   phone: string;
   email: string;

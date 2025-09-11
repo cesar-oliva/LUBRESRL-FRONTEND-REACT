@@ -1,7 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import MainLayout from '@layouts/main_layout';
 import Home from '@pages/home_page';
-import DashboardPage from '@features/withholdings/pages/dashboard_page';
 import PaymentsPage from '@features/payments/pages/payment_page';
 import ProtectedRoute from './protected_router';
 import SupplierPage from '@features/suppliers/pages/supplier_page';
@@ -28,7 +27,6 @@ export const router = createBrowserRouter([
       { path: 'payments', element: <PaymentsPage /> },
       { path: '/withholding/gross', element: <WithholdingGrossPage /> },
       { path: '/withholding/income', element: <WithholdingIncomePage /> },
-      { path: 'dashboard', element: <DashboardPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },
