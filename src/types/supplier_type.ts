@@ -2,6 +2,7 @@ import { TownType } from 'types/town_type';
 import { TaxConditionType } from 'types/tax_condition_type';
 import { DocumentType } from './document_type';
 import { WithholdingType } from './withholding_type';
+import { RegimenType } from './regimen_type';
 
 export interface SupplierType {
   document_type: DocumentType;
@@ -19,4 +20,5 @@ export interface SupplierType {
   updated_date: string;
   is_active: boolean;
   withholdings?: WithholdingType[];
+  regimens: RegimenType[];
 }

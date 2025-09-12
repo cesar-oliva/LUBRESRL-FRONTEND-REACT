@@ -289,6 +289,23 @@ export default function AddSupplierModal({
                       </option>
                     ))}
                   </select>
+                  <select
+                    multiple
+                    className="form-select"
+                    name="regimens"
+                    value={formData.regimens?.map(r => r.id) || []}
+                    onChange={(e) => {
+                      const selectedIds = Array.from(e.target.selectedOptions, opt => parseInt(opt.value, 10));
+                      const selectedRegimens = taxRegimens.filter(tr => selectedIds.includes(tr.id));
+                      setFormData({ ...formData, regimens: selectedRegimens });
+                    }}
+                  >
+                    {taxRegimens.map((tr) => (
+                      <option key={tr.id} value={tr.id}>
+                        {tr.description}
+                      </option>
+                    ))}
+                  </select>
                   </div>
                 </div>
 
