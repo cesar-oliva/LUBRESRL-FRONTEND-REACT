@@ -1,7 +1,4 @@
 export interface TaxRegimenType {
-  id: number;
-  code_regimen: number;
+  code_regimen: string;
   description: string;
-  exclusion_value: number;
 }
-

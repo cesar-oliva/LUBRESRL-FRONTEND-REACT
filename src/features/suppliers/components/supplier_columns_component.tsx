@@ -10,55 +10,50 @@ export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
     name: '# Documento',
     selector: (row: SupplierType) => row.document_number,
     sortable: true,
-    maxWidth: '150px', // ancho mínimo
-    center: true,
+    width: '150px',
+    style: { textAlign: 'center' },
   },
   {
     name: 'Razón Social',
     selector: (row: SupplierType) => row.name,
     sortable: true,
-    minWidth: '150px', // ancho mínimo
-    maxWidth: '200px',
-    center: true,
+    width: '200px',
+    style: { textAlign: 'center' },
   },
   {
     name: 'Condición',
     selector: (row: SupplierType) => row.tax_condition?.name || '-',
     sortable: true,
-    minWidth: '80px', // ancho mínimo
-    maxWidth: '130px',
-    center: true,
+    width: '130px',
+    style: { textAlign: 'center' },
   },
   {
     name: 'Domicilio', 
     selector: (row: SupplierType) => row.street + ' ' + row.number,
-    minWidth: '150px', // ancho mínimo
-    center: true,
+    width: '150px',
+    style: { textAlign: 'center' },
   },
   {
     name: 'C.Postal',
     selector: (row: SupplierType) => row.town_detail?.code || '-',
-    minWidth: '80px',
-    maxWidth: '100px',
-    center: true,
+    width: '100px',
+    style: { textAlign: 'center' },
     //right: true,
   },
   {
     name: 'Provincia',
     selector: (row: SupplierType) => row.town_detail?.city?.state?.name || '-',
-    minWidth: '50px',
-    maxWidth: '100px',
-    center: true,
+    width: '100px',
+    style: { textAlign: 'center' },
   },
   {
     name: 'Localidad',
     selector: (row: SupplierType) => row.town_detail?.city?.name || '-',
-    minWidth: '80px',
-    center: true,
+    width: '125px',
+    style: { textAlign: 'center' },
   },
   {
     name: 'Opciones',
-    center: true,
     cell: (row: SupplierType) => (
       <div className="d-flex gap-1">
         {/* Botones de acciones */}
