@@ -1,8 +1,4 @@
 import { useState, useEffect } from 'react';
-import PaymentsHeader from '@features/payments/components/payment_header_components';
-import PaymentsTable from '@features/payments/components/payment_table_components';
-import AddPaymentModal from '@features/payments/components/modals/add_payment_modal';
-import DeletePaymentModal from '@features/payments/components/modals/delete_payment_modal';
 import { usePaymentApi, deletePayment } from '@apis/payment_api';
 import { ModalWrapper } from '@components/wrapper_component';
 import { PaymentFormValues } from '@features/payments/types/payment_form_values_type';

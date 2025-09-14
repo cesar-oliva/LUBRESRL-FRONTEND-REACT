@@ -1,4 +1,4 @@
-import { TaxRegimenType } from 'types/tax_regimen_type';
+import { TaxRegimenType } from '@features/suppliers/types/tax_regimen_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 export const useTaxRegimenApi = () => {

@@ -1,15 +1,7 @@
-import { useState, useEffect } from "react";
-import WithholdingsHeader from "@features/withholdings/components/withholding_header_component";
-import WithholdingsTable from "@features/withholdings/components/withholding_table_component";
-import { WithholdingType } from "types/withholding_type";
-import { useWithholdingApi } from "@apis/withholding_api";
-import AddWithholdingModal from "@features/withholdings/components/modals/add_withholding_modal";
-import UpdateWithholdingModal from "@features/withholdings/components/modals/update_withholding_modal";
-import DeleteWithholdingModal from "@features/withholdings/components/modals/delete_withholding_modal";
-import DownloadWithholdingModal from "@features/withholdings/components/modals/download_withholding_modal";
-import ViewWithholdingModal from "@features/withholdings/components/modals/view_pdf_withholding_modal";
-import useTenant from "@hooks/use_tenant_hook";
-
+import { useState, useEffect } from 'react';
+import { WithholdingType } from 'types/withholding_type';
+import { useWithholdingApi } from '@apis/withholding_api';
+import useTenant from '@hooks/use_tenant_hook';
 
 export default function WithholdingIncomePage() {
   const tenant = useTenant();
@@ -25,7 +17,8 @@ export default function WithholdingIncomePage() {
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
 
-  const [selectedWithholding, setSelectedWithholding] = useState<WithholdingType | null>(null);
+  const [selectedWithholding, setSelectedWithholding] =
+    useState<WithholdingType | null>(null);
 
   const { fetchWithholdings, createWithholding } = useWithholdingApi();
 
@@ -33,7 +26,7 @@ export default function WithholdingIncomePage() {
   useEffect(() => {
     const loadWithholdings = async () => {
       if (!tenant) {
-        setError("No se detectó el tenant.");
+        setError('No se detectó el tenant.');
         setLoading(false);
         return;
       }
@@ -42,7 +35,7 @@ export default function WithholdingIncomePage() {
         setWithholdings(data);
       } catch (err) {
         console.error(err);
-        setError("No se pudieron cargar las retenciones.");
+        setError('No se pudieron cargar las retenciones.');
       } finally {
         setLoading(false);
       }
@@ -56,10 +49,10 @@ export default function WithholdingIncomePage() {
       const created = await createWithholding(newWithholding);
       setWithholdings([...withholdings, created]);
       setShowAddModal(false);
-      setStatusMessage("Retención agregada correctamente.");
+      setStatusMessage('Retención agregada correctamente.');
       return undefined;
     } catch (err: any) {
-      return err.message || "Error al agregar retención";
+      return err.message || 'Error al agregar retención';
     }
   };
 
@@ -70,7 +63,7 @@ export default function WithholdingIncomePage() {
     );
     setShowUpdateModal(false);
     setSelectedWithholding(null);
-    setStatusMessage("Retención actualizada correctamente.");
+    setStatusMessage('Retención actualizada correctamente.');
   };
 
   // Eliminar retención
@@ -78,7 +71,7 @@ export default function WithholdingIncomePage() {
     setWithholdings(withholdings.filter((w) => w.id !== id));
     setShowDeleteModal(false);
     setSelectedWithholding(null);
-    setStatusMessage("Retención eliminada correctamente.");
+    setStatusMessage('Retención eliminada correctamente.');
   };
 
   // Abrir modales
@@ -106,25 +99,39 @@ export default function WithholdingIncomePage() {
     <div className="container-fluid mt-4">
       <WithholdingsHeader
         onDownload={() => setShowDownloadModal(true)}
-        title ="Retenciones Ganancias"
+        title="Retenciones Ganancias"
       />
 
-      {statusMessage && <div className="alert alert-success">{statusMessage}</div>}
+      {statusMessage && (
+        <div className="alert alert-success">{statusMessage}</div>
+      )}
       {loading && <p>Cargando retenciones...</p>}
       {error && <p>{error}</p>}
 
       {!loading && !error && (
         <div className="accordion" id="withholdingAccordion">
-          {["Ingresos Brutos", "Ganancias"].map((type) => {
+          {['Ingresos Brutos', 'Ganancias'].map((type) => {
             const filtered = withholdings.filter((w) => w.type === type);
             return (
               <div key={type} className="accordion-item">
                 <h2 className="accordion-header" id={`heading${type}`}>
-                  <button className={`accordion-button ${type === "Ganancias" ? "collapsed" : ""}`} type="button" data-bs-toggle="collapse" data-bs-target={`#collapse${type}`} aria-expanded={type === "IIBB"} aria-controls={`collapse${type}`}>
+                  <button
+                    className={`accordion-button ${type === 'Ganancias' ? 'collapsed' : ''}`}
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target={`#collapse${type}`}
+                    aria-expanded={type === 'IIBB'}
+                    aria-controls={`collapse${type}`}
+                  >
                     Retenciones {type} ({filtered.length})
                   </button>
                 </h2>
-                <div id={`collapse${type}`} className={`accordion-collapse collapse ${type === "IIBB" ? "show" : ""}`} aria-labelledby={`heading${type}`} data-bs-parent="#withholdingAccordion">
+                <div
+                  id={`collapse${type}`}
+                  className={`accordion-collapse collapse ${type === 'IIBB' ? 'show' : ''}`}
+                  aria-labelledby={`heading${type}`}
+                  data-bs-parent="#withholdingAccordion"
+                >
                   <div className="accordion-body">
                     <WithholdingsTable
                       withholdings={filtered}
@@ -143,8 +150,15 @@ export default function WithholdingIncomePage() {
       {/* Modales */}
       {showAddModal && (
         <>
-          <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={() => setShowAddModal(false)} />
-          <div className="modal fade show" style={{ display: "block", zIndex: 1050 }}>
+          <div
+            className="modal-backdrop fade show"
+            style={{ zIndex: 1040 }}
+            onClick={() => setShowAddModal(false)}
+          />
+          <div
+            className="modal fade show"
+            style={{ display: 'block', zIndex: 1050 }}
+          >
             <AddWithholdingModal
               onSubmit={handleAddWithholding}
               onCancel={() => setShowAddModal(false)}
@@ -156,8 +170,15 @@ export default function WithholdingIncomePage() {
 
       {showUpdateModal && selectedWithholding && (
         <>
-          <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={() => setShowUpdateModal(false)} />
-          <div className="modal fade show" style={{ display: "block", zIndex: 1050 }}>
+          <div
+            className="modal-backdrop fade show"
+            style={{ zIndex: 1040 }}
+            onClick={() => setShowUpdateModal(false)}
+          />
+          <div
+            className="modal fade show"
+            style={{ display: 'block', zIndex: 1050 }}
+          >
             <UpdateWithholdingModal
               withholding={selectedWithholding}
               onCancel={() => setShowUpdateModal(false)}
@@ -169,8 +190,15 @@ export default function WithholdingIncomePage() {
 
       {showDeleteModal && selectedWithholding && (
         <>
-          <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={() => setShowDeleteModal(false)} />
-          <div className="modal fade show" style={{ display: "block", zIndex: 1050 }}>
+          <div
+            className="modal-backdrop fade show"
+            style={{ zIndex: 1040 }}
+            onClick={() => setShowDeleteModal(false)}
+          />
+          <div
+            className="modal fade show"
+            style={{ display: 'block', zIndex: 1050 }}
+          >
             <DeleteWithholdingModal
               message={`¿Estás seguro que querés eliminar la retención de ${selectedWithholding.supplier}?`}
               onCancel={() => setShowDeleteModal(false)}
@@ -182,17 +210,33 @@ export default function WithholdingIncomePage() {
 
       {showDownloadModal && (
         <>
-          <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={() => setShowDownloadModal(false)} />
-          <div className="modal fade show" style={{ display: "block", zIndex: 1050 }}>
-            <DownloadWithholdingModal onCancel={() => setShowDownloadModal(false)} />
+          <div
+            className="modal-backdrop fade show"
+            style={{ zIndex: 1040 }}
+            onClick={() => setShowDownloadModal(false)}
+          />
+          <div
+            className="modal fade show"
+            style={{ display: 'block', zIndex: 1050 }}
+          >
+            <DownloadWithholdingModal
+              onCancel={() => setShowDownloadModal(false)}
+            />
           </div>
         </>
       )}
 
       {showViewModal && selectedWithholding && (
         <>
-          <div className="modal-backdrop fade show" style={{ zIndex: 1040 }} onClick={() => setShowViewModal(false)} />
-          <div className="modal fade show" style={{ display: "block", zIndex: 1050 }}>
+          <div
+            className="modal-backdrop fade show"
+            style={{ zIndex: 1040 }}
+            onClick={() => setShowViewModal(false)}
+          />
+          <div
+            className="modal fade show"
+            style={{ display: 'block', zIndex: 1050 }}
+          >
             <ViewWithholdingModal
               url={selectedWithholding.pdf_url} // URL del backend
               onClose={() => setShowViewModal(false)}

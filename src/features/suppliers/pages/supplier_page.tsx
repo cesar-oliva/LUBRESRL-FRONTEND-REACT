@@ -4,16 +4,11 @@ import SuppliersTable from '@features/suppliers/components/supplier_table_compon
 import AddSupplierModal from '@features/suppliers/components/modals/add_supplier_modal';
 import DeleteSupplierModal from '@features/suppliers/components/modals/delete_supplier_modal';
 import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
-import UpdateSupplierModal from '@features/suppliers/components/modals/update_supplier_modal';
 import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
-import {
-  useSupplierApi,
-  deleteSupplier,
-} from '@apis/supplier_api';
+import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
 import { ModalWrapper } from '@components/wrapper_component';
-import { SupplierFormValues } from '@features/suppliers/types/supplier_form_values_type';
 import useTenant from '@hooks/use_tenant_hook';
-import { SupplierType } from 'types/supplier_type';
+import { SupplierType, SupplierPayload } from '@features/suppliers/types';
 
 /**
  * SuppliersPage: Página principal de proveedores.
@@ -62,13 +57,10 @@ export default function SuppliersPage() {
   /**
    * handleAddSupplier: Agrega un proveedor y recarga la lista
    */
-  const handleAddSupplier = async (newSupplier: SupplierFormValues) => {
+  const handleAddSupplier = async (newSupplier: SupplierPayload) => {
     try {
-      const supplierWithDate: SupplierType = {
-        ...newSupplier,
-      };
-      const createdSupplier = await createSupplier(supplierWithDate);
-      setSuppliers((prev) => [...prev, createdSupplier]);
+      const createdSupplier = await createSupplier(newSupplier);
+      setSuppliers((prev) => [...prev, createdSupplier]); // createdSupplier sí es SupplierType
       setShowAddModal(false);
       setStatusMessage('Proveedor agregado correctamente.');
       setError(null);
@@ -121,7 +113,6 @@ export default function SuppliersPage() {
       setStatusMessage('Proveedor actualizado correctamente.');
       setError(null);
     } catch (err: any) {
-      console.error('Error al actualizar proveedor:', err);
       setError(err.message || 'Error al actualizar proveedor');
     }
   };
@@ -240,11 +231,11 @@ export default function SuppliersPage() {
       )}
       {showUpdateModal && selectedSupplier && (
         <ModalWrapper onClose={() => setShowUpdateModal(false)}>
-          <UpdateSupplierModal
+          <AddSupplierModal
             initialData={selectedSupplier} // proveedor seleccionado
             onCancel={() => setShowUpdateModal(false)}
             onSuccess={(msg: string) => setStatusMessage(msg)}
-             onSubmit={(updatedData) => handleUpdateSupplier(updatedData)}// <--- renombrado
+            onSubmit={(updatedData) => handleUpdateSupplier(updatedData)} // <--- renombrado
           />
         </ModalWrapper>
       )}

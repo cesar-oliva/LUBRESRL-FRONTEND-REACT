@@ -1,4 +1,4 @@
-import { TaxRegimenType } from './tax_regimen_type';
+import { TaxRegimenType } from '../features/suppliers/types/tax_regimen_type';
 export interface WithholdingType {
   withholding: number;
   withholding_tax_code: number;

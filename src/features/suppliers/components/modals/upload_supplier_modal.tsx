@@ -4,6 +4,7 @@ import { useSupplierApi } from '@apis/supplier_api';
 interface Props {
   onCancel: () => void;
   onSuccess?: () => void; // callback cuando termine upload
+  onUpload: () => Promise<void>;
 }
 
 export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
@@ -22,7 +23,6 @@ export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
         setProgress(percent);
       });
 
-      console.log('Archivo procesado:', result);
       setUploading(false);
       setFile(null);
       setProgress(100);
@@ -30,7 +30,6 @@ export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
       if (onSuccess) onSuccess();
     } catch (err) {
       setUploading(false);
-      console.error('Error subiendo archivo:', err);
       alert('Error subiendo archivo: ' + JSON.stringify(err));
     }
   };
@@ -47,17 +46,32 @@ export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
       <div
         className="modal-backdrop fade show"
         onClick={onCancel}
-        style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%' }}
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+        }}
       ></div>
 
       {/* Modal */}
-      <div className="modal show d-block" tabIndex={-1} role="dialog" aria-modal="true">
+      <div
+        className="modal show d-block"
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+      >
         <div className="modal-dialog">
           <div className="modal-content">
             {/* Header */}
             <div className="modal-header">
               <h5 className="modal-title">Actualizar Proveedores</h5>
-              <button type="button" className="btn-close" onClick={onCancel}></button>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={onCancel}
+              ></button>
             </div>
 
             {/* Body */}
@@ -68,12 +82,18 @@ export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
                     type="file"
                     className="form-control"
                     required
-                    onChange={(e) => e.target.files && setFile(e.target.files[0])}
+                    onChange={(e) =>
+                      e.target.files && setFile(e.target.files[0])
+                    }
                   />
                 </div>
 
                 <div className="d-flex justify-content-center">
-                  <button type="submit" className="btn btn-outline-success w-50" disabled={uploading}>
+                  <button
+                    type="submit"
+                    className="btn btn-outline-success w-50"
+                    disabled={uploading}
+                  >
                     <i className="fa-solid fa-upload me-2"></i>Subir
                   </button>
                 </div>

@@ -1,22 +1,22 @@
-import { WithholdingType } from "types/withholding_type";
-import { SupplierType } from "types/supplier_type";
-import { DocumentType } from "types/document_type";
-import { ReceiptType } from "types/receipt_type";
-import { LetterType } from "types/letter_type";
+import { WithholdingType } from 'types/withholding_type';
+import { SupplierType } from 'types/supplier_type';
+import { DocumentType } from '@features/suppliers/types/document_type';
+import { ReceiptType } from 'types/receipt_type';
+import { LetterType } from 'types/letter_type';
 
 export interface GrossIncomeTaxWithholdingType {
-  id?: number; 
+  id?: number;
   withholding_type: WithholdingType;
-  number: string; 
-  issue_date: string; 
-  document_type: DocumentType; 
-  supplier: SupplierType; 
-  tax: number; 
+  number: string;
+  issue_date: string;
+  document_type: DocumentType;
+  supplier: SupplierType;
+  tax: number;
   receipt_type: ReceiptType;
-  letter_type?: LetterType; 
-  place_of_issue: number;  
-  number_receipt: number; 
-  amount: number; 
-  base_calculation: number; 
-  total_tax: number; 
+  letter_type?: LetterType;
+  place_of_issue: number;
+  number_receipt: number;
+  amount: number;
+  base_calculation: number;
+  total_tax: number;
 }

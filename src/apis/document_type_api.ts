@@ -1,4 +1,4 @@
-import { DocumentType } from 'types/document_type';
+import { DocumentType } from '@features/suppliers/types/document_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 export const fetchDocumentTypesList = async () => {

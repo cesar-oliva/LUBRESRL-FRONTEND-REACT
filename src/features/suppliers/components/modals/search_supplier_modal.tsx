@@ -1,8 +1,11 @@
-import React, { useState } from "react";
-import { getSupplierByCuil } from "@apis/supplier_api";
+import React, { useState } from 'react';
+import { getSupplierByCuil } from '@apis/supplier_api';
 
 interface Props {
   onCancel: () => void;
+  onSearch: (
+    document_number: string
+  ) => Promise<{ status: string; message: string }>;
 }
 
 interface SupplierRecord {
@@ -16,8 +19,8 @@ interface SupplierRecord {
 }
 
 export default function SearchSupplierModal({ onCancel }: Props) {
-  const [cuit, setCuit] = useState("");
-  const [message, setMessage] = useState("");
+  const [cuit, setCuit] = useState('');
+  const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
   const formatDate = (str: string) => {
@@ -31,13 +34,13 @@ export default function SearchSupplierModal({ onCancel }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setMessage("");
+    setMessage('');
 
     try {
       const data = await getSupplierByCuil(cuit);
 
       if (!data || data.length === 0) {
-        setMessage("No se encontró el supplier");
+        setMessage('No se encontró el supplier');
       } else {
         const supplier: SupplierRecord = data[0];
 
@@ -47,12 +50,11 @@ export default function SearchSupplierModal({ onCancel }: Props) {
           convenio: ${supplier.CONV}
           Desde: ${formatDate(supplier.DESDE)}
           Hasta: ${formatDate(supplier.HASTA)}
-          Porcentaje: ${supplier.PORCENTAJE || "N/A"}
+          Porcentaje: ${supplier.PORCENTAJE || 'N/A'}
         `);
       }
     } catch (err) {
-      console.error(err);
-      setMessage("Ocurrió un error en la búsqueda");
+      setMessage('Ocurrió un error en la búsqueda');
     } finally {
       setLoading(false);
     }
@@ -70,7 +72,7 @@ export default function SearchSupplierModal({ onCancel }: Props) {
       {/* Modal */}
       <div
         className="modal fade show"
-        style={{ display: "block", zIndex: 1050 }}
+        style={{ display: 'block', zIndex: 1050 }}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
@@ -80,7 +82,11 @@ export default function SearchSupplierModal({ onCancel }: Props) {
             {/* Header */}
             <div className="modal-header">
               <h5 className="modal-title">Búsqueda de supplier</h5>
-              <button type="button" className="btn-close" onClick={onCancel}></button>
+              <button
+                type="button"
+                className="btn-close"
+                onClick={onCancel}
+              ></button>
             </div>
 
             {/* Body */}
@@ -101,13 +107,13 @@ export default function SearchSupplierModal({ onCancel }: Props) {
                   className="btn btn-outline-secondary w-100"
                   disabled={loading}
                 >
-                  {loading ? "Buscando..." : "Buscar"}
+                  {loading ? 'Buscando...' : 'Buscar'}
                 </button>
               </form>
 
               {message && (
                 <div className="alert alert-info mt-3" role="alert">
-                  {message.split("\n").map((line, idx) => (
+                  {message.split('\n').map((line, idx) => (
                     <div key={idx}>{line}</div>
                   ))}
                 </div>

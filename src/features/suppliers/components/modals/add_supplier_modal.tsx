@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import {
-  TownType,
   DocumentType,
   TaxConditionType,
   TaxRegimenType,
   SupplierType,
-} from 'types';
-import { SupplierPayload } from '@features/suppliers/types/supplier_payload_type';
+  SupplierPayload,
+} from '@features/suppliers/types';
+import { TownType } from 'types/town_type';
 import {
   useTaxConditionApi,
   useDocumentApi,
@@ -15,13 +15,7 @@ import {
 } from '@apis';
 
 export interface SupplierFormProps {
-  onSubmit: (
-    data: Omit<SupplierType, 'tax_condition' | 'town' | 'document_type'> & {
-      document_type: number;
-      tax_condition: number;
-      town: number;
-    }
-  ) => void;
+  onSubmit: (data: SupplierPayload) => void;
   onCancel: () => void;
   onSuccess: (message: string) => void;
   initialData?: SupplierType;
@@ -58,8 +52,7 @@ export default function AddSupplierModal({
   const [loading, setLoading] = useState(true);
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
 
-  const buildSupplierPayload = (data: SupplierType): SupplierPayload => {
-    // Mapea regimens extrayendo el código de régimen solo si existe
+  const buildSupplierPayload = (data: typeof formData): SupplierPayload => {
     const regimenCodes: string[] = data.regimens
       .map((r) => String(r.code_regimen))
       .filter((code) => code.length > 0);
@@ -129,9 +122,9 @@ export default function AddSupplierModal({
       document_type: initialData.document_type || { id: 0, name: '' }, // DocumentType
       document_number: initialData.document_number || '',
       tax_condition: initialData.tax_condition || { id: 0, name: '' }, // TaxConditionType
-      town: initialData.town_detail || { id: 0, name: '' }, // siempre TownType
-      state_id: initialData.town_detail?.city?.state?.id?.toString() || '',
-      code: initialData.town_detail?.code || '',
+      town: initialData.town_details || { id: 0, name: '' }, // siempre TownType
+      state_id: initialData.town_details?.city?.state?.id?.toString() || '',
+      code: initialData.town_details?.code || '',
       name: initialData.name || '',
       street: initialData.street || '',
       number: initialData.number || 0,
@@ -139,7 +132,7 @@ export default function AddSupplierModal({
       phone: initialData.phone || '',
       email: initialData.email || '',
       contact_person: initialData.contact_person || '',
-      regimens: initialData.regimens || [],
+      regimens: initialData.regimens_detail || [],
       is_active: initialData.is_active ?? true,
     }));
   }, [initialData, taxRegimens]);
@@ -175,8 +168,6 @@ export default function AddSupplierModal({
 
     try {
       const payload = buildSupplierPayload(formData);
-
-      console.log('payload', payload);
       await onSubmit(payload);
       onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
     } catch (err: any) {
@@ -189,9 +180,6 @@ export default function AddSupplierModal({
   };
 
   if (loading) return <p>Cargando datos del formulario...</p>;
-
-  console.log('Form regimens:', formData.regimens);
-  console.log('Tax regimens:', taxRegimens);
 
   return (
     <>
