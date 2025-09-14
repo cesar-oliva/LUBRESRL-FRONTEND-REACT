@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { SupplierType } from 'types/supplier_type';
+import { SupplierType } from '@features/suppliers/types';
 import { getColumns } from '@features/suppliers/components/supplier_columns_component';
 import SuppliersExpandedComponent from './supplier_expanded_component';
 
@@ -10,7 +10,11 @@ interface Props {
   onUpdate: (supplier: SupplierType) => void; // ahora recibe todo el objeto
 }
 
-export default function SuppliersTable({ suppliers, onDelete, onUpdate }: Props) {
+export default function SuppliersTable({
+  suppliers,
+  onDelete,
+  onUpdate,
+}: Props) {
   const [filterText, setFilterText] = useState('');
 
   // Filtrado de proveedores por nombre o CUIT
@@ -62,12 +66,12 @@ export default function SuppliersTable({ suppliers, onDelete, onUpdate }: Props)
           {
             when: (row) => !row.is_active,
             style: {
-            backgroundColor: '#ffb3b3',
-            color: '#999',
-            '&:hover': {
               backgroundColor: '#ffb3b3',
+              color: '#999',
+              '&:hover': {
+                backgroundColor: '#ffb3b3',
+              },
             },
-          },
           },
           {
             when: (row) => row.is_active,

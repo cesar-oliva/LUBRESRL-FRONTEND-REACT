@@ -1,4 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import BaseModal from '@components/modals/BaseModal';
+import TextInput from '@components/forms/TextInput';
+import SelectInput from '@components/forms/SelectInput';
+import SelectInputAnidate from '@components/forms/SelectInputAnidate';
+import CheckboxGroup from '@components/forms/CheckboxGroup';
 import {
   DocumentType,
   TaxConditionType,
@@ -182,357 +187,231 @@ export default function AddSupplierModal({
   if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (
-    <>
-      <div
-        className="modal-backdrop fade show"
-        style={{ zIndex: 1040 }}
-        onClick={onCancel}
-      ></div>
-      <div
-        className="modal fade show"
-        style={{ display: 'block', zIndex: 1050 }}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-      >
-        <div className="modal-dialog modal-lg">
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">
-                {initialData ? 'Editar Proveedor' : 'Crear Proveedor'}
-              </h5>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={onCancel}
-                aria-label="Close"
-              ></button>
+    <BaseModal
+      title={initialData ? 'Editar Proveedor' : 'Crear Proveedor'}
+      onCancel={onCancel}
+    >
+      {Object.keys(formErrors).length > 0 && (
+        <div className="alert alert-danger m-2">
+          {Object.entries(formErrors).map(([field, messages]) => (
+            <div key={field}>
+              <strong>{field}:</strong> {messages.join(', ')}
             </div>
+          ))}
+        </div>
+      )}
 
-            {Object.keys(formErrors).length > 0 && (
-              <div className="alert alert-danger m-2">
-                {Object.entries(formErrors).map(([field, messages]) => (
-                  <div key={field}>
-                    <strong>{field}:</strong> {messages.join(', ')}
-                  </div>
-                ))}
-              </div>
-            )}
+      <form onSubmit={handleSubmit}>
+        <div className="row">
+          <div className="col-md-3 pe-2">
+            <SelectInput
+              label="Tipo de Documento"
+              name="document_type"
+              value={formData.document_type?.id ?? ''}
+              options={documents}
+              getOptionValue={(d) => d.id}
+              getOptionLabel={(d) => d.name}
+              onChange={(sel) =>
+                setFormData({ ...formData, document_type: sel })
+              }
+            />
+          </div>
 
-            <div className="modal-body">
-              <form id="form_supplier" onSubmit={handleSubmit}>
-                {/* --- Primer bloque --- */}
-                <div className="row mb-3">
-                  <div className="col-md-3 pe-2">
-                    <label>Tipo de Documento</label>
-                    <select
-                      className="form-select"
-                      name="document_type"
-                      value={formData.document_type?.id ?? ''}
-                      onChange={(e) => {
-                        const sel = documents.find(
-                          (doc) => doc.id === parseInt(e.target.value, 10)
-                        );
-                        if (sel)
-                          setFormData({ ...formData, document_type: sel });
-                      }}
-                    >
-                      <option value="">Seleccione</option>
-                      {documents.map((doc) => (
-                        <option key={doc.id} value={doc.id}>
-                          {doc.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+          <div className="col-md-3 pe-2">
+            <TextInput
+              label="Número"
+              name="document_number"
+              value={formData.document_number}
+              onChange={(e) =>
+                setFormData({ ...formData, document_number: e.target.value })
+              }
+            />
+          </div>
 
-                  <div className="col-md-3 pe-2">
-                    <label>Número</label>
-                    <input
-                      type="text"
-                      name="numero"
-                      className="form-control"
-                      value={formData.document_number}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          document_number: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-
-                  <div className="col-md-6">
-                    <label>Razón Social</label>
-                    <input
-                      type="text"
-                      name="name"
-                      className="form-control"
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData({ ...formData, name: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-
-                {/* --- Condición tributaria y régimen --- */}
-                <div className="row mb-3">
-                  <div className="col-md-6 pe-2">
-                    <label>Condición Tributaria</label>
-                    <select
-                      className="form-select"
-                      name="tax_condition"
-                      value={formData.tax_condition?.id ?? 0}
-                      onChange={(e) => {
-                        const sel = taxConditions.find(
-                          (tc) => tc.id === parseInt(e.target.value, 10)
-                        );
-                        if (sel)
-                          setFormData({ ...formData, tax_condition: sel });
-                      }}
-                    >
-                      <option value={0}>Seleccione</option>
-                      {taxConditions.map((tc) => (
-                        <option key={tc.id} value={tc.id}>
-                          {tc.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-6">
-                    <label>Régimen</label>
-                    <div
-                      style={{
-                        maxHeight: '150px',
-                        overflowY: 'auto',
-                        border: '1px solid #ccc',
-                        padding: '8px',
-                        borderRadius: '4px',
-                      }}
-                    >
-                      {taxRegimens.map((tr) => {
-                        const isChecked = formData.regimens.some(
-                          (r) => r.code_regimen === tr.code_regimen
-                        );
-                        return (
-                          <div key={tr.code_regimen} className="form-check">
-                            <input
-                              type="checkbox"
-                              id={`regimen-${tr.code_regimen}`}
-                              className="form-check-input"
-                              checked={isChecked}
-                              onChange={() => {
-                                let newRegimens = [...formData.regimens];
-                                if (isChecked) {
-                                  // Quitar régimen
-                                  newRegimens = newRegimens.filter(
-                                    (r) => r.code_regimen !== tr.code_regimen
-                                  );
-                                } else {
-                                  // Agregar régimen
-                                  newRegimens.push(tr);
-                                }
-                                setFormData({
-                                  ...formData,
-                                  regimens: newRegimens,
-                                });
-                              }}
-                            />
-                            <label
-                              htmlFor={`regimen-${tr.code_regimen}`}
-                              className="form-check-label"
-                            >
-                              {tr.description}
-                            </label>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* --- Dirección: estado, código, localidad --- */}
-
-                <div className="row mb-3">
-                  <div className="col-md-8 pe-2">
-                    <label>Domicilio</label>
-                    <input
-                      type="text"
-                      name="street"
-                      className="form-control"
-                      value={formData.street}
-                      onChange={(e) =>
-                        setFormData({ ...formData, street: e.target.value })
-                      }
-                    />
-                  </div>
-
-                  <div className="col-md-4 pe-2">
-                    <label>Número</label>
-                    <input
-                      type="text"
-                      name="number"
-                      className="form-control"
-                      value={formData.number}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          number: Number(e.target.value),
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-                <div className="row mb-3">
-                  <div className="col-md-4 pe-2">
-                    <label>Estado</label>
-                    <select
-                      className="form-select"
-                      name="state_id"
-                      value={formData.state_id}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          state_id: e.target.value,
-                          code: '',
-                          town: { id: 0, name: '' },
-                        })
-                      }
-                    >
-                      <option value="">Seleccione</option>
-                      {states.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-4 pe-2">
-                    <label>Código</label>
-                    <select
-                      className="form-select"
-                      name="code"
-                      value={formData.code}
-                      onChange={(e) =>
-                        setFormData({ ...formData, code: e.target.value })
-                      }
-                      disabled={!formData.state_id}
-                    >
-                      <option value="">Seleccione</option>
-                      {filteredCodes.map((c) => (
-                        <option key={c} value={c}>
-                          {c}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="col-md-4">
-                    <label>Localidad</label>
-                    <select
-                      className="form-select"
-                      name="town"
-                      value={formData.town?.id ?? 0}
-                      onChange={(e) => {
-                        const sel = filteredTowns.find(
-                          (t) => t.id === parseInt(e.target.value, 10)
-                        );
-                        if (sel) setFormData({ ...formData, town: sel });
-                      }}
-                      disabled={!formData.code}
-                    >
-                      <option value={0}>Seleccione</option>
-                      {filteredTowns.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-                <div className="row mb-3">
-                  <div className="col-md-4 pe-2">
-                    <label>Contacto</label>
-                    <input
-                      type="text"
-                      name="contact_person"
-                      className="form-control"
-                      value={formData.contact_person}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          contact_person: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-
-                  <div className="col-md-3 pe-2">
-                    <label>Teléfono</label>
-                    <input
-                      type="text"
-                      name="phone"
-                      className="form-control"
-                      value={formData.phone}
-                      onChange={(e) =>
-                        setFormData({ ...formData, phone: e.target.value })
-                      }
-                    />
-                  </div>
-
-                  <div className="col-md-5 pe-2">
-                    <label>Email</label>
-                    <input
-                      type="text"
-                      name="email"
-                      className="form-control"
-                      value={formData.email}
-                      onChange={(e) =>
-                        setFormData({ ...formData, email: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="row mb-3">
-                  <div className="col-md-12 pe-2">
-                    <label>Website</label>
-                    <input
-                      type="text"
-                      name="website"
-                      className="form-control"
-                      value={formData.website}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          website: e.target.value,
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-
-                {/* --- Botones --- */}
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={onCancel}
-                  >
-                    Cancelar
-                  </button>
-                  <button type="submit" className="btn btn-primary">
-                    {initialData ? 'Actualizar' : 'Guardar'}
-                  </button>
-                </div>
-              </form>
-            </div>
+          <div className="col-md-6 pe-2">
+            <SelectInput
+              label="Condición Tributaria"
+              name="tax_condition"
+              value={formData.tax_condition?.id ?? 0}
+              options={taxConditions}
+              getOptionValue={(d) => d.id}
+              getOptionLabel={(d) => d.name}
+              onChange={(sel) =>
+                setFormData({ ...formData, tax_condition: sel })
+              }
+            />
           </div>
         </div>
-      </div>
-    </>
+        <div className="row">
+          <div className="col-md-12">
+            <TextInput
+              label="Razón Social"
+              name="name"
+              value={formData.name}
+              onChange={(e) =>
+                setFormData({ ...formData, name: e.target.value })
+              }
+            />
+          </div>
+        </div>
+
+        {/* Regimen */}
+
+        <CheckboxGroup
+          label="Régimen"
+          options={taxRegimens}
+          selected={formData.regimens}
+          getOptionKey={(r) => r.code_regimen}
+          getOptionLabel={(r) => r.description}
+          onChange={(items) => setFormData({ ...formData, regimens: items })}
+        />
+
+        {/* Otros */}
+        <div className="row">
+          <div className="col-md-8 pe-2">
+            <TextInput
+              label="Domicilio"
+              name="street"
+              value={formData.street}
+              onChange={(e) =>
+                setFormData({ ...formData, street: e.target.value })
+              }
+            />
+          </div>
+          <div className="col-md-4 pe-2">
+            <TextInput
+              label="Número"
+              name="number"
+              value={formData.number}
+              onChange={(e) =>
+                setFormData({ ...formData, number: Number(e.target.value) })
+              }
+            />
+          </div>
+        </div>
+        <div className="row">
+          {/* Estado */}
+          <div className="col-md-4 pe-2">
+            <SelectInputAnidate
+              label="Estado"
+              name="state_id"
+              value={formData.state_id}
+              options={states}
+              getOptionLabel={(s) => s.name}
+              getOptionValue={(s) => s.id}
+              onChange={(selected) =>
+                setFormData({
+                  ...formData,
+                  state_id: selected?.id || '',
+                  code: '',
+                  town: { id: 0, name: '' },
+                })
+              }
+            />
+          </div>
+
+          {/* Código */}
+          <div className="col-md-4 pe-2">
+            <SelectInputAnidate
+              label="Código"
+              name="code"
+              value={formData.code}
+              options={filteredCodes.map((code) => ({ id: code, name: code }))}
+              getOptionLabel={(c) => c.name}
+              getOptionValue={(c) => c.id}
+              onChange={(selected) =>
+                setFormData({
+                  ...formData,
+                  code: selected?.id || '',
+                })
+              }
+              disabled={!formData.state_id}
+            />
+          </div>
+
+          {/* Localidad */}
+          <div className="col-md-4">
+            <SelectInputAnidate
+              label="Localidad"
+              name="town"
+              value={formData.town?.id ?? 0}
+              options={filteredTowns}
+              getOptionLabel={(t) => t.name}
+              getOptionValue={(t) => t.id}
+              onChange={(selected) => {
+                if (selected) {
+                  setFormData({
+                    ...formData,
+                    town: selected,
+                  });
+                }
+              }}
+              disabled={!formData.code}
+            />
+          </div>
+        </div>
+        <div className="row">
+          <div className="col-md-4 pe-2">
+            <TextInput
+              label="Contacto"
+              name="contact_person"
+              value={formData.contact_person}
+              onChange={(e) =>
+                setFormData({ ...formData, contact_person: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="col-md-2 pe-2">
+            <TextInput
+              label="Teléfono"
+              name="phone"
+              value={formData.phone}
+              onChange={(e) =>
+                setFormData({ ...formData, phone: e.target.value })
+              }
+            />
+          </div>
+
+          <div className="col-md-6">
+            <TextInput
+              label="Email"
+              name="email"
+              value={formData.email}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        <div className="row">
+          <div className="col-md-12 pe-2">
+            <TextInput
+              label="Website"
+              name="website"
+              value={formData.website}
+              onChange={(e) =>
+                setFormData({ ...formData, website: e.target.value })
+              }
+            />
+          </div>
+        </div>
+
+        {/* Botones */}
+        <div className="modal-footer d-flex justify-content-between">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onCancel}
+            style={{ flex: 1, marginRight: '0.5rem' }}
+          >
+            Cancelar
+          </button>
+          <button type="submit" className="btn btn-primary" style={{ flex: 1 }}>
+            {initialData ? 'Actualizar' : 'Guardar'}
+          </button>
+        </div>
+      </form>
+    </BaseModal>
   );
 }

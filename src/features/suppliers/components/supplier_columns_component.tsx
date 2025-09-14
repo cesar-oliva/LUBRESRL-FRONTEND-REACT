@@ -1,11 +1,15 @@
-import { SupplierType } from 'types/supplier_type';
+import { SupplierType } from '@features/suppliers/types';
+import type { TableColumn } from 'react-data-table-component';
 
-interface ColumnsProps {
+interface Actions {
   onDelete: (supplier: SupplierType) => void;
   onUpdate: (supplier: SupplierType) => void;
 }
 
-export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
+export const getColumns = ({
+  onDelete,
+  onUpdate,
+}: Actions): TableColumn<SupplierType>[] => [
   {
     name: '# Documento',
     selector: (row: SupplierType) => row.document_number,
@@ -28,27 +32,27 @@ export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
     style: { textAlign: 'center' },
   },
   {
-    name: 'Domicilio', 
+    name: 'Domicilio',
     selector: (row: SupplierType) => row.street + ' ' + row.number,
     width: '150px',
     style: { textAlign: 'center' },
   },
   {
     name: 'C.Postal',
-    selector: (row: SupplierType) => row.town_detail?.code || '-',
+    selector: (row: SupplierType) => row.town_details?.code || '-',
     width: '100px',
     style: { textAlign: 'center' },
     //right: true,
   },
   {
     name: 'Provincia',
-    selector: (row: SupplierType) => row.town_detail?.city?.state?.name || '-',
+    selector: (row: SupplierType) => row.town_details?.city?.state?.name || '-',
     width: '100px',
     style: { textAlign: 'center' },
   },
   {
     name: 'Localidad',
-    selector: (row: SupplierType) => row.town_detail?.city?.name || '-',
+    selector: (row: SupplierType) => row.town_details?.city?.name || '-',
     width: '125px',
     style: { textAlign: 'center' },
   },
@@ -92,7 +96,7 @@ export const getColumns = ({ onDelete, onUpdate }: ColumnsProps) => [
       </div>
     ),
     style: {
-    textAlign: 'center',
-  },
+      textAlign: 'center',
+    },
   },
 ];

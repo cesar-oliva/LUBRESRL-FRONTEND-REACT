@@ -19,7 +19,7 @@ export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
     setProgress(0);
 
     try {
-      const result = await uploadSupplierFile(file, (percent) => {
+      await uploadSupplierFile(file, (percent) => {
         setProgress(percent);
       });
 

@@ -1,4 +1,4 @@
-import { SupplierType } from 'types/supplier_type';
+import { SupplierType } from '@features/suppliers/types';
 
 interface ExpandedComponentProps {
   data: SupplierType;
@@ -19,7 +19,9 @@ export default function SuppliersExpandedComponent({
                 <div className="card h-100">
                   <h5 className="card-header">Detalle</h5>
                   <div className="card-body">
-                    <h5 className="card-title">Contacto: <strong>{data.contact_person}</strong></h5>
+                    <h5 className="card-title">
+                      Contacto: <strong>{data.contact_person}</strong>
+                    </h5>
                     <p className="mb-2">
                       <i className="bi bi-telephone-fill me-2 text-success"></i>
                       <strong>Teléfono:</strong> {data.phone}
@@ -48,7 +50,7 @@ export default function SuppliersExpandedComponent({
                   </div>
                 </div>
               </div>
-              
+
               {/* Columna derecha */}
               <div className="col-md-7 mb-3">
                 {data.withholdings && data.withholdings.length > 0 ? (
@@ -56,16 +58,22 @@ export default function SuppliersExpandedComponent({
                     {data.withholdings.map((item) => (
                       <div key={item.withholding} className="col-md-6">
                         <div className="card h-100">
-                          <h5 className="card-header">{item.withholding_name}-({item.withholding_tax_code})</h5>
+                          <h5 className="card-header">
+                            {item.withholding_name}-({item.withholding_tax_code}
+                            )
+                          </h5>
                           <div className="card-body">
-                            <h5 className="card-title"><strong>Codigo:</strong> {item.code_regimen} </h5>
-                              <p className="mb-2">
+                            <h5 className="card-title">
+                              <strong>Codigo:</strong> {item.code_regimen}{' '}
+                            </h5>
+                            <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                               <strong>Régimen:</strong> {item.description}
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                              <strong>Exclusión:</strong> $ {item.exclusion_value}
+                              <strong>Exclusión:</strong> ${' '}
+                              {item.exclusion_value}
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
@@ -75,26 +83,29 @@ export default function SuppliersExpandedComponent({
                                 :
                               </strong>{' '}
                               <span
-                              className={
-                                parseFloat(item.applied_tax_rate) > 10
-                                  ? "text-danger fw-bold"
-                                  : "text-success fw-bold"
-                              }
-                            >
-                              {parseFloat(item.applied_tax_rate).toFixed(3)}%
-                            </span>
+                                className={
+                                  parseFloat(item.applied_tax_rate) > 10
+                                    ? 'text-danger fw-bold'
+                                    : 'text-success fw-bold'
+                                }
+                              >
+                                {parseFloat(item.applied_tax_rate).toFixed(3)}%
+                              </span>
                             </p>
                             <p className="mb-2">
-                            <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                            <strong>Vigencia: </strong>
-                            {item.valid_until
-                              ? new Date(item.valid_until).toLocaleDateString("es-AR", {
-                                  day: "2-digit",
-                                  month: "2-digit",
-                                  year: "numeric",
-                                })
-                              : "-"}
-                          </p>
+                              <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
+                              <strong>Vigencia: </strong>
+                              {item.valid_until
+                                ? new Date(item.valid_until).toLocaleDateString(
+                                    'es-AR',
+                                    {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric',
+                                    }
+                                  )
+                                : '-'}
+                            </p>
                           </div>
                         </div>
                       </div>
