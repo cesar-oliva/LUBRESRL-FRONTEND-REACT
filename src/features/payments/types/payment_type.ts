@@ -1,6 +1,6 @@
-export interface PaymentFormDataType {
+export interface PaymentType {
   id: number;
-  supplier: SupplierType;
+  supplier: {document_number: string; name: string}
   issue_date: Date;
   voucher_number: string;
   receipt_type: string;

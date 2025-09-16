@@ -8,12 +8,47 @@ export interface SupplierType {
     id: number;
     name: string;
   };
-  withholdings: {}[];
+  withholdings: {
+    id: number;
+    withholding: {
+      tax_code: number;
+      creation_date: string;
+      updated_date: string;
+      name: string;
+      default_tax_rate: string;
+      start_date: string;
+      valid_until: string;
+
+    }
+    tax: {
+      id: number;
+      creation_date: string;
+      updated_date: string;
+      default_tax_rate: string;
+      start_date: string;
+      valid_until: number
+
+    }
+    tax_detail:{
+        id: number;
+        default_tax_rate: string;
+        start_date: string;
+        valid_until: string;
+        is_active: true;
+        code_regimen: string;
+        tax_code: string;
+        tax_condition: number
+        amount_not_subject: string;
+        updated_date: string;
+        name: string;
+     };
+  }[];
+
   regimens_detail: {
     code_regimen: string;
     description: string;
   }[];
-  town_details: {
+  town_detail: {
     id: number;
     code: string;
     name: string;

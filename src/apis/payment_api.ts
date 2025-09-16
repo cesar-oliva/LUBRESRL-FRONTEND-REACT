@@ -1,4 +1,4 @@
-import { PaymentType } from 'types/payment_type';
+import { PaymentType } from '@features/payments/types/payment_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 export const fetchPaymentsList = async () => {

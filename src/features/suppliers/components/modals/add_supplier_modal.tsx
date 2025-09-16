@@ -37,7 +37,7 @@ export default function AddSupplierModal({
     document_number: '',
     tax_condition: { id: 0, name: '' },
     town: { id: 0, name: '' },
-    state_id: '',
+    state_id: 0,
     code: '',
     name: '',
     street: '',
@@ -127,9 +127,9 @@ export default function AddSupplierModal({
       document_type: initialData.document_type || { id: 0, name: '' }, // DocumentType
       document_number: initialData.document_number || '',
       tax_condition: initialData.tax_condition || { id: 0, name: '' }, // TaxConditionType
-      town: initialData.town_details || { id: 0, name: '' }, // siempre TownType
-      state_id: initialData.town_details?.city?.state?.id?.toString() || '',
-      code: initialData.town_details?.code || '',
+      town: initialData.town_detail || { id: 0, name: '' }, // siempre TownType
+      state_id: initialData.town_detail?.city?.state?.id || 0,
+      code: initialData.town_detail?.code || '',
       name: initialData.name || '',
       street: initialData.street || '',
       number: initialData.number || 0,
@@ -254,7 +254,7 @@ export default function AddSupplierModal({
             />
           </div>
         </div>
-
+        <hr />
         {/* Regimen */}
 
         <CheckboxGroup
@@ -265,7 +265,7 @@ export default function AddSupplierModal({
           getOptionLabel={(r) => r.description}
           onChange={(items) => setFormData({ ...formData, regimens: items })}
         />
-
+        <hr />
         {/* Otros */}
         <div className="row">
           <div className="col-md-8 pe-2">
@@ -302,7 +302,7 @@ export default function AddSupplierModal({
               onChange={(selected) =>
                 setFormData({
                   ...formData,
-                  state_id: selected?.id || '',
+                  state_id: selected?.id ?? 0,
                   code: '',
                   town: { id: 0, name: '' },
                 })
@@ -350,6 +350,7 @@ export default function AddSupplierModal({
             />
           </div>
         </div>
+        <hr />
         <div className="row">
           <div className="col-md-4 pe-2">
             <TextInput

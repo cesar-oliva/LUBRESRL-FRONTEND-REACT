@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { usePaymentApi, deletePayment } from '@apis/payment_api';
 import { ModalWrapper } from '@components/wrapper_component';
-import { PaymentFormValues } from '@features/payments/types/payment_form_values_type';
 import useTenant from '@hooks/use_tenant_hook';
-import { PaymentType } from 'types/payment_type';
+import { PaymentType } from '@features/payments/types/payment_type';
+import PaymentsHeader from '@features/payments/components/payment_header_components';
+import PaymentsTable from '@features/payments/components/payment_table_components';
 
 /**
  * PaymentPage: Página principal de pagos.

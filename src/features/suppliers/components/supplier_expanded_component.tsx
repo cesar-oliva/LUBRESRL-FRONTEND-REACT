@@ -3,6 +3,7 @@ import { SupplierType } from '@features/suppliers/types';
 interface ExpandedComponentProps {
   data: SupplierType;
 }
+import '@styles/expanded_style.css';
 
 export default function SuppliersExpandedComponent({
   data,
@@ -56,47 +57,60 @@ export default function SuppliersExpandedComponent({
                 {data.withholdings && data.withholdings.length > 0 ? (
                   <div className="row g-3">
                     {data.withholdings.map((item) => (
-                      <div key={item.withholding} className="col-md-6">
+                      <div key={item.id} className="col-md-6">
                         <div className="card h-100">
                           <h5 className="card-header">
-                            {item.withholding_name}-({item.withholding_tax_code}
-                            )
+                            {item.withholding.name}
                           </h5>
                           <div className="card-body">
                             <h5 className="card-title">
-                              <strong>Codigo:</strong> {item.code_regimen}{' '}
+                              <strong>Codigo:</strong> {item.withholding.tax_code}{' '}
                             </h5>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                              <strong>Régimen:</strong> {item.description}
+                              <strong>Régimen:</strong> {item.tax_detail.code_regimen}
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                               <strong>Exclusión:</strong> ${' '}
-                              {item.exclusion_value}
+                              {item.tax_detail.amount_not_subject}
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                               <strong>
-                                {item.withholding_name.charAt(0).toUpperCase() +
-                                  item.withholding_name.slice(1)}
+                                {item.withholding.name.charAt(0).toUpperCase() +
+                                  item.withholding.name.slice(1)}
                                 :
                               </strong>{' '}
                               <span
                                 className={
-                                  parseFloat(item.applied_tax_rate) > 10
+                                  parseFloat(item.withholding.default_tax_rate) > 10
                                     ? 'text-danger fw-bold'
                                     : 'text-success fw-bold'
                                 }
                               >
-                                {parseFloat(item.applied_tax_rate).toFixed(3)}%
+                                {parseFloat(item.withholding.default_tax_rate).toFixed(3)}%
                               </span>
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                              <strong>Vigencia: </strong>
-                              {item.valid_until
-                                ? new Date(item.valid_until).toLocaleDateString(
+                              <strong>Válido desde: </strong>
+                              {item.withholding.start_date
+                                ? new Date(item.withholding.start_date).toLocaleDateString(
+                                    'es-AR',
+                                    {
+                                      day: '2-digit',
+                                      month: '2-digit',
+                                      year: 'numeric',
+                                    }
+                                  )
+                                : '-'}
+                            </p>
+                            <p className="mb-2">
+                              <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
+                              <strong>Válido hasta: </strong>
+                              {item.withholding.valid_until
+                                ? new Date(item.withholding.valid_until).toLocaleDateString(
                                     'es-AR',
                                     {
                                       day: '2-digit',

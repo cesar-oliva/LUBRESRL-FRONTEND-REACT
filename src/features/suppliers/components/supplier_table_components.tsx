@@ -3,6 +3,7 @@ import DataTable from 'react-data-table-component';
 import { SupplierType } from '@features/suppliers/types';
 import { getColumns } from '@features/suppliers/components/supplier_columns_component';
 import SuppliersExpandedComponent from './supplier_expanded_component';
+import '@styles/table_style.css';
 
 interface Props {
   suppliers: SupplierType[];

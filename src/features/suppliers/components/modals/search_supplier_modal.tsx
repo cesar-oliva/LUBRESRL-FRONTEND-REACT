@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { getSupplierByCuil } from '@apis/supplier_api';
+import BaseModal from '@components/modals/BaseModal'; // Asegurate del path correcto
 
 interface Props {
   onCancel: () => void;
@@ -43,15 +44,14 @@ export default function SearchSupplierModal({ onCancel }: Props) {
         setMessage('No se encontró el supplier');
       } else {
         const supplier: SupplierRecord = data[0];
-
-        setMessage(`
-          Denominación: ${supplier.DENOMINACION}
-          condición: ${supplier.COND}
-          convenio: ${supplier.CONV}
-          Desde: ${formatDate(supplier.DESDE)}
-          Hasta: ${formatDate(supplier.HASTA)}
-          Porcentaje: ${supplier.PORCENTAJE || 'N/A'}
-        `);
+        setMessage(
+          `Denominación: ${supplier.DENOMINACION}\n` +
+            `Condición: ${supplier.COND}\n` +
+            `Convenio: ${supplier.CONV}\n` +
+            `Desde: ${formatDate(supplier.DESDE)}\n` +
+            `Hasta: ${formatDate(supplier.HASTA)}\n` +
+            `Porcentaje: ${supplier.PORCENTAJE || 'N/A'}`
+        );
       }
     } catch (err) {
       setMessage('Ocurrió un error en la búsqueda');
@@ -61,67 +61,34 @@ export default function SearchSupplierModal({ onCancel }: Props) {
   };
 
   return (
-    <>
-      {/* Backdrop */}
-      <div
-        className="modal-backdrop fade show"
-        style={{ zIndex: 1040 }}
-        onClick={onCancel}
-      ></div>
+    <BaseModal title="Búsqueda de supplier" onCancel={onCancel} width="sm">
+      <form onSubmit={handleSubmit}>
+        <label>Ingrese el CUIT del Proveedor:</label>
+        <input
+          type="text"
+          className="form-control mb-3"
+          value={cuit}
+          onChange={(e) => setCuit(e.target.value)}
+          minLength={11}
+          maxLength={11}
+          required
+        />
+        <button
+          type="submit"
+          className="btn btn-outline-secondary w-100"
+          disabled={loading}
+        >
+          {loading ? 'Buscando...' : 'Buscar'}
+        </button>
+      </form>
 
-      {/* Modal */}
-      <div
-        className="modal fade show"
-        style={{ display: 'block', zIndex: 1050 }}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-      >
-        <div className="modal-dialog">
-          <div className="modal-content">
-            {/* Header */}
-            <div className="modal-header">
-              <h5 className="modal-title">Búsqueda de supplier</h5>
-              <button
-                type="button"
-                className="btn-close"
-                onClick={onCancel}
-              ></button>
-            </div>
-
-            {/* Body */}
-            <div className="modal-body">
-              <form onSubmit={handleSubmit}>
-                <label>Ingrese el CUIT del Proveedor:</label>
-                <input
-                  type="text"
-                  className="form-control mb-3"
-                  value={cuit}
-                  onChange={(e) => setCuit(e.target.value)}
-                  minLength={11}
-                  maxLength={11}
-                  required
-                />
-                <button
-                  type="submit"
-                  className="btn btn-outline-secondary w-100"
-                  disabled={loading}
-                >
-                  {loading ? 'Buscando...' : 'Buscar'}
-                </button>
-              </form>
-
-              {message && (
-                <div className="alert alert-info mt-3" role="alert">
-                  {message.split('\n').map((line, idx) => (
-                    <div key={idx}>{line}</div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
+      {message && (
+        <div className="alert alert-info mt-3" role="alert">
+          {message.split('\n').map((line, idx) => (
+            <div key={idx}>{line}</div>
+          ))}
         </div>
-      </div>
-    </>
+      )}
+    </BaseModal>
   );
 }

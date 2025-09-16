@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 
 interface CheckboxGroupProps<T> {
   label: string;
@@ -47,7 +47,7 @@ export default function CheckboxGroup<T>({
       />
       <div
         className="border rounded p-2"
-        style={{ maxHeight: 150, overflowY: 'auto' }}
+        style={{ maxHeight: 65, overflowY: 'auto' }}
       >
         {filteredOptions.map((opt) => {
           const key = getOptionKey(opt);

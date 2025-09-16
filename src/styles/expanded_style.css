@@ -1,0 +1,76 @@
+/* Contenedor general */
+.suppliers-expanded {
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  margin: 10px 0;
+  background: #fff;
+  font-size: 14px;
+}
+
+/* Header */
+.suppliers-expanded-header {
+  background-color: #f8f9fa;
+  font-weight: 600;
+  padding: 10px 15px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+/* Body */
+.suppliers-expanded-body {
+  padding: 15px;
+}
+
+/* Bloques de info (imitando columnas de tabla) */
+.suppliers-expanded-section {
+  margin-bottom: 20px;
+}
+
+.suppliers-expanded-section h5 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+/* Item de detalle */
+.suppliers-expanded-item {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.suppliers-expanded-item strong {
+  color: #212529;
+}
+
+/* Badge de estado */
+.suppliers-expanded-status {
+  font-size: 13px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+/* Retenciones (cards dentro del expand) */
+.supplier-withholding-card {
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  padding: 12px;
+  background-color: #fdfdfd;
+}
+
+.supplier-withholding-card h6 {
+  font-size: 10px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+/* Responsive */
+@media (max-width: 764px) {
+  .suppliers-expanded {
+    font-size: 10px;
+  }
+  .suppliers-expanded-section h5 {
+    font-size: 10px;
+  }
+}
