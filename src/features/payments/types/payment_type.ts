@@ -21,4 +21,5 @@ export interface PaymentType {
   net_amount: number;
   payment_method: string;
   is_processed: boolean;
+  is_active: boolean;
 }

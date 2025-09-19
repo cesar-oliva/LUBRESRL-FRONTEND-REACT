@@ -1,17 +1,17 @@
 // Props que recibe el modal para mostrar información y acciones
-interface DeleteSupplierModalProps {
+interface DeletePaymentModalProps {
   id: number;
   razon_social: string;
   onDelete: () => void;
   onCancel: () => void;
 }
 
-export default function DeleteSupplierModal({
+export default function DeletePaymentModal({
   id,
   razon_social,
   onDelete,
   onCancel,
-}: DeleteSupplierModalProps) {
+}: DeletePaymentModalProps) {
   return (
     <>
       {/* Backdrop */}
@@ -33,7 +33,7 @@ export default function DeleteSupplierModal({
           <div className="modal-content">
             {/* Header */}
             <div className="modal-header">
-              <h5 className="modal-title">Eliminar Proveedor</h5>
+              <h5 className="modal-title">Eliminar Pago</h5>
               <button
                 type="button"
                 className="btn-close"

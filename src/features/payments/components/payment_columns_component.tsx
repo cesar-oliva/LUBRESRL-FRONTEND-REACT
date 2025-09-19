@@ -19,7 +19,7 @@ export const getColumns = ({
     },
     {
       name: 'Documento',
-      selector: (row: PaymentType) => row.receipt_type || '-',
+      selector: (row: PaymentType) => row.receipt_type.name || '-',
       width: '150px',
       style: { textAlign: 'center' },
     },
@@ -72,7 +72,7 @@ export const getColumns = ({
             type="button"
             className="btn btn-sm btn-outline-secondary me-1"
             onClick={() => onUpdate(row)}
-            disabled={!row.is_processed}
+            disabled={!row.is_active}
           >
             <i className="fa-solid fa-file-pdf"></i>
           </button>
@@ -80,7 +80,7 @@ export const getColumns = ({
             type="button"
             className="btn btn-sm btn-outline-warning me-1"
             onClick={() => onUpdate(row)}
-            disabled={!row.is_processed}
+            disabled={!row.is_active}
           >
             <i className="fa-solid fa-pencil"></i>
           </button>
@@ -88,7 +88,7 @@ export const getColumns = ({
             type="button"
             className="btn btn-sm btn-outline-danger"
             onClick={() => onDelete(row)}
-            disabled={!row.is_processed}
+            disabled={!row.is_active}
           >
             <i className="fa-solid fa-trash"></i>
           </button>

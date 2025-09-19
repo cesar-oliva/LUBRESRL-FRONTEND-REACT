@@ -42,12 +42,22 @@ export default function PaymentsExpandedComponent({
                     <p className="mb-2">
                       <i className="bi bi-gear-fill me-2 text-dark"></i>
                       <strong>Procesado:</strong>{' '}
-                      <span
-                        className={`badge rounded-pill px-3 py-1 fs-6 ${data.is_processed ? 'bg-success' : 'bg-danger'}`}
-                      >
-                        {data.is_processed ? 'Satisfactorio' : 'Erroneo'}
-                      </span>
-                    </p>
+                        <span
+                          className={`badge rounded-pill px-3 py-1 fs-6 ${
+                            data.is_active === false
+                              ? 'bg-secondary' // gris para pago anulado
+                              : data.is_processed
+                              ? 'bg-success'
+                              : 'bg-danger'
+                          }`}
+                        >
+                          {data.is_active === false
+                            ? 'Pago Anulado'
+                            : data.is_processed
+                            ? 'Satisfactorio'
+                            : 'Erroneo'}
+                        </span>
+                                            </p>
                   </div>
                 </div>
               </div>

@@ -1,15 +1,3 @@
-/* src/styles/SuppliersTable.css */
-#datatable_Suppliers th,
-#datatable_Suppliers td {
-  text-align: left; /* Centra horizontalmente */
-  vertical-align: middle; /* Centra verticalmente */
-}
-
-#datatable_Suppliers {
-  width: 100%;
-  overflow-x: auto; /* Permitir desplazamiento horizontal */
-}
-
 .centered {
   text-align: left !important;
   vertical-align: middle !important;
@@ -30,21 +18,4 @@
   color: #007bff;
 }
 
-/* Asegura que las celdas y las filas estén alineadas correctamente en pantallas pequeñas */
-@media (max-width: 764px) {
-  #datatable_Suppliers th,
-  #datatable_Suppliers td {
-    padding: 8px; /* Reducir el padding */
-    font-size: 12px; /* Reducir el tamaño de la fuente */
-  }
 
-  /* En pantallas pequeñas, ocultamos algunas columnas si es necesario */
-  #datatable_Suppliers td {
-    font-size: 12px;
-  }
-
-  /* Añadir un desplazamiento horizontal */
-  .dt-responsive {
-    overflow-x: scroll;
-  }
-}

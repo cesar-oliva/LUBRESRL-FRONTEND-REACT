@@ -61,20 +61,20 @@ export default function PaymentsTable({ payments, onDelete, onUpdate }: Props) {
         striped
         conditionalRowStyles={[
           {
-            when: (row) => !row.is_processed,
+            when: (row) => !row.is_active,
             style: {
-              backgroundColor: '#ffb3b3',
+              backgroundColor: '#e0e0e0',
               color: '#999',
               '&:hover': {
-                backgroundColor: '#ffb3b3',
+                backgroundColor: '#4ab8ff',
               },
             },
           },
           {
-            when: (row) => row.is_processed,
+            when: (row) => row.is_active,
             style: {
               '&:hover': {
-                backgroundColor: '#B8876E',
+                backgroundColor: '#4ab8ff',
               },
             },
           },

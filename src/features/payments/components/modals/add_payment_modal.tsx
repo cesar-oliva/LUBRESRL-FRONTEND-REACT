@@ -36,6 +36,7 @@ export default function AddPaymentModal({
     tax_payer: '',
     receipt_type: { id: 0, name: '' },
     is_processed: false,
+    supplier_withholdings: [] as { withholding: number; tax_detail: any }[],
   });
 
   const [loading, setLoading] = useState(true);
@@ -90,6 +91,7 @@ export default function AddPaymentModal({
       net_amount: initialData.net_amount || 0,
       payment_method: initialData.payment_method || '',
       is_processed: initialData.is_processed ?? true,
+      supplier_withholdings: [] as { withholding: number; tax_detail: any }[],
     }));
   }, [initialData]);
 
@@ -133,6 +135,7 @@ export default function AddPaymentModal({
         razon_social: supplier.name || '',
         tax_condition: supplier.tax_condition?.name || '',
         tax_payer: supplier.document_type?.name || '',
+        supplier_withholdings: supplier.withholdings || [],
       }));
 
       // Setear regímenes
@@ -146,6 +149,7 @@ export default function AddPaymentModal({
         razon_social: '',
         tax_condition: '',
         tax_payer: '',
+        supplier_withholdings: [],
       }));
       setRegimenes([]);
       setRegimenSeleccionado(null);
@@ -193,36 +197,32 @@ export default function AddPaymentModal({
   }, [initialData]);
 
   useEffect(() => {
-    // Aquí defines las reglas para generar retenciones
-    // Ejemplo: cada retención tiene alícuota sobre la base imponible
-    const rules: { id: number; name: string; rate: number }[] = [
-      { id: 1, name: "Retención IVA", rate: 10 },
-      { id: 2, name: "Retención Ganancia", rate: 5 },
-      // ... agregar según tus reglas
-    ];
+  if (!regimenSeleccionado && !regimenes.length) return; // opcional
 
-  
-    const calculated = rules.map(rule => {
-      let base = formData.taxable_base || formData.amount;
+  if (!formData.amount && !formData.taxable_base) return;
 
+  // Usamos el taxable_base o amount
+  const base = formData.taxable_base || formData.amount;
 
-      if (rule.name === "Retención Ganancia") {
-        base = Math.max(0, base - deducibleGanancia); // no negativo
-      } 
+  // Calculamos retenciones desde supplier.withholdings
+  const calculated = (formData.supplier_withholdings || []).map((w: any) => {
+  const rate = parseFloat(w.tax_detail.default_tax_rate) || 0;
+  return {
+    id: w.withholding,
+    name: `Retención ${w.withholding_name}`,
+    rate, // <-- obligatorio
+    amount: Math.round((base * rate) / 100 * 100) / 100,
+    tax_detail: w.tax_detail,
+  };
+});
 
-      return {
-        ...rule,
-        amount: Math.round((base * rule.rate) / 100 * 100) / 100, // redondeo 2 decimales
-      };
-    });
+  setRetentions(calculated);
 
-    setRetentions(calculated);
+  // Calculamos neto
+  const totalRetentions = calculated.reduce((acc, r) => acc + r.amount, 0);
+  setNetAmount((formData.amount || 0) - totalRetentions);
 
-    // calculamos neto
-    const totalRetentions = calculated.reduce((acc, r) => acc + r.amount, 0);
-    setNetAmount((formData.amount || 0) - totalRetentions);
-
-  }, [formData.amount, formData.taxable_base, deducibleGanancia]);
+}, [formData.amount, formData.taxable_base, formData.supplier_withholdings]);
 
   if (loading) return <p>Cargando datos del formulario...</p>;
 
