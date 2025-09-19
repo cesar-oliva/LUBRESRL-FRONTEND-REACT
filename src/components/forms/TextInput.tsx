@@ -7,6 +7,7 @@ export interface TextInputProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  onFocus?: (e: React.FocusEvent<HTMLInputElement>) => void;
   type?: string;
   disabled?: boolean;
 }
@@ -17,6 +18,7 @@ export default function TextInput({
   value,
   onChange,
   onBlur,
+  onFocus,
   onKeyDown,
   type = 'text',
   disabled = false,
@@ -33,6 +35,7 @@ export default function TextInput({
         onChange={onChange}
         onBlur={onBlur}
         onKeyDown={onKeyDown}
+        onFocus={onFocus}
         disabled={disabled}
       />
     </div>

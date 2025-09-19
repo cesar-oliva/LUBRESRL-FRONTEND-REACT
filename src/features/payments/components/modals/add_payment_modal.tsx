@@ -2,12 +2,9 @@ import React, { useState, useEffect } from 'react';
 import BaseModal from '@components/modals/BaseModal';
 import TextInput from '@components/forms/TextInput';
 import SelectInput from '@components/forms/SelectInput';
-import {
-  PaymentType,
-  PaymentPayload,
-  RegimenType,
-} from '@features/payments/types';
+import { ReceiptType, PaymentPayload, PaymentType, RegimenType, RetentionType } from '@features/payments/types/';
 import { getSupplierByDocumentNumber } from '@apis/supplier_api';
+import { useReceiptTypeApi } from '@apis';
 
 export interface PaymentFormProps {
   onSubmit: (data: PaymentPayload) => void;
@@ -24,39 +21,47 @@ export default function AddPaymentModal({
 }: PaymentFormProps) {
   const [formData, setFormData] = useState({
     id: 0,
+    document_type: { id: 0, name: '' },
     document_number: '',
     razon_social: '',
     tax_condition: '',
     issue_date: '',
     voucher_number: '',
-    letter_type: '',
-    code_place_of_issue: 0,
+    letter_type: 'A',
+    place_of_issue: 0,
     amount: 0,
     taxable_base: 0,
+    net_amount:0,
     payment_method: '',
     tax_payer: '',
-    receipt_type: '',
+    receipt_type: { id: 0, name: '' },
     is_processed: false,
   });
 
   const [loading, setLoading] = useState(true);
+  const [deducibleGanancia, setDeducibleGanancia] = useState(0);
   const [cuitError, setCuitError] = useState('');
   const [regimenes, setRegimenes] = useState<RegimenType[]>([]);
   const [regimenSeleccionado, setRegimenSeleccionado] =
     useState<RegimenType | null>(null);
+  const [amountDisplay, setAmountDisplay] = useState("");
+  const [taxableBaseDisplay, setTaxableBaseDisplay] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
+  const [receiptTypes, setReceiptTypes] = useState<ReceiptType[]>([]);
   const [loadingCuit, setLoadingCuit] = useState(false);
+  const [retentions, setRetentions] = useState<RetentionType[]>([]);
+  const [netAmount, setNetAmount] = useState<number>(formData.net_amount);
   const buildPaymentPayload = (data: typeof formData): PaymentPayload => {
     return {
-      document_number: data.document_number,
+      supplier: data.document_number,
       issue_date: data.issue_date,
       voucher_number: data.voucher_number,
       amount: data.amount,
       taxable_base: data.taxable_base,
-      receipt_type: data.receipt_type,
+      receipt_type: data.receipt_type.id,
       letter_type: data.letter_type,
       payment_method: data.payment_method,
-      code_place_of_issue: data.code_place_of_issue,
+      place_of_issue: data.place_of_issue,
     };
   };
 
@@ -70,15 +75,16 @@ export default function AddPaymentModal({
     setFormData((prev) => ({
       ...prev,
       id: 0,
+      document_type: initialData.document_type || { id: 0, name: '' },
       document_number: initialData.document_number || '',
       razon_social: initialData.razon_social || '',
       tax_condition: initialData.tax_condition || '',
       tax_payer: initialData.tax_payer || '',
       issue_date: new Date().toISOString().split('T')[0],
       voucher_number: initialData.voucher_number || '',
-      receipt_type: initialData.receipt_type || '',
-      letter_type: initialData.letter_type || '',
-      code_place_of_issue: initialData.code_place_of_issue || 0,
+      receipt_type: initialData.receipt_type || { id: 0, name: '' },
+      letter_type: initialData.letter_type || 'A',
+      place_of_issue: initialData.place_of_issue || 1,
       amount: initialData.amount || 0,
       taxable_base: initialData.taxable_base || 0,
       net_amount: initialData.net_amount || 0,
@@ -109,6 +115,7 @@ export default function AddPaymentModal({
 
   const handleCuitBlur = async () => {
     const cuit = formData.document_number;
+
     if (!cuit) return;
 
     if (!/^\d{11}$/.test(cuit)) {
@@ -119,10 +126,10 @@ export default function AddPaymentModal({
     setLoadingCuit(true);
     try {
       const supplier = await getSupplierByDocumentNumber(cuit);
-
       // Setear datos
       setFormData((prev) => ({
         ...prev,
+        supplier: supplier.id,
         razon_social: supplier.name || '',
         tax_condition: supplier.tax_condition?.name || '',
         tax_payer: supplier.document_type?.name || '',
@@ -147,6 +154,76 @@ export default function AddPaymentModal({
     }
   };
 
+  // ===== Carga inicial de datos =====
+    useEffect(() => {
+      const loadData = async () => {
+        setLoading(true);
+        try {
+          const { fetchReceiptTypesList } = useReceiptTypeApi();
+  
+          const [receiptsData] =
+            await Promise.all([
+              fetchReceiptTypesList(),
+            ]);
+  
+          setReceiptTypes(receiptsData);
+
+        } catch (err: any) {
+          alert('Error inesperado al cargar datos del formulario');
+        } finally {
+          setLoading(false);
+        }
+      };
+      loadData();
+    }, []);
+
+
+  useEffect(() => {
+    if (initialData?.amount) {
+      setAmountDisplay(initialData.amount.toString());
+    }
+  }, [initialData]);
+
+    // ===== Cálculo de retenciones =====
+
+  useEffect(() => {
+    if (initialData?.taxable_base) {
+      setAmountDisplay(initialData.taxable_base.toString());
+    }
+  }, [initialData]);
+
+  useEffect(() => {
+    // Aquí defines las reglas para generar retenciones
+    // Ejemplo: cada retención tiene alícuota sobre la base imponible
+    const rules: { id: number; name: string; rate: number }[] = [
+      { id: 1, name: "Retención IVA", rate: 10 },
+      { id: 2, name: "Retención Ganancia", rate: 5 },
+      // ... agregar según tus reglas
+    ];
+
+  
+    const calculated = rules.map(rule => {
+      let base = formData.taxable_base || formData.amount;
+
+
+      if (rule.name === "Retención Ganancia") {
+        base = Math.max(0, base - deducibleGanancia); // no negativo
+      } 
+
+      return {
+        ...rule,
+        amount: Math.round((base * rule.rate) / 100 * 100) / 100, // redondeo 2 decimales
+      };
+    });
+
+    setRetentions(calculated);
+
+    // calculamos neto
+    const totalRetentions = calculated.reduce((acc, r) => acc + r.amount, 0);
+    setNetAmount((formData.amount || 0) - totalRetentions);
+
+  }, [formData.amount, formData.taxable_base, deducibleGanancia]);
+
   if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (
@@ -166,17 +243,6 @@ export default function AddPaymentModal({
       {loadingCuit && <p>Buscando datos del cliente...</p>}
       <form onSubmit={handleSubmit}>
         <div className="row">
-          <div className="col-md-3 pe-2">
-            <TextInput
-              label="Fecha de emisión"
-              name="issue_date"
-              type="date"
-              value={formData.issue_date}
-              onChange={(e) =>
-                setFormData({ ...formData, issue_date: e.target.value })
-              }
-            />
-          </div>
           <div className="col-md-3 pe-2">
             <TextInput
               label="CUIT"
@@ -222,9 +288,6 @@ export default function AddPaymentModal({
               disabled={true}
             />
           </div>
-        </div>
-
-        <div className="row">
           <div className="col-md-3">
             <TextInput
               label="Condición frente al IVA"
@@ -235,15 +298,23 @@ export default function AddPaymentModal({
               }
               disabled={true}
             />
+              {formErrors.tax_condition && (
+              <div className="text-danger">
+                {formErrors.tax_condition.join(", ")}
+              </div>
+            )}
           </div>
-          <div className="col-md-9 pe-2">
+        </div>
+
+        <div className="row">
+          <div className="col-md-12 pe-2">
             <SelectInput
               label="Régimen"
               name="régimen"
               value={regimenSeleccionado?.code_regimen || ''}
               options={regimenes}
               getOptionValue={(d) => d.code_regimen}
-              getOptionLabel={(d) => `${d.code_regimen}-${d.description}`}
+              getOptionLabel={(d) => `${d.code_regimen} - ${d.description}`}
               onChange={(selected) => {
                 setRegimenSeleccionado(selected);
                 setFormData((prev) => ({
@@ -256,12 +327,192 @@ export default function AddPaymentModal({
         </div>
 
         <hr />
-        {/* Regimen */}
-
+        {/* Form pyment */}
+        <div className="row">
+          <div className="col-md-6 pe-2">
+            <SelectInput
+              label="Tipo de Recibo"
+              name="receipt_type"
+              value={formData.receipt_type?.id ?? 0}
+              options={receiptTypes}
+              getOptionValue={(d) => d.id}
+              getOptionLabel={(d) => `${d.id} - ${d.name}`}
+              onChange={(sel) =>
+                setFormData({ ...formData, receipt_type: sel })
+              }
+            />
+          </div>
+          <div className="col-md-3 pe-2">
+            <TextInput
+              label="Fecha de emisión"
+              name="issue_date"
+              type="date"
+              value={formData.issue_date}
+              onChange={(e) =>
+                setFormData({ ...formData, issue_date: e.target.value })
+              }
+            />
+          </div>
+          <div className="col-md-3 pe-2">
+            <TextInput
+              label="Número"
+              name="voucher_number"
+              type="text"
+              value={formData.voucher_number}
+              onChange={(e) =>
+                setFormData({ ...formData, voucher_number: e.target.value })
+              }
+            />
+          </div>
+        </div>
+        
         <hr />
         {/* Otros */}
+        <div className="row">
+          <div className="col-md-4">
+            <TextInput
+              label="Monto Total"
+              name="amount"
+              value={amountDisplay}
+              onChange={(e) => {
+                const value = e.target.value;
 
+                // permitimos números, comas y puntos
+                const cleanValue = value.replace(/[^0-9.,]/g, "");
+
+                // lo mostramos tal cual mientras escribe
+                setAmountDisplay(cleanValue);
+              }}
+              onBlur={() => {
+                if (!amountDisplay) return;
+
+                // Normalizamos coma → punto para parsear
+                const normalized = amountDisplay.replace(",", ".");
+                const numericValue = parseFloat(normalized);
+
+                if (!isNaN(numericValue)) {
+                  // guardamos en formData como número
+                  setFormData({
+                    ...formData,
+                    amount: numericValue,
+                  });
+
+                  // formateamos para mostrar en el input
+                  const formatted = new Intl.NumberFormat("es-AR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(numericValue);
+
+                  setAmountDisplay(`$${formatted}`);
+                } else {
+                  setAmountDisplay("");
+                  setFormData({
+                    ...formData,
+                    amount: 0,
+                  });
+                }
+              }}
+              onFocus={() => {
+                // al volver a editar, mostramos el número crudo
+                setAmountDisplay(formData.amount ? formData.amount.toString() : "");
+              }}
+            />
+          </div>
+          <div className="col-md-4">
+            <TextInput
+              label="Base imponible"
+              name="taxable_base"
+              value={taxableBaseDisplay}
+              onChange={(e) => {
+                const value = e.target.value;
+
+                // permitimos números, comas y puntos
+                const cleanValue = value.replace(/[^0-9.,]/g, "");
+
+                // lo mostramos tal cual mientras escribe
+                setTaxableBaseDisplay(cleanValue);
+              }}
+              onBlur={() => {
+                if (!taxableBaseDisplay) return;
+
+                // Normalizamos coma → punto para parsear
+                const normalized = taxableBaseDisplay.replace(",", ".");
+                const numericValue = parseFloat(normalized);
+
+                if (!isNaN(numericValue)) {
+                  // guardamos en formData como número
+                  setFormData({
+                    ...formData,
+                    taxable_base: numericValue,
+                  });
+
+                  // formateamos para mostrar en el input
+                  const formatted = new Intl.NumberFormat("es-AR", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }).format(numericValue);
+
+                  setTaxableBaseDisplay(`$ ${formatted}`);
+                } else {
+                  setTaxableBaseDisplay("");
+                  setFormData({
+                    ...formData,
+                    taxable_base: 0,
+                  });
+                }
+              }}
+              onFocus={() => {
+                // al volver a editar, mostramos el número crudo
+                setTaxableBaseDisplay(formData.taxable_base ? formData.taxable_base.toString() : "");
+              }}
+            />
+          </div>
+          <div className="col-md-4 pe-2">
+            <TextInput
+              label="Deducible Ganancia"
+              name="deducible"
+              value={deducibleGanancia.toString()}
+              onChange={(e) => setDeducibleGanancia(parseFloat(e.target.value) || 0)}
+            />
+          </div>
+        </div>
         <hr />
+        {/* Aqui quiero agregar el detalle de la o las retenciones */}
+        <div className="row mt-3">
+          <div className="col-12">
+            <h5>Detalle de Retenciones</h5>
+            {retentions.length === 0 ? (
+              <p>No hay retenciones aplicables.</p>
+            ) : (
+              <table className="table table-bordered">
+                <thead>
+                  <tr className="text-center">
+                    <th>Retención</th>
+                    <th>% Alícuota</th>
+                    <th>Importe</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {retentions.map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.name}</td>
+                      <td>{r.rate} %</td>
+                      <td>$ {r.amount.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+
+            {/* Monto neto separado debajo de la tabla */}
+          </div>
+        </div>
+        <hr />
+        <div className="row">
+          <div className="d-flex justify-content-end mt-2 py-2">
+            <strong>Monto Neto:</strong>$ {netAmount.toFixed(2)}
+          </div>
+        </div>
 
         {/* Botones */}
         <div className="modal-footer d-flex justify-content-between">
