@@ -11,17 +11,13 @@ interface Props {
   onUpdate: (payment: PaymentType) => void; // ahora recibe todo el objeto
 }
 
-export default function PaymentsTable({
-  payments,
-  onDelete,
-  onUpdate,
-}: Props) {
+export default function PaymentsTable({ payments, onDelete, onUpdate }: Props) {
   const [filterText, setFilterText] = useState('');
 
   // Filtrado de proveedores por nombre o CUIT
   const filteredPayments = payments.filter(
     (s) =>
-      s.supplier.document_number.toLowerCase().includes(filterText.toLowerCase()) ||
+      s.document_number.toLowerCase().includes(filterText.toLowerCase()) ||
       s.voucher_number.includes(filterText)
   );
 

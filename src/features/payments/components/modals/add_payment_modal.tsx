@@ -2,19 +2,12 @@ import React, { useState, useEffect } from 'react';
 import BaseModal from '@components/modals/BaseModal';
 import TextInput from '@components/forms/TextInput';
 import SelectInput from '@components/forms/SelectInput';
-import SelectInputAnidate from '@components/forms/SelectInputAnidate';
-import CheckboxGroup from '@components/forms/CheckboxGroup';
 import {
   PaymentType,
   PaymentPayload,
+  RegimenType,
 } from '@features/payments/types';
-import { TownType } from 'types/town_type';
-import {
-  useTaxConditionApi,
-  useDocumentApi,
-  useTownApi,
-  useTaxRegimenApi,
-} from '@apis';
+import { getSupplierByDocumentNumber } from '@apis/supplier_api';
 
 export interface PaymentFormProps {
   onSubmit: (data: PaymentPayload) => void;
@@ -30,154 +23,127 @@ export default function AddPaymentModal({
   initialData,
 }: PaymentFormProps) {
   const [formData, setFormData] = useState({
-    document_type: { id: 1, name: 'CUIT' },
+    id: 0,
     document_number: '',
-    tax_condition: { id: 0, name: '' },
-    town: { id: 0, name: '' },
-    state_id: 0,
-    code: '',
-    name: '',
-    street: '',
-    number: 0,
-    website: '',
-    phone: '',
-    email: '',
-    contact_person: '',
-    regimens: [] as TaxRegimenType[],
-    is_active: true,
+    razon_social: '',
+    tax_condition: '',
+    issue_date: '',
+    voucher_number: '',
+    letter_type: '',
+    code_place_of_issue: 0,
+    amount: 0,
+    taxable_base: 0,
+    payment_method: '',
+    tax_payer: '',
+    receipt_type: '',
+    is_processed: false,
   });
 
-  const [towns, setTowns] = useState<TownType[]>([]);
-  const [documents, setDocuments] = useState<DocumentType[]>([]);
-  const [taxConditions, setTaxConditions] = useState<TaxConditionType[]>([]);
-  const [taxRegimens, setTaxRegimens] = useState<TaxRegimenType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cuitError, setCuitError] = useState('');
+  const [regimenes, setRegimenes] = useState<RegimenType[]>([]);
+  const [regimenSeleccionado, setRegimenSeleccionado] =
+    useState<RegimenType | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
-
-  const buildSupplierPayload = (data: typeof formData): SupplierPayload => {
-    const regimenCodes: string[] = data.regimens
-      .map((r) => String(r.code_regimen))
-      .filter((code) => code.length > 0);
-
+  const [loadingCuit, setLoadingCuit] = useState(false);
+  const buildPaymentPayload = (data: typeof formData): PaymentPayload => {
     return {
-      document_type: data.document_type.id,
-      tax_condition: data.tax_condition.id,
-      town: data.town.id,
-      regimens: regimenCodes,
-      document_number: data.document_number.trim(),
-      name: data.name.trim(),
-      street: data.street.trim(),
-      number: data.number,
-      website: data.website ? data.website.trim() : null,
-      phone: data.phone.trim(),
-      email: data.email.trim(),
-      contact_person: data.contact_person.trim(),
-      updated_date: new Date().toISOString(),
-      is_active: data.is_active,
+      document_number: data.document_number,
+      issue_date: data.issue_date,
+      voucher_number: data.voucher_number,
+      amount: data.amount,
+      taxable_base: data.taxable_base,
+      receipt_type: data.receipt_type,
+      letter_type: data.letter_type,
+      payment_method: data.payment_method,
+      code_place_of_issue: data.code_place_of_issue,
     };
   };
 
-  // ===== Carga inicial de datos =====
-  useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        const { fetchTownsList } = useTownApi();
-        const { fetchDocumentTypesList } = useDocumentApi();
-        const { fetchTaxConditionsList } = useTaxConditionApi();
-        const { fetchTaxRegimensList } = useTaxRegimenApi();
-
-        const [townsData, documentsData, taxConditionsData, taxRegimensData] =
-          await Promise.all([
-            fetchTownsList(),
-            fetchDocumentTypesList(),
-            fetchTaxConditionsList(),
-            fetchTaxRegimensList(),
-          ]);
-
-        setTowns(townsData);
-        setDocuments(documentsData);
-        setTaxConditions(taxConditionsData);
-
-        // Mapear regímenes al formato {id, name}
-        setTaxRegimens(
-          taxRegimensData.map((tr) => ({
-            code_regimen: tr.code_regimen,
-            description: tr.description,
-          }))
-        );
-      } catch (err: any) {
-        alert('Error inesperado al cargar datos del formulario');
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadData();
-  }, []);
-
   // ===== Inicializar datos en modo edición =====
   useEffect(() => {
-    if (!initialData) return;
+    if (!initialData) {
+      setLoading(false);
+      return;
+    }
 
     setFormData((prev) => ({
       ...prev,
-      document_type: initialData.document_type || { id: 0, name: '' }, // DocumentType
+      id: 0,
       document_number: initialData.document_number || '',
-      tax_condition: initialData.tax_condition || { id: 0, name: '' }, // TaxConditionType
-      town: initialData.town_detail || { id: 0, name: '' }, // siempre TownType
-      state_id: initialData.town_detail?.city?.state?.id || 0,
-      code: initialData.town_detail?.code || '',
-      name: initialData.name || '',
-      street: initialData.street || '',
-      number: initialData.number || 0,
-      website: initialData.website || '',
-      phone: initialData.phone || '',
-      email: initialData.email || '',
-      contact_person: initialData.contact_person || '',
-      regimens: initialData.regimens_detail || [],
-      is_active: initialData.is_active ?? true,
+      razon_social: initialData.razon_social || '',
+      tax_condition: initialData.tax_condition || '',
+      tax_payer: initialData.tax_payer || '',
+      issue_date: new Date().toISOString().split('T')[0],
+      voucher_number: initialData.voucher_number || '',
+      receipt_type: initialData.receipt_type || '',
+      letter_type: initialData.letter_type || '',
+      code_place_of_issue: initialData.code_place_of_issue || 0,
+      amount: initialData.amount || 0,
+      taxable_base: initialData.taxable_base || 0,
+      net_amount: initialData.net_amount || 0,
+      payment_method: initialData.payment_method || '',
+      is_processed: initialData.is_processed ?? true,
     }));
-  }, [initialData, taxRegimens]);
-
-  // ===== Selects anidados =====
-  const states = Array.from(
-    new Map(
-      towns
-        .filter((t) => t.city.state)
-        .map((t) => [t.city.state!.id, t.city.state!])
-    ).values()
-  );
-
-  const filteredCodes = towns
-    .filter((t) => t.city.state?.id === Number(formData.state_id))
-    .map((t) => t.code)
-    .filter((v, i, arr) => arr.indexOf(v) === i);
-
-  const filteredTowns = towns.filter(
-    (t) =>
-      t.city.state?.id === Number(formData.state_id) && t.code === formData.code
-  );
+  }, [initialData]);
 
   // ===== Submit =====
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormErrors({});
 
-    if (!formData.regimens || formData.regimens.length === 0) {
-      alert('Debe seleccionar al menos un Régimen');
-      return;
-    }
-
     try {
-      const payload = buildSupplierPayload(formData);
+      const payload = buildPaymentPayload(formData);
       await onSubmit(payload);
-      onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
+      onSuccess(`Pago ${initialData ? 'actualizado' : 'agregado'} ✅`);
     } catch (err: any) {
       if (err.response?.data) {
         setFormErrors(err.response.data);
       } else {
-        alert('Error inesperado al guardar el proveedor');
+        alert('Error inesperado al guardar el pago');
       }
+    }
+  };
+
+  // ===== buscar proveedor por cuit =====
+
+  const handleCuitBlur = async () => {
+    const cuit = formData.document_number;
+    if (!cuit) return;
+
+    if (!/^\d{11}$/.test(cuit)) {
+      setCuitError('CUIT inválido');
+      return;
+    }
+
+    setLoadingCuit(true);
+    try {
+      const supplier = await getSupplierByDocumentNumber(cuit);
+
+      // Setear datos
+      setFormData((prev) => ({
+        ...prev,
+        razon_social: supplier.name || '',
+        tax_condition: supplier.tax_condition?.name || '',
+        tax_payer: supplier.document_type?.name || '',
+      }));
+
+      // Setear regímenes
+      setRegimenes(supplier.regimens_detail || []);
+      setRegimenSeleccionado(null); // resetear selección previa si hubo
+      setCuitError('');
+    } catch (error) {
+      setCuitError('CUIT no encontrado');
+      setFormData((prev) => ({
+        ...prev,
+        razon_social: '',
+        tax_condition: '',
+        tax_payer: '',
+      }));
+      setRegimenes([]);
+      setRegimenSeleccionado(null);
+    } finally {
+      setLoadingCuit(false);
     }
   };
 
@@ -185,7 +151,7 @@ export default function AddPaymentModal({
 
   return (
     <BaseModal
-      title={initialData ? 'Editar Proveedor' : 'Crear Proveedor'}
+      title={initialData ? 'Editar Pago' : 'Crear Pago'}
       onCancel={onCancel}
     >
       {Object.keys(formErrors).length > 0 && (
@@ -197,203 +163,105 @@ export default function AddPaymentModal({
           ))}
         </div>
       )}
-
+      {loadingCuit && <p>Buscando datos del cliente...</p>}
       <form onSubmit={handleSubmit}>
         <div className="row">
           <div className="col-md-3 pe-2">
-            <SelectInput
-              label="Tipo de Documento"
-              name="document_type"
-              value={formData.document_type?.id ?? ''}
-              options={documents}
-              getOptionValue={(d) => d.id}
-              getOptionLabel={(d) => d.name}
-              onChange={(sel) =>
-                setFormData({ ...formData, document_type: sel })
+            <TextInput
+              label="Fecha de emisión"
+              name="issue_date"
+              type="date"
+              value={formData.issue_date}
+              onChange={(e) =>
+                setFormData({ ...formData, issue_date: e.target.value })
               }
             />
           </div>
-
           <div className="col-md-3 pe-2">
             <TextInput
-              label="Número"
+              label="CUIT"
               name="document_number"
               value={formData.document_number}
-              onChange={(e) =>
-                setFormData({ ...formData, document_number: e.target.value })
-              }
+              onChange={(e) => {
+                const newCuit = e.target.value;
+                setFormData((prev) => ({
+                  ...prev,
+                  document_number: newCuit,
+                  razon_social: '',
+                  tax_condition: '',
+                  tax_payer: '',
+                }));
+                setCuitError('');
+              }}
+              onBlur={handleCuitBlur}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  handleCuitBlur();
+                }
+              }}
+              disabled={loadingCuit}
             />
+            {cuitError && (
+              <div
+                className="text-danger mt-1"
+                style={{ fontSize: '0.875rem' }}
+              >
+                {cuitError}
+              </div>
+            )}
           </div>
-
-          <div className="col-md-6 pe-2">
-            <SelectInput
-              label="Condición Tributaria"
-              name="tax_condition"
-              value={formData.tax_condition?.id ?? 0}
-              options={taxConditions}
-              getOptionValue={(d) => d.id}
-              getOptionLabel={(d) => d.name}
-              onChange={(sel) =>
-                setFormData({ ...formData, tax_condition: sel })
-              }
-            />
-          </div>
-        </div>
-        <div className="row">
-          <div className="col-md-12">
+          <div className="col-md-6">
             <TextInput
               label="Razón Social"
               name="name"
-              value={formData.name}
+              value={formData.razon_social}
               onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
+                setFormData({ ...formData, razon_social: e.target.value })
               }
+              disabled={true}
             />
           </div>
         </div>
+
+        <div className="row">
+          <div className="col-md-3">
+            <TextInput
+              label="Condición frente al IVA"
+              name="tax_condition"
+              value={formData.tax_condition}
+              onChange={(e) =>
+                setFormData({ ...formData, tax_condition: e.target.value })
+              }
+              disabled={true}
+            />
+          </div>
+          <div className="col-md-9 pe-2">
+            <SelectInput
+              label="Régimen"
+              name="régimen"
+              value={regimenSeleccionado?.code_regimen || ''}
+              options={regimenes}
+              getOptionValue={(d) => d.code_regimen}
+              getOptionLabel={(d) => `${d.code_regimen}-${d.description}`}
+              onChange={(selected) => {
+                setRegimenSeleccionado(selected);
+                setFormData((prev) => ({
+                  ...prev,
+                  regimen: selected.code_regimen,
+                }));
+              }}
+            />
+          </div>
+        </div>
+
         <hr />
         {/* Regimen */}
 
-        <CheckboxGroup
-          label="Régimen"
-          options={taxRegimens}
-          selected={formData.regimens}
-          getOptionKey={(r) => r.code_regimen}
-          getOptionLabel={(r) => r.description}
-          onChange={(items) => setFormData({ ...formData, regimens: items })}
-        />
         <hr />
         {/* Otros */}
-        <div className="row">
-          <div className="col-md-8 pe-2">
-            <TextInput
-              label="Domicilio"
-              name="street"
-              value={formData.street}
-              onChange={(e) =>
-                setFormData({ ...formData, street: e.target.value })
-              }
-            />
-          </div>
-          <div className="col-md-4 pe-2">
-            <TextInput
-              label="Número"
-              name="number"
-              value={formData.number}
-              onChange={(e) =>
-                setFormData({ ...formData, number: Number(e.target.value) })
-              }
-            />
-          </div>
-        </div>
-        <div className="row">
-          {/* Estado */}
-          <div className="col-md-4 pe-2">
-            <SelectInputAnidate
-              label="Estado"
-              name="state_id"
-              value={formData.state_id}
-              options={states}
-              getOptionLabel={(s) => s.name}
-              getOptionValue={(s) => s.id}
-              onChange={(selected) =>
-                setFormData({
-                  ...formData,
-                  state_id: selected?.id ?? 0,
-                  code: '',
-                  town: { id: 0, name: '' },
-                })
-              }
-            />
-          </div>
 
-          {/* Código */}
-          <div className="col-md-4 pe-2">
-            <SelectInputAnidate
-              label="Código"
-              name="code"
-              value={formData.code}
-              options={filteredCodes.map((code) => ({ id: code, name: code }))}
-              getOptionLabel={(c) => c.name}
-              getOptionValue={(c) => c.id}
-              onChange={(selected) =>
-                setFormData({
-                  ...formData,
-                  code: selected?.id || '',
-                })
-              }
-              disabled={!formData.state_id}
-            />
-          </div>
-
-          {/* Localidad */}
-          <div className="col-md-4">
-            <SelectInputAnidate
-              label="Localidad"
-              name="town"
-              value={formData.town?.id ?? 0}
-              options={filteredTowns}
-              getOptionLabel={(t) => t.name}
-              getOptionValue={(t) => t.id}
-              onChange={(selected) => {
-                if (selected) {
-                  setFormData({
-                    ...formData,
-                    town: selected,
-                  });
-                }
-              }}
-              disabled={!formData.code}
-            />
-          </div>
-        </div>
         <hr />
-        <div className="row">
-          <div className="col-md-4 pe-2">
-            <TextInput
-              label="Contacto"
-              name="contact_person"
-              value={formData.contact_person}
-              onChange={(e) =>
-                setFormData({ ...formData, contact_person: e.target.value })
-              }
-            />
-          </div>
-
-          <div className="col-md-2 pe-2">
-            <TextInput
-              label="Teléfono"
-              name="phone"
-              value={formData.phone}
-              onChange={(e) =>
-                setFormData({ ...formData, phone: e.target.value })
-              }
-            />
-          </div>
-
-          <div className="col-md-6">
-            <TextInput
-              label="Email"
-              name="email"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-            />
-          </div>
-        </div>
-        <div className="row">
-          <div className="col-md-12 pe-2">
-            <TextInput
-              label="Website"
-              name="website"
-              value={formData.website}
-              onChange={(e) =>
-                setFormData({ ...formData, website: e.target.value })
-              }
-            />
-          </div>
-        </div>
 
         {/* Botones */}
         <div className="modal-footer d-flex justify-content-between">

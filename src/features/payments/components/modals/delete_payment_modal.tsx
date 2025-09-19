@@ -1,14 +1,14 @@
 // Props que recibe el modal para mostrar información y acciones
 interface DeleteSupplierModalProps {
-  name: string;
-  cuit: string;
+  id: number;
+  razon_social: string;
   onDelete: () => void;
   onCancel: () => void;
 }
 
 export default function DeleteSupplierModal({
-  name, // Nombre del proveedor
-  cuit, // CUIT del proveedor
+  id,
+  razon_social,
   onDelete,
   onCancel,
 }: DeleteSupplierModalProps) {
@@ -45,8 +45,8 @@ export default function DeleteSupplierModal({
             {/* Body */}
             <div className="modal-body">
               <p>
-                ¿Estás seguro que querés eliminar la retención de{' '}
-                <strong>{name}</strong> (CUIT: {cuit})?
+                ¿Estás seguro que querés eliminar el pago de{' '}
+                <strong>{razon_social}</strong> (ID: {id})?
               </p>
             </div>
             <div className="modal-footer justify-content-around">

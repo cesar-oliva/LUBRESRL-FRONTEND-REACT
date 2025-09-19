@@ -1,7 +1,10 @@
 export interface PaymentType {
   id: number;
-  supplier: {document_number: string; name: string}
-  issue_date: Date;
+  document_number: string;
+  razon_social: string;
+  tax_condition: string;
+  tax_payer: string;
+  issue_date: string;
   voucher_number: string;
   receipt_type: string;
   letter_type: string;

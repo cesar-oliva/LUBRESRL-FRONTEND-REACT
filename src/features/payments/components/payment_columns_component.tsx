@@ -12,51 +12,55 @@ export const getColumns = ({
 }: Actions): TableColumn<PaymentType>[] => {
   return [
     {
-      name: '# Id',
-      selector: (row: PaymentType) => row.id,
-      sortable: true,
+      name: 'Fecha',
+      selector: (row: PaymentType) => row.issue_date || '-',
       width: '150px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Documento',
-      selector: (row: PaymentType) => row.supplier.document_number,
-      sortable: true,
-      width: '200px',
-      style: { textAlign: 'center' },
-    },
-    {
-      name: 'Condición',
-      selector: (row: PaymentType) => row.letter_type || '-',
-      sortable: true,
-      width: '130px',
-      style: { textAlign: 'center' },
-    },
-    {
-      name: 'Domicilio',
-      selector: (row: PaymentType) => row.issue_date + ' ' + row.letter_type,
+      selector: (row: PaymentType) => row.receipt_type || '-',
       width: '150px',
       style: { textAlign: 'center' },
     },
     {
-      name: 'C.Postal',
-      selector: (row: PaymentType) => row.amount || '-',
-
-      width: '100px',
-      style: { textAlign: 'center' },
-      //right: true,
-    },
-    {
-      name: 'Provincia',
-      selector: (row: PaymentType) =>
-        row.is_processed || '-',
+      name: 'Número',
+      selector: (row: PaymentType) => row.voucher_number || '-',
       width: '100px',
       style: { textAlign: 'center' },
     },
     {
-      name: 'Localidad',
-      selector: (row: PaymentType) => row.taxable_base || '-',
-      width: '125px',
+      name: 'Cuit',
+      selector: (row: PaymentType) => row.document_number,
+      sortable: true,
+      width: '120px',
+      style: { textAlign: 'center' },
+    },
+    {
+      name: 'Razón Social',
+      selector: (row: PaymentType) => row.razon_social,
+      sortable: true,
+      width: '190px',
+      style: { textAlign: 'center' },
+    },
+    {
+      name: 'Monto Total',
+      selector: (row: PaymentType) => 
+      `$ ${new Intl.NumberFormat('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      }).format(row.amount)}`,
+      width: '130px',
+      style: { textAlign: 'center' },
+    },
+    {
+      name: 'Base Imponible',
+      selector: (row: PaymentType) => 
+        `$ ${new Intl.NumberFormat('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+      }).format(row.taxable_base)}`,
+      width: '140px',
       style: { textAlign: 'center' },
     },
     {
@@ -70,15 +74,7 @@ export const getColumns = ({
             onClick={() => onUpdate(row)}
             disabled={!row.is_processed}
           >
-            <i className="fa-solid fa-ban"></i>
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-primary me-1"
-            onClick={() => onUpdate(row)}
-            disabled={!row.is_processed}
-          >
-            <i className="fa-solid fa-sack-dollar"></i>
+            <i className="fa-solid fa-file-pdf"></i>
           </button>
           <button
             type="button"

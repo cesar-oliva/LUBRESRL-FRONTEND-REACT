@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import PaymentsHeader from '@features/payments/components/payment_header_components';
+import PaymentsTable from '@features/payments/components/payment_table_components';
+import AddPaymentModal from '@features/payments/components/modals/add_payment_modal';
+import DeletePaymentModal from '@features/payments/components/modals/delete_payment_modal';
 import { usePaymentApi, deletePayment } from '@apis/payment_api';
 import { ModalWrapper } from '@components/wrapper_component';
 import useTenant from '@hooks/use_tenant_hook';
-import { PaymentType } from '@features/payments/types/payment_type';
-import PaymentsHeader from '@features/payments/components/payment_header_components';
-import PaymentsTable from '@features/payments/components/payment_table_components';
+import { PaymentType, PaymentPayload } from '@features/payments/types';
 
 /**
  * PaymentPage: Página principal de pagos.
@@ -21,17 +23,18 @@ export default function PaymentsPage() {
   // Estados de modales
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<PaymentType | null>(
     null
   );
 
   // API hooks
-  const { createPayment, fetchPaymentsList } = usePaymentApi();
+  const { createPayment, updatePayment, fetchPaymentsList } = usePaymentApi();
 
   // ======== FUNCIONES PRINCIPALES ========
 
   /**
-   * loadSuppliers: Carga todos los proveedores desde el backend
+   * loadPayments: Carga todos los pagos desde el backend
    */
   const loadPayments = async () => {
     try {
@@ -40,7 +43,6 @@ export default function PaymentsPage() {
       setPayments(data);
       setError(null);
     } catch (err) {
-      console.error('Error al obtener pagos:', err);
       setError('No se pudieron cargar los pagos.');
     } finally {
       setLoading(false);
@@ -48,15 +50,11 @@ export default function PaymentsPage() {
   };
 
   /**
-   * handleAddSupplier: Agrega un proveedor y recarga la lista
+   * handleAddPayment: Agrega un pago y recarga la lista
    */
-  const handleAddPayment = async (newPayment: PaymentFormValues) => {
+  const handleAddPayment = async (newPayment: PaymentPayload) => {
     try {
-      const paymentWithDate: PaymentType = {
-        ...newPayment,
-        // date_updated: new Date().toISOString(),
-      };
-      const createdPayment = await createPayment(paymentWithDate);
+      const createdPayment = await createPayment(newPayment);
       setPayments((prev) => [...prev, createdPayment]);
       setShowAddModal(false);
       setStatusMessage('Pago agregado correctamente.');
@@ -67,20 +65,13 @@ export default function PaymentsPage() {
   };
 
   /**
-   * handleDeleteSupplier: Elimina un proveedor y recarga la lista
+   * handleDeletePayment: Elimina un pagoy recarga la lista
    */
   const handleDeletePayment = async (payment: PaymentType) => {
     try {
-      // Aquí llamás a la API usando el CUIT del proveedor
       await deletePayment(payment.id);
-
-      // Recarga la lista de proveedores
       await loadPayments();
-
-      // Cierra el modal
       setShowDeleteModal(false);
-
-      // Mensaje de éxito
       setStatusMessage(`Pago ${payment.id} eliminado correctamente.`);
     } catch (err) {
       console.error('Error al eliminar pago:', err);
@@ -89,15 +80,46 @@ export default function PaymentsPage() {
   };
 
   /**
-   * openDeleteModal: Abre el modal de eliminación de proveedor
+   * handleUpdatepayment: actualiza un pago y recarga la lista
+   */
+  const handleUpdatePayment = async (updatedPaymentData: any) => {
+    try {
+      const updatedPayment = await updatePayment(
+        updatedPaymentData.document_number,
+        updatedPaymentData
+      );
+      setPayments((prev) =>
+        prev.map((s) =>
+          s.document_number === updatedPayment.document_number
+            ? updatedPayment
+            : s
+        )
+      );
+      setShowUpdateModal(false);
+      setStatusMessage('Pago actualizado correctamente.');
+      setError(null);
+    } catch (err: any) {
+      setError(err.message || 'Error al actualizar pago');
+    }
+  };
+
+  /**
+   * openDeleteModal: Abre el modal de eliminación de pago
    */
   const openDeleteModal = (payment: PaymentType) => {
     setSelectedPayment(payment); // Guardamos todo el proveedor
     setShowDeleteModal(true);
   };
+  /**
+   * openUpdateModal: Abre el modal de actualización de proveedor
+   */
+  const openUpdateModal = (payment: PaymentType) => {
+    setSelectedPayment(payment);
+    setShowUpdateModal(true);
+  };
 
   // ======== USE EFFECT ========
-  // Cargar proveedores al montar la página
+  // Cargar pagos al montar la página
   useEffect(() => {
     if (tenant) {
       loadPayments();
@@ -115,28 +137,34 @@ export default function PaymentsPage() {
     }
   }, [statusMessage]);
 
+  useEffect(() => {
+    if (!showUpdateModal) {
+      setSelectedPayment(null);
+    }
+  }, [showUpdateModal]);
+
   // ======== RENDER ========
   return (
     <div className="container-fluid mt-4">
       {/* HEADER CON BOTONES CRUD */}
-      <PaymentsHeader
-        onAdd={() => setShowAddModal(true)}
-        onUpload={() => setShowUploadModal(true)}
-        onSearch={() => setShowSearchModal(true)}
-      />
+      <PaymentsHeader onAdd={() => setShowAddModal(true)} />
 
       {/* Mensajes de operación */}
       {statusMessage && (
         <div className="alert alert-success">{statusMessage}</div>
       )}
-      {loading && <p>Cargando proveedores...</p>}
+      {loading && <p>Cargando pagos...</p>}
       {error && <p>{error}</p>}
 
       {/* TABLA DE PROVEEDORES */}
       <div className="card">
         <div className="card-body">
           {!loading && !error && (
-            <PaymentsTable payments={payments} onDelete={openDeleteModal} />
+            <PaymentsTable
+              payments={payments}
+              onDelete={openDeleteModal}
+              onUpdate={openUpdateModal}
+            />
           )}
         </div>
       </div>
@@ -156,7 +184,8 @@ export default function PaymentsPage() {
       {showDeleteModal && selectedPayment && (
         <ModalWrapper onClose={() => setShowDeleteModal(false)}>
           <DeletePaymentModal
-            id={selectedPayment.id} // Y el CUIT
+            id={selectedPayment.id}
+            razon_social={selectedPayment.razon_social}
             onCancel={() => setShowDeleteModal(false)}
             onDelete={() => {
               handleDeletePayment(selectedPayment);

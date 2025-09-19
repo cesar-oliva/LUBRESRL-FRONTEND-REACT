@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getSupplierByCuil } from '@apis/supplier_api';
+import { getSupplierJsonByCuit } from '@apis/supplier_api';
 import BaseModal from '@components/modals/BaseModal'; // Asegurate del path correcto
 
 interface Props {
@@ -38,7 +38,7 @@ export default function SearchSupplierModal({ onCancel }: Props) {
     setMessage('');
 
     try {
-      const data = await getSupplierByCuil(cuit);
+      const data = await getSupplierJsonByCuit(cuit);
 
       if (!data || data.length === 0) {
         setMessage('No se encontró el supplier');

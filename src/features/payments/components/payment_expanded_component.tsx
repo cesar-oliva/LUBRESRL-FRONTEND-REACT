@@ -21,31 +21,31 @@ export default function PaymentsExpandedComponent({
                   <h5 className="card-header">Detalle</h5>
                   <div className="card-body">
                     <h5 className="card-title">
-                      Contacto: <strong>{data.amount}</strong>
+
                     </h5>
                     <p className="mb-2">
                       <i className="bi bi-telephone-fill me-2 text-success"></i>
-                      <strong>Teléfono:</strong> {data.id}
+                      <strong>Condición:</strong> {data.tax_condition}
                     </p>
                     <p className="mb-2">
-                      <i className="bi bi-envelope-fill me-2 text-danger"></i>
-                      <strong>Email:</strong> {data.receipt_type}
+                      <i className="bi bi-telephone-fill me-2 text-success"></i>
+                      <strong>Convenio:</strong> {data.tax_payer}
                     </p>
                     <p className="mb-2">
                       <i className="bi bi-globe me-2 text-info"></i>
-                      <strong>Website:</strong> {data.receipt_type}
+                      <strong>Retenciones:</strong> $ {data.taxable_base}
                     </p>
                     <p className="mb-2">
-                      <i className="bi bi-calendar-event-fill me-2 text-warning"></i>
-                      <strong>Fecha actualización:</strong> {data.is_processed}
+                      <i className="bi bi-envelope-fill me-2 text-danger"></i>
+                      <strong>Método de pago:</strong> {data.payment_method}
                     </p>
                     <p className="mb-2">
                       <i className="bi bi-gear-fill me-2 text-dark"></i>
-                      <strong>Estado:</strong>{' '}
+                      <strong>Procesado:</strong>{' '}
                       <span
                         className={`badge rounded-pill px-3 py-1 fs-6 ${data.is_processed ? 'bg-success' : 'bg-danger'}`}
                       >
-                        {data.is_processed ? 'Activo' : 'Inactivo'}
+                        {data.is_processed ? 'Satisfactorio' : 'Erroneo'}
                       </span>
                     </p>
                   </div>

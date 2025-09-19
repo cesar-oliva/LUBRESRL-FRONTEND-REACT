@@ -1,7 +1,6 @@
 import { SupplierType } from 'types/supplier_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
-
 /** ─────────────────────────── CRUD Proveedores ─────────────────────────── */
 export const fetchSuppliersList = async () => {
   const axiosInstance = createAxiosInstance();
@@ -28,7 +27,10 @@ export const updateSupplier = async (
   data: Partial<SupplierType>
 ) => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.put(`/supply/suppliers/${document_number}/`, data);
+  const response = await axiosInstance.put(
+    `/supply/suppliers/${document_number}/`,
+    data
+  );
   return response.data;
 };
 
@@ -46,22 +48,36 @@ export const uploadSupplierFile = async (
   const formData = new FormData();
   formData.append('supplierFile', file); // coincide con Django
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.post('/supply/supplier-files/upload/', formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-    onUploadProgress: (event) => {
-      if (!event.total) return;
-      const percent = Math.round((event.loaded * 100) / event.total);
-      if (onProgress) onProgress(percent);
-    },
-  });
+  const response = await axiosInstance.post(
+    '/supply/supplier-files/upload/',
+    formData,
+    {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      onUploadProgress: (event) => {
+        if (!event.total) return;
+        const percent = Math.round((event.loaded * 100) / event.total);
+        if (onProgress) onProgress(percent);
+      },
+    }
+  );
 
+  return response.data;
+};
+/** ─────────────────────────── Search Supplier by cuil ─────────────────────────── */
+export const getSupplierByDocumentNumber = async (document_number: string) => {
+  const axiosInstance = createAxiosInstance();
+  const response = await axiosInstance.get(
+    `/supply/suppliers/${document_number}/`
+  );
   return response.data;
 };
 
 /** ─────────────────────────── Json Tax Groos Supplier ─────────────────────────── */
-export const getSupplierByCuil = async (cuil: string) => {
+export const getSupplierJsonByCuit = async (cuit: string) => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get(`/supply/supplier-files/search-by-cuil/${cuil}/`);
+  const response = await axiosInstance.get(
+    `/supply/supplier-files/search-by-cuit/${cuit}/`
+  );
   return response.data;
 };
 /** ─────────────────────────── Hook personalizado ─────────────────────────── */
@@ -72,6 +88,7 @@ export const useSupplierApi = () => {
     updateSupplier,
     deleteSupplier,
     uploadSupplierFile,
-    getSupplierByCuil,
+    getSupplierByDocumentNumber,
+    getSupplierJsonByCuit,
   };
 };

@@ -74,16 +74,9 @@ export default function SuppliersPage() {
    */
   const handleDeleteSupplier = async (supplier: SupplierType) => {
     try {
-      // Aquí llamás a la API usando el CUIT del proveedor
       await deleteSupplier(supplier.document_number);
-
-      // Recarga la lista de proveedores
       await loadSuppliers();
-
-      // Cierra el modal
       setShowDeleteModal(false);
-
-      // Mensaje de éxito
       setStatusMessage(`Proveedor ${supplier.name} eliminado correctamente.`);
     } catch (err) {
       setError('No se pudo eliminar el proveedor.');
@@ -94,13 +87,10 @@ export default function SuppliersPage() {
    */
   const handleUpdateSupplier = async (updatedSupplierData: any) => {
     try {
-      // Llamada a la API usando document_number como ID
       const updatedSupplier = await updateSupplier(
         updatedSupplierData.document_number,
         updatedSupplierData
       );
-
-      // Reemplazar el proveedor actualizado en la lista
       setSuppliers((prev) =>
         prev.map((s) =>
           s.document_number === updatedSupplier.document_number

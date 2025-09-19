@@ -21,10 +21,10 @@
   align-items: center;
 }
 
-.homer-img {
-  width: 150px;
+.agro-img {
+  width: 250px;
   height: auto;
-  transform: rotate(15deg);
+  /* transform: rotate(15deg); */
   margin: 0 10px;
 }
 

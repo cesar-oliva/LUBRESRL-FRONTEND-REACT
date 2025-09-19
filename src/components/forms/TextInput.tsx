@@ -1,9 +1,14 @@
-interface TextInputProps {
+import React from 'react';
+
+export interface TextInputProps {
   label: string;
   name: string;
   value: string | number;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   type?: string;
+  disabled?: boolean;
 }
 
 export default function TextInput({
@@ -11,17 +16,24 @@ export default function TextInput({
   name,
   value,
   onChange,
+  onBlur,
+  onKeyDown,
   type = 'text',
+  disabled = false,
 }: TextInputProps) {
   return (
     <div className="mb-2">
-      <label>{label}</label>
+      <label htmlFor={name}>{label}</label>
       <input
+        id={name}
         name={name}
         type={type}
         className="form-control"
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
+        onKeyDown={onKeyDown}
+        disabled={disabled}
       />
     </div>
   );

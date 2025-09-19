@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import "@styles/not_found_style.css"; 
-import donaImg from "@assets/png/dona.png"
+import Agro from "@assets/jpg/agro.jpg"
 
 export default function NotFound() {
   return (
@@ -9,9 +9,9 @@ export default function NotFound() {
         <h1 className="notfound-title">
           4
           <img
-            src={donaImg}
-            alt="Homero Simpson"
-            className="homer-img"
+            src={Agro}
+            alt="Agro"
+            className="agro-img"
           />
           4
         </h1>

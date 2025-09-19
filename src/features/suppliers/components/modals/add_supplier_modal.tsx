@@ -80,6 +80,55 @@ export default function AddSupplierModal({
     };
   };
 
+  // ===== Inicializar datos en modo edición =====
+  useEffect(() => {
+    if (!initialData) return;
+
+    setFormData((prev) => ({
+      ...prev,
+      document_type: initialData.document_type || { id: 0, name: '' },
+      document_number: initialData.document_number || '',
+      tax_condition: initialData.tax_condition || { id: 0, name: '' },
+      town: initialData.town_detail || { id: 0, name: '' },
+      state_id: initialData.town_detail?.city?.state?.id || 0,
+      code: initialData.town_detail?.code || '',
+      name: initialData.name || '',
+      street: initialData.street || '',
+      number: initialData.number || 0,
+      website: initialData.website || '',
+      phone: initialData.phone || '',
+      email: initialData.email || '',
+      contact_person: initialData.contact_person || '',
+      regimens: initialData.regimens_detail || [],
+      is_active: initialData.is_active ?? true,
+    }));
+  }, [initialData, taxRegimens]);
+
+  // ===== Submit =====
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormErrors({});
+
+    if (!formData.regimens || formData.regimens.length === 0) {
+      alert('Debe seleccionar al menos un Régimen');
+      return;
+    }
+
+    try {
+      const payload = buildSupplierPayload(formData);
+      await onSubmit(payload);
+      onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
+    } catch (err: any) {
+      if (err.response?.data) {
+        setFormErrors(err.response.data);
+      } else {
+        alert('Error inesperado al guardar el proveedor');
+      }
+    }
+  };
+
+  if (loading) return <p>Cargando datos del formulario...</p>;
+
   // ===== Carga inicial de datos =====
   useEffect(() => {
     const loadData = async () => {
@@ -118,30 +167,6 @@ export default function AddSupplierModal({
     loadData();
   }, []);
 
-  // ===== Inicializar datos en modo edición =====
-  useEffect(() => {
-    if (!initialData) return;
-
-    setFormData((prev) => ({
-      ...prev,
-      document_type: initialData.document_type || { id: 0, name: '' }, // DocumentType
-      document_number: initialData.document_number || '',
-      tax_condition: initialData.tax_condition || { id: 0, name: '' }, // TaxConditionType
-      town: initialData.town_detail || { id: 0, name: '' }, // siempre TownType
-      state_id: initialData.town_detail?.city?.state?.id || 0,
-      code: initialData.town_detail?.code || '',
-      name: initialData.name || '',
-      street: initialData.street || '',
-      number: initialData.number || 0,
-      website: initialData.website || '',
-      phone: initialData.phone || '',
-      email: initialData.email || '',
-      contact_person: initialData.contact_person || '',
-      regimens: initialData.regimens_detail || [],
-      is_active: initialData.is_active ?? true,
-    }));
-  }, [initialData, taxRegimens]);
-
   // ===== Selects anidados =====
   const states = Array.from(
     new Map(
@@ -160,31 +185,6 @@ export default function AddSupplierModal({
     (t) =>
       t.city.state?.id === Number(formData.state_id) && t.code === formData.code
   );
-
-  // ===== Submit =====
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormErrors({});
-
-    if (!formData.regimens || formData.regimens.length === 0) {
-      alert('Debe seleccionar al menos un Régimen');
-      return;
-    }
-
-    try {
-      const payload = buildSupplierPayload(formData);
-      await onSubmit(payload);
-      onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
-    } catch (err: any) {
-      if (err.response?.data) {
-        setFormErrors(err.response.data);
-      } else {
-        alert('Error inesperado al guardar el proveedor');
-      }
-    }
-  };
-
-  if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (
     <BaseModal
