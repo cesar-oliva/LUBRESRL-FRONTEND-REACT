@@ -116,6 +116,7 @@ export default function AddSupplierModal({
 
     try {
       const payload = buildSupplierPayload(formData);
+      console.log('Payload a enviar:', payload);
       await onSubmit(payload);
       onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
     } catch (err: any) {
@@ -126,8 +127,6 @@ export default function AddSupplierModal({
       }
     }
   };
-
-  if (loading) return <p>Cargando datos del formulario...</p>;
 
   // ===== Carga inicial de datos =====
   useEffect(() => {
@@ -179,12 +178,15 @@ export default function AddSupplierModal({
   const filteredCodes = towns
     .filter((t) => t.city.state?.id === Number(formData.state_id))
     .map((t) => t.code)
-    .filter((v, i, arr) => arr.indexOf(v) === i);
+    .filter((v, i, arr) => arr.indexOf(v) === i)
+    .sort((a, b) => Number(a) - Number(b));
 
   const filteredTowns = towns.filter(
     (t) =>
       t.city.state?.id === Number(formData.state_id) && t.code === formData.code
   );
+
+  if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (
     <BaseModal

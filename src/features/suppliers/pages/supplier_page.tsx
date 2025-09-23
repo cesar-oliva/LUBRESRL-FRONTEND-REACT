@@ -233,7 +233,11 @@ export default function SuppliersPage() {
         <ModalWrapper onClose={() => setShowUploadModal(false)}>
           <UploadSupplierModal
             onCancel={() => setShowUploadModal(false)}
-            onUpload={handleUpload}
+            onSuccess={async () => {
+              setShowUploadModal(false); // cerramos el modal
+              setStatusMessage('Archivo procesado correctamente.'); // mensaje de éxito
+              await loadSuppliers(); // recargamos la lista de proveedores
+            }}
           />
         </ModalWrapper>
       )}
