@@ -20,6 +20,9 @@ export interface SupplierType {
       valid_until: string;
 
     }
+    addresses:  {
+ 
+    }[];
     tax: {
       id: number;
       creation_date: string;
@@ -43,7 +46,9 @@ export interface SupplierType {
         name: string;
      };
   }[];
-
+  addresses: {
+    
+  }[];
   regimens_detail: {
     code_regimen: string;
     description: string;

@@ -5,8 +5,7 @@ export interface SupplierPayload {
   regimens: string[];
   document_number: string;
   name: string;
-  street: string;
-  number: number;
+  addresses: string[],
   website: string | null;
   phone: string;
   email: string;

@@ -1,0 +1,15 @@
+.btn-icon {
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;           /* eliminar márgenes */
+  line-height: 1;      /* evitar desplazamiento vertical */
+  font-size: 14px;     /* ajustar tamaño del icono */
+}
+.btn-icon i {
+  transform: translate(-5px, -3px); /* X: -5px, Y: -2px */
+}

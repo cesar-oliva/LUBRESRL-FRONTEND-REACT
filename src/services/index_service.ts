@@ -1,6 +1,6 @@
 
 const getApiBaseUrl = (tenant: string) => {
-  return `http://${tenant}.local:8080/api`;
+  return `http://${tenant}.local:9000/api`;
 };
 
 export default getApiBaseUrl;

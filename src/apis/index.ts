@@ -6,3 +6,5 @@ export * from "./supplier_withholding_api";
 export * from "./withholding_api";
 export * from "./tax_regimen_api";
 export * from "./receipt_type_api";
+export * from "./street_type_api";
+export * from "./address_type_api";

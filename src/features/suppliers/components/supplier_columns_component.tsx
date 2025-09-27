@@ -34,13 +34,13 @@ export const getColumns = ({
     },
     {
       name: 'Domicilio',
-      selector: (row: SupplierType) => row.street + ' ' + row.number,
+      selector: (row: SupplierType) => row.addresses?.raw_address,
       width: '150px',
       style: { textAlign: 'center' },
     },
     {
       name: 'C.Postal',
-      selector: (row: SupplierType) => row.town_detail?.code || '-',
+      selector: (row: SupplierType) => row.addresses?.town_detail?.code || '-',
 
       width: '100px',
       style: { textAlign: 'center' },
