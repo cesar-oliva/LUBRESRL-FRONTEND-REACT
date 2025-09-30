@@ -30,6 +30,7 @@
       "@pages/*": ["pages/*"],
       "@layouts/*": ["layouts/*"],
       "@services/*": ["services/*"],
+      "@graphql/*":["graphql/*"],
     },
 
     /* Linting */

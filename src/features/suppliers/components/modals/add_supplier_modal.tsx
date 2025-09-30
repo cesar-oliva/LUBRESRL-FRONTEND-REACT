@@ -24,6 +24,7 @@ import {
   useAddressTypeApi,
 } from '@apis';
 import '@styles/modal_style.css';
+import { FaGalacticSenate } from 'react-icons/fa';
 
 export interface SupplierFormProps {
   onSubmit: (data: SupplierPayload) => void;
@@ -39,15 +40,17 @@ export default function AddSupplierModal({
   initialData,
 }: SupplierFormProps) {
   const [formData, setFormData] = useState({
-    document_type: { id: 1, name: 'CUIT' },
+    document_type: { id: 0, name: '' },
     document_number: '',
     tax_condition: { id: 0, name: '' },
-    town: { id: 0, name: '' },
-    state_id: 0,
-    code: '',
     name: '',
+    regimens: [
+    { code_regimen: '', descripcion: '' }
+    ],
+    state: 0,
+    code: '',
+    town: { id: 0, name: '' },
     street_type: { id: '', name: '' },
-    address_type: { id: '', name: '' },
     street: '',
     number: '',
     floor: '',
@@ -57,18 +60,21 @@ export default function AddSupplierModal({
     house: '',
     neighborhood: '',
     additional_reference: '',
-    website: '',
+    address_type: { id: '', name: '' },
+    is_principal: false,
+    contact_person: '',
     phone: '',
     email: '',
-    contact_person: '',
-    regimens: [] as TaxRegimenType[],
+    website: '',
     is_active: true,
   });
 
   const [towns, setTowns] = useState<TownType[]>([]);
-  const [addressOptions, setAddressOptions] = useState<AddressOptionsType[]>([]);
+  const [addressOptions, setAddressOptions] = useState<AddressOptionsType[]>(
+    []
+  );
   const [addresses, setAddresses] = useState<AddressType[]>([]); // domicilios cargados
-  const [streetOptions, setStreetOptions] = useState<StreetType[]>([]);
+  const [streetOptions, setStreetOptions] = useState<StreetOptionsType[]>([]);
   const [documents, setDocuments] = useState<DocumentType[]>([]);
   const [taxConditions, setTaxConditions] = useState<TaxConditionType[]>([]);
   const [taxRegimens, setTaxRegimens] = useState<TaxRegimenType[]>([]);
@@ -79,15 +85,46 @@ export default function AddSupplierModal({
     const regimenCodes: string[] = data.regimens
       .map((r) => String(r.code_regimen))
       .filter((code) => code.length > 0);
+    
+    const normalizedAddresses = data.addresses.map((item) => {
+      const addr = item.address || {};
+        return {
+          street_type: addr.street_type_detail
+            ? {
+                id: addr.street_type_detail.id,
+                name: addr.street_type_detail.name,
+              }
+            : { id: '', name: '' },
+
+          street: addr.street || '',
+          number: addr.number || '',
+          floor: addr.floor || '',
+          apartment: addr.apartment || '',
+          block: addr.block || '',
+          lot: addr.lot || '',
+          house: addr.house || '',
+          neighborhood: addr.neighborhood || '',
+          additional_reference: addr.additional_reference || '',
+
+          address_type: item.address_type_detail
+            ? {
+                id: item.address_type_detail.id,
+                name: item.address_type_detail.name,
+              }
+            : { id: '', name: '' },
+
+          is_principal: item.is_primary || false,
+        };
+    });
 
     return {
       document_type: data.document_type.id,
       tax_condition: data.tax_condition.id,
       town: data.town.id,
-      regimens: regimenCodes,
+      regimens_input: regimenCodes,
       document_number: data.document_number.trim(),
       name: data.name.trim(),
-      addresses: [],
+      addresses_input: normalizedAddresses,
       website: data.website ? data.website.trim() : null,
       phone: data.phone.trim(),
       email: data.email.trim(),
@@ -98,37 +135,67 @@ export default function AddSupplierModal({
   };
 
   // ===== Inicializar datos en modo edición =====
-  useEffect(() => {
-    if (!initialData) return;
+const buildRawAddress = (address: any) => {
+    if (!address) return '';
 
-    setFormData((prev) => ({
-      ...prev,
-      document_type: initialData.document_type || { id: 0, name: '' },
-      document_number: initialData.document_number || '',
-      tax_condition: initialData.tax_condition || { id: 0, name: '' },
-      town: initialData.town_detail || { id: 0, name: '' },
-      state_id: initialData.town_detail?.city?.state?.id || 0,
-      code: initialData.town_detail?.code || '',
-      name: initialData.name || '',
-      street_type: initialData.street_type.id,
-      address_type: { id: '', name: '' },
-      street: initialData.street || '',
-      number: initialData.number || 0,
-      floor: initialData.floor || '',
-      apartment: initialData.apartment || '',
-      block: initialData.block || '',
-      lot: initialData.lot || '',
-      house: initialData.house || '',
-      neighborhood: initialData.neighborhood || '',
-      additional_reference: initialData.additional_reference || '',
-      website: initialData.website || '',
-      phone: initialData.phone || '',
-      email: initialData.email || '',
-      contact_person: initialData.contact_person || '',
-      regimens: initialData.regimens_detail || [],
-      is_active: initialData.is_active ?? true,
-    }));
-  }, [initialData, taxRegimens]);
+    const rawParts = [
+      address.street_type_detail?.name, ,
+      address.street,
+      address.number ? `Nº ${address.number}` : '',
+      address.floor ? `Piso ${address.floor}` : '',
+      address.apartment ? `Dpto ${address.apartment}` : '',
+      address.neighborhood ? `Barrio ${address.neighborhood}` : '',
+      address.block ? `Block ${address.block}` : '',
+      address.lot ? `Lote ${address.lot}` : '',
+      address.house ? `Casa ${address.house}` : '',
+      address.additional_reference
+        ? `Ref: ${address.additional_reference}`
+        : '',
+    ];
+
+    return rawParts.filter(Boolean).join(' ').trim();
+  };
+
+ useEffect(() => {
+  if (!initialData) return;
+
+  setFormData((prev) => ({
+    ...prev,
+    document_type: initialData.document_type || { id: 0, name: '' },
+    document_number: initialData.document_number || '',
+    tax_condition: initialData.tax_condition || { id: 0, name: '' },
+    name: initialData.name || '',
+    regimens: initialData.regimens || [],
+    state: initialData.addresses?.[0]?.address?.town_detail?.city?.state?.id || '',
+    code: initialData.addresses?.[0]?.address?.town_detail?.code || '',
+    town: initialData.addresses?.[0]?.address?.town_detail || { id: 0, name: '' },
+    street_type: initialData.addresses?.[0]?.address?.street_type_detail || { id: 0, name: '' },
+    street: initialData.addresses?.[0]?.address?.street || '',
+    number: initialData.addresses?.[0]?.address?.number || '',
+    floor: initialData.addresses?.[0]?.address?.floor || '',
+    apartment: initialData.addresses?.[0]?.address?.apartment || '',
+    block: initialData.addresses?.[0]?.address?.block || '',
+    lot: initialData.addresses?.[0]?.address?.lot || '',
+    house: initialData.addresses?.[0]?.address?.house || '',
+    neighborhood: initialData.addresses?.[0]?.address?.neighborhood || '',
+    additional_reference: initialData.addresses?.[0]?.address?.additional_reference || '',
+    address_type: initialData.addresses?.[0]?.address_type_detail || { id: 0, name: '' },
+    is_principal: initialData.addresses?.[0]?.is_primary ?? true,
+    contact_person: initialData.contact_person || '',
+    phone: initialData.phone || '',
+    email: initialData.email || '',
+    website: initialData.website || '',
+    is_active: initialData.is_active ?? true,
+  }));
+  setAddresses(
+    (initialData.addresses || []).map((addr) => ({
+      ...addr,
+      raw_address: buildRawAddress(addr.address),
+      _uid: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`, // UID único
+    }))
+  );
+}, [initialData, taxRegimens]);
+
 
   // ===== Submit =====
   const handleSubmit = async (e: React.FormEvent) => {
@@ -166,22 +233,28 @@ export default function AddSupplierModal({
         const { fetchStreetTypesList } = useStreetTypeApi();
         const { fetchAddressTypesList } = useAddressTypeApi();
 
-        const [townsData, documentsData, taxConditionsData, taxRegimensData, streetTypesData, addressTypesData] =
-          await Promise.all([
-            fetchTownsList(),
-            fetchDocumentTypesList(),
-            fetchTaxConditionsList(),
-            fetchTaxRegimensList(),
-            fetchStreetTypesList(),
-            fetchAddressTypesList(),
-          ]);
+        const [
+          townsData,
+          documentsData,
+          taxConditionsData,
+          taxRegimensData,
+          streetTypesData,
+          addressTypesData,
+        ] = await Promise.all([
+          fetchTownsList(),
+          fetchDocumentTypesList(),
+          fetchTaxConditionsList(),
+          fetchTaxRegimensList(),
+          fetchStreetTypesList(),
+          fetchAddressTypesList(),
+        ]);
 
         setStreetOptions(streetTypesData);
         setTowns(townsData);
         setDocuments(documentsData);
         setTaxConditions(taxConditionsData);
         setAddressOptions(addressTypesData);
-        
+
         // Mapear regímenes al formato {id, name}
         setTaxRegimens(
           taxRegimensData.map((tr) => ({
@@ -189,7 +262,6 @@ export default function AddSupplierModal({
             description: tr.description,
           }))
         );
-
       } catch (err: any) {
         alert('Error inesperado al cargar datos del formulario');
       } finally {
@@ -209,14 +281,14 @@ export default function AddSupplierModal({
   );
 
   const filteredCodes = towns
-    .filter((t) => t.city.state?.id === Number(formData.state_id))
+    .filter((t) => t.city.state?.id === Number(formData.state))
     .map((t) => t.code)
     .filter((v, i, arr) => arr.indexOf(v) === i)
     .sort((a, b) => Number(a) - Number(b));
 
   const filteredTowns = towns.filter(
     (t) =>
-      t.city.state?.id === Number(formData.state_id) && t.code === formData.code
+      t.city.state?.id === Number(formData.state) && t.code === formData.code
   );
 
   const handleAddAddress = () => {
@@ -225,19 +297,21 @@ export default function AddSupplierModal({
     }
 
     const rawParts = [
-      //formData.street_type?.name,
+      formData.street_type_detail?.name,
       formData.street,
-      formData.number,
-      formData.floor ? `Piso ${formData.floor}` : "",
-      formData.apartment ? `Dpto ${formData.apartment}` : "",
-      formData.neighborhood ? `Barrio ${formData.neighborhood}` : "",
-      formData.block ? `Block ${formData.block}` : "",
-      formData.lot ? `Lote ${formData.lot}` : "",
-      formData.house ? `Casa ${formData.house}` : "",
-      formData.additional_reference ? `Ref: ${formData.additional_reference}` : "",
+      formData.number ? `Nº ${address.number}` : '',
+      formData.floor ? `Piso ${formData.floor}` : '',
+      formData.apartment ? `Dpto ${formData.apartment}` : '',
+      formData.neighborhood ? `Barrio ${formData.neighborhood}` : '',
+      formData.block ? `Block ${formData.block}` : '',
+      formData.lot ? `Lote ${formData.lot}` : '',
+      formData.house ? `Casa ${formData.house}` : '',
+      formData.additional_reference
+        ? `Ref: ${formData.additional_reference}`
+        : '',
     ];
 
-    const raw = rawParts.filter(Boolean).join(" ").trim();
+    const raw = rawParts.filter(Boolean).join(' ').trim();
 
     const newAddress: AddressType & { _uid: string } = {
       ...formData,
@@ -246,31 +320,31 @@ export default function AddSupplierModal({
       _uid: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
     };
 
-    setAddresses(prev => [...prev, newAddress]);
+    setAddresses((prev) => [...prev, newAddress]);
 
     // Reiniciar solo campos del domicilio (no sobreescribas todo formData si necesitás conservar otros campos)
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      street: "",
-      number: "",
-      floor: "",
-      apartment: "",
-      block: "",
-      lot: "",
-      house: "",
-      neighborhood: "",
-      additional_reference: "",
-      address_type: { id: "", name: "" },
+      street: '',
+      number: '',
+      floor: '',
+      apartment: '',
+      block: '',
+      lot: '',
+      house: '',
+      neighborhood: '',
+      additional_reference: '',
+      address_type: { id: '', name: '' },
       is_primary: false,
     }));
   };
 
   const handleDeleteAddress = (indexOrUid: number | string) => {
     // Si recibís index: lo eliminás por posición. Mejor eliminar por uid:
-    if (typeof indexOrUid === "string") {
-      setAddresses(prev => prev.filter((a: any) => a._uid !== indexOrUid));
+    if (typeof indexOrUid === 'string') {
+      setAddresses((prev) => prev.filter((a: any) => a._uid !== indexOrUid));
     } else {
-      setAddresses(prev => prev.filter((_, i) => i !== indexOrUid));
+      setAddresses((prev) => prev.filter((_, i) => i !== indexOrUid));
     }
   };
 
@@ -313,14 +387,14 @@ export default function AddSupplierModal({
               name="document_number"
               value={formData.document_number}
               onChange={(e) => {
-                const onlyNums = e.target.value.replace(/\D/g, "");
+                const onlyNums = e.target.value.replace(/\D/g, '');
                 const limited = onlyNums.slice(0, 11);
                 setFormData({ ...formData, document_number: limited });
               }}
               inputProps={{
                 maxLength: 11,
-                inputMode: "numeric", // en móviles abre teclado numérico
-                pattern: "[0-9]*"
+                inputMode: 'numeric', // en móviles abre teclado numérico
+                pattern: '[0-9]*',
               }}
             />
           </div>
@@ -369,14 +443,14 @@ export default function AddSupplierModal({
             <SelectInputAnidate
               label="Estado"
               name="state_id"
-              value={formData.state_id}
+              value={formData.state}
               options={states}
               getOptionLabel={(s) => s.name}
               getOptionValue={(s) => s.id}
               onChange={(selected) =>
                 setFormData({
                   ...formData,
-                  state_id: selected?.id ?? 0,
+                  state: selected?.id ?? 0,
                   code: '',
                   town: { id: 0, name: '' },
                 })
@@ -399,7 +473,7 @@ export default function AddSupplierModal({
                   code: selected?.id || '',
                 })
               }
-              disabled={!formData.state_id}
+              disabled={!formData.state}
             />
           </div>
 
@@ -438,14 +512,16 @@ export default function AddSupplierModal({
             />
           </div>
           {/* Aquí va la segunda fila en un fragmento condicional */}
-          {formData.street_type?.id === "ba" ? (
+          {formData.street_type?.id === 'ba' ? (
             <>
               <div className="col-md-4 pe-2">
                 <TextInput
                   label="Calle"
                   name="street"
                   value={formData.street}
-                  onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, street: e.target.value })
+                  }
                 />
               </div>
               <div className="col-md-3 pe-2">
@@ -453,7 +529,9 @@ export default function AddSupplierModal({
                   label="Barrio"
                   name="neighborhood"
                   value={formData.neighborhood}
-                  onChange={(e) => setFormData({ ...formData, neighborhood: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, neighborhood: e.target.value })
+                  }
                 />
               </div>
               <div className="col-md-1 pe-2">
@@ -461,7 +539,9 @@ export default function AddSupplierModal({
                   label="Block"
                   name="block"
                   value={formData.block}
-                  onChange={(e) => setFormData({ ...formData, block: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, block: e.target.value })
+                  }
                 />
               </div>
               <div className="col-md-1 pe-2">
@@ -469,7 +549,9 @@ export default function AddSupplierModal({
                   label="Lote"
                   name="lot"
                   value={formData.lot}
-                  onChange={(e) => setFormData({ ...formData, lot: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, lot: e.target.value })
+                  }
                 />
               </div>
               <div className="col-md-1 pe-2">
@@ -477,7 +559,9 @@ export default function AddSupplierModal({
                   label="Casa"
                   name="house"
                   value={formData.house}
-                  onChange={(e) => setFormData({ ...formData, house: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, house: e.target.value })
+                  }
                 />
               </div>
             </>
@@ -488,7 +572,9 @@ export default function AddSupplierModal({
                   label="Calle"
                   name="street"
                   value={formData.street}
-                  onChange={(e) => setFormData({ ...formData, street: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, street: e.target.value })
+                  }
                 />
               </div>
               <div className="col-md-2 pe-2">
@@ -497,11 +583,15 @@ export default function AddSupplierModal({
                   name="number"
                   value={formData.number}
                   onChange={(e) => {
-                    const onlyNums = e.target.value.replace(/\D/g, "");
+                    const onlyNums = e.target.value.replace(/\D/g, '');
                     const limited = onlyNums.slice(0, 11);
                     setFormData({ ...formData, number: limited });
                   }}
-                  inputProps={{ maxLength: 4, inputMode: "numeric", pattern: "[0-9]*" }}
+                  inputProps={{
+                    maxLength: 4,
+                    inputMode: 'numeric',
+                    pattern: '[0-9]*',
+                  }}
                 />
               </div>
               <div className="col-md-1 pe-2">
@@ -509,7 +599,9 @@ export default function AddSupplierModal({
                   label="Piso"
                   name="floor"
                   value={formData.floor}
-                  onChange={(e) => setFormData({ ...formData, floor: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, floor: e.target.value })
+                  }
                 />
               </div>
               <div className="col-md-1 pe-2">
@@ -517,7 +609,9 @@ export default function AddSupplierModal({
                   label="Dpto"
                   name="apartment"
                   value={formData.apartment}
-                  onChange={(e) => setFormData({ ...formData, apartment: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, apartment: e.target.value })
+                  }
                 />
               </div>
             </>
@@ -526,23 +620,23 @@ export default function AddSupplierModal({
 
         <div className="row mt-2">
           <div className="col-md-4 pe-2">
-              <TextInput
-                label="Referencia Adicional"
-                name="additional_reference"
-                value={formData.additional_reference}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    additional_reference: e.target.value,
-                  })
-                }
-              />
+            <TextInput
+              label="Referencia Adicional"
+              name="additional_reference"
+              value={formData.additional_reference}
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  additional_reference: e.target.value,
+                })
+              }
+            />
           </div>
           <div className="col-md-4 pe-2">
             <SelectInput
               label="Tipo de Dirección"
               name="address_type"
-              value={formData.address_type?.id ?? ""}
+              value={formData.address_type?.id ?? ''}
               options={addressOptions}
               getOptionValue={(d) => d.id}
               getOptionLabel={(d) => d.name}
@@ -577,7 +671,6 @@ export default function AddSupplierModal({
             </button>
           </div>
         </div>
-        
 
         {/*tabla de domicilio*/}
         {addresses.length > 0 && (
@@ -594,14 +687,14 @@ export default function AddSupplierModal({
               {addresses.map((addr, idx) => (
                 <tr key={addr._uid ?? idx}>
                   <td>{addr.raw_address}</td>
-                  <td>{addr.address_type?.name ?? "-"}</td>
-                  <td>{addr.is_primary ? "Sí" : "No"}</td>
+                  <td>{addr.address_type_detail?.name ?? '-'}</td>
+                  <td>{addr.is_primary ? 'Sí' : 'No'}</td>
                   <td>
                     <button
-                      type="button"                       // <- importante
+                      type="button" // <- importante
                       className="btn btn-sm btn-outline-danger btn-icon"
                       onClick={(e) => {
-                        e.stopPropagation();              // <- evita propagation si tenés click en la fila
+                        e.stopPropagation(); // <- evita propagation si tenés click en la fila
                         // elimina por uid si existe
                         if (addr._uid) handleDeleteAddress(addr._uid);
                         else handleDeleteAddress(idx);
@@ -615,7 +708,7 @@ export default function AddSupplierModal({
             </tbody>
           </table>
         )}
-        
+
         <hr />
         <div className="row">
           <div className="col-md-4 pe-2">
@@ -635,14 +728,14 @@ export default function AddSupplierModal({
               name="phone"
               value={formData.phone}
               onChange={(e) => {
-                const onlyNums = e.target.value.replace(/\D/g, "");
+                const onlyNums = e.target.value.replace(/\D/g, '');
                 const limited = onlyNums.slice(0, 11);
                 setFormData({ ...formData, phone: limited });
               }}
               inputProps={{
                 maxLength: 10,
-                inputMode: "numeric", // en móviles abre teclado numérico
-                pattern: "[0-9]*"
+                inputMode: 'numeric', // en móviles abre teclado numérico
+                pattern: '[0-9]*',
               }}
             />
           </div>

@@ -68,12 +68,12 @@ export default function SuppliersExpandedComponent({
                             </h5>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                              <strong>Régimen:</strong> {item.tax_detail.code_regimen}
+                              <strong>Régimen:</strong> {item.income_tax_regimen}
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                               <strong>Exclusión:</strong> ${' '}
-                              {item.tax_detail.amount_not_subject}
+                              {/* {item.tax_detail.amount_not_subject} */}
                             </p>
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
@@ -95,8 +95,8 @@ export default function SuppliersExpandedComponent({
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                               <strong>Válido desde: </strong>
-                              {item.withholding.start_date
-                                ? new Date(item.withholding.start_date).toLocaleDateString(
+                              {item.start_date
+                                ? new Date(item.start_date).toLocaleDateString(
                                     'es-AR',
                                     {
                                       day: '2-digit',
@@ -109,8 +109,8 @@ export default function SuppliersExpandedComponent({
                             <p className="mb-2">
                               <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                               <strong>Válido hasta: </strong>
-                              {item.withholding.valid_until
-                                ? new Date(item.withholding.valid_until).toLocaleDateString(
+                              {item.valid_until
+                                ? new Date(item.valid_until).toLocaleDateString(
                                     'es-AR',
                                     {
                                       day: '2-digit',

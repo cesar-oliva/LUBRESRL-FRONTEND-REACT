@@ -1,40 +1,18 @@
-import axios from "axios";
-import getApiBaseUrl from "@services/index_service";
+import axios, { AxiosInstance } from "axios";
+import { getDefaultAxiosConfig } from "./axios_config";
 import useTenant from "@hooks/use_tenant_hook";
 
-const createAxiosInstance = () => {
+const createAxiosInstance = (): AxiosInstance => {
   const tenant = useTenant();
-
-  const instance = axios.create({
-    baseURL: tenant ? getApiBaseUrl(tenant) : "", 
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-
-  instance.interceptors.request.use(
-    (config) => {
-      const token = localStorage.getItem("access_token");
-
-      if (token) {
-        config.headers["Authorization"] = `Bearer ${token}`;
-      }
-
-      return config;
-    },
-    (error) => {
-      return Promise.reject(error);
-    }
-  );
+  const instance = axios.create(getDefaultAxiosConfig(tenant));
 
   instance.interceptors.response.use(
     (response) => response,
     (error) => {
-      if (error.response && error.response?.status === 401) {
-        localStorage.removeItem("accessToken");
-        window.location.href = "/login"; // o usá React Router navigate
+      if (error.response?.status === 401) {
+        localStorage.removeItem("access_token");
+        window.location.href = "/login";
       }
-
       return Promise.reject(error);
     }
   );

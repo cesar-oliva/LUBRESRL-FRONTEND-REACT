@@ -1,10 +1,11 @@
-import getApiBaseUrl from '@services/index_service';
+import createAxiosInstance from '@services/axios_instance_service';
 
 const TOKEN_KEY = 'access_token';
 const REFRESH_KEY = 'refresh_token';
 
-const getAccessToken = () => localStorage.getItem(TOKEN_KEY);
-const getRefreshToken = () => localStorage.getItem(REFRESH_KEY);
+// ───── Acceso a tokens ─────
+export const getAccessToken = () => localStorage.getItem(TOKEN_KEY);
+export const getRefreshToken = () => localStorage.getItem(REFRESH_KEY);
 
 const saveTokens = (access: string, refresh: string) => {
   localStorage.setItem(TOKEN_KEY, access);
@@ -16,49 +17,33 @@ const removeTokens = () => {
   localStorage.removeItem(REFRESH_KEY);
 };
 
-const refreshToken = async (tenant: string) => {
+// ───── Renovación de token ─────
+export const refreshToken = async () => {
   const refresh = getRefreshToken();
   if (!refresh) throw new Error('No refresh token');
 
-  const apiUrl = getApiBaseUrl(tenant) + '/token/refresh/';
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh }),
-  });
-
-  if (!response.ok) throw new Error('Error al renovar token');
-
-  const data = await response.json();
+  const axios = createAxiosInstance();
+  const response = await axios.post('/token/refresh/', { refresh });
+  const data = response.data;
   localStorage.setItem(TOKEN_KEY, data.access);
   return data.access;
 };
 
-export const login = async (
-  username: string,
-  password: string,
-  tenant: string
-) => {
-  const apiUrl = getApiBaseUrl(tenant) + '/token/';
-  const response = await fetch(apiUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-  });
-
-  if (!response.ok) {
-    throw new Error('Credenciales inválidas');
-  }
-
-  const data = await response.json();
+// ───── Login ─────
+export const login = async (username: string, password: string) => {
+  const axios = createAxiosInstance();
+  const response = await axios.post('/token/', { username, password });
+  const data = response.data;
   saveTokens(data.access, data.refresh);
   return data;
 };
 
+// ───── Logout ─────
 export const logout = () => {
   removeTokens();
 };
 
+// ───── Export ─────
 const AuthService = {
   login,
   logout,
@@ -68,3 +53,4 @@ const AuthService = {
 };
 
 export default AuthService;
+

@@ -10,17 +10,20 @@ export interface SupplierType {
   };
   withholdings: {
     id: number;
+    supplier: string;
     withholding: {
       tax_code: number;
-      creation_date: string;
-      updated_date: string;
       name: string;
       default_tax_rate: string;
-      start_date: string;
-      valid_until: string;
-
     }
-    addresses:  {
+
+  income_tax_regimen: string;
+  default_tax_rate: string;
+  start_date: string;
+  valid_until: string;
+  }[];
+
+  addresses:  {
  
     }[];
     tax: {

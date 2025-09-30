@@ -16,6 +16,7 @@ export default defineConfig(({ mode }) => ({
       '@assets': path.resolve(__dirname, 'src/assets'),
       '@layouts': path.resolve(__dirname, 'src/layouts'),
       '@services': path.resolve(__dirname, 'src/services'),
+      '@graphql': path.resolve(__dirname, 'src/graphql'),
     },
   },
   plugins: [react()],
