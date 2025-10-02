@@ -4,7 +4,7 @@ import PaymentsTable from '@features/payments/components/payment_table_component
 import AddPaymentModal from '@features/payments/components/modals/add_payment_modal';
 import DeletePaymentModal from '@features/payments/components/modals/delete_payment_modal';
 import { usePaymentApi, deletePayment } from '@apis/payment_api';
-import { ModalWrapper } from '@components/wrapper_component';
+import ModalWrapper from '@components/wrapper_component';
 import useTenant from '@hooks/use_tenant_hook';
 import { PaymentType, PaymentPayload } from '@features/payments/types';
 

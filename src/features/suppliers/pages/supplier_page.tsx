@@ -6,7 +6,7 @@ import DeleteSupplierModal from '@features/suppliers/components/modals/delete_su
 import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
 import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
 import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
-import { ModalWrapper } from '@components/wrapper_component';
+import ModalWrapper from '@components/wrapper_component';
 import useTenant from '@hooks/use_tenant_hook';
 import { SupplierType, SupplierPayload } from '@features/suppliers/types';
 
@@ -253,4 +253,3 @@ export default function SuppliersPage() {
     </div>
   );
 }
-

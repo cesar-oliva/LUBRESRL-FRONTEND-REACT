@@ -1,7 +1,3 @@
-/**
- * ModalWrapper: Componente reutilizable para modales
- * Añade backdrop y posicionamiento para todos los modales
- */
 import React from 'react';
 
 interface ModalWrapperProps {
@@ -9,7 +5,7 @@ interface ModalWrapperProps {
   onClose: () => void; // Función para cerrar el modal
 }
 
-export function ModalWrapper({ children, onClose }: ModalWrapperProps) {
+export default function ModalWrapper({ children, onClose }: ModalWrapperProps) {
   return (
     <>
       {/* Backdrop */}

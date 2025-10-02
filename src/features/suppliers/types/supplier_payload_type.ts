@@ -1,12 +1,13 @@
+import { SupplierAddressType} from './supplier_address_type';
+import { TaxRegimenType } from 'types/supply/tax_regimen_type';
+
 export interface SupplierPayload {
   document_type: number;
   tax_condition: number;
-  town: number;
-  regimens_input: string[];
-  withholdings_input: string[];
+  regimens_input: TaxRegimenType[];
   document_number: string;
   name: string;
-  addresses_input: string[],
+  addresses_input: SupplierAddressType[]
   website: string | null;
   phone: string;
   email: string;

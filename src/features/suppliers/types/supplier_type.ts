@@ -1,13 +1,67 @@
 export interface SupplierType {
   document_number: string;
+  name: string;
+
   tax_condition: {
     id: number;
     name: string;
   };
+
   document_type: {
     id: number;
     name: string;
   };
+
+  addresses: {
+    address: {
+      street: string | null;
+      number: string | null;
+      floor: string | null;
+      apartment: string | null;
+      block: string | null;
+      lot: string | null;
+      house: string | null;
+      neighborhood: string | null;
+      additional_reference: string | null;
+      raw_address: string | null;
+
+      street_options_detail: {
+        id: string;
+        name: string;
+      };
+
+      town_detail: {
+        id: number;
+        code: string;
+        name: string;
+        city: {
+          id: number;
+          name: string;
+          state: {
+            id: number;
+            name: string;
+            country: {
+              id: number;
+              name: string;
+            };
+          };
+        };
+      };
+    };
+
+    address_options_detail: {
+      id: string;
+      name: string;
+    };
+
+    is_primary: boolean;
+  }[];
+
+  regimens: {
+    code_regimen: string;
+    description: string;
+  }[];
+
   withholdings: {
     id: number;
     supplier: string;
@@ -15,73 +69,17 @@ export interface SupplierType {
       tax_code: number;
       name: string;
       default_tax_rate: string;
-    }
-
-  income_tax_regimen: string;
-  default_tax_rate: string;
-  start_date: string;
-  valid_until: string;
-  }[];
-
-  addresses:  {
- 
-    }[];
-    tax: {
-      id: number;
-      creation_date: string;
-      updated_date: string;
-      default_tax_rate: string;
-      start_date: string;
-      valid_until: number
-
-    }
-    tax_detail:{
-        id: number;
-        default_tax_rate: string;
-        start_date: string;
-        valid_until: string;
-        is_active: true;
-        code_regimen: string;
-        tax_code: string;
-        tax_condition: number
-        amount_not_subject: string;
-        updated_date: string;
-        name: string;
-     };
-  }[];
-  addresses: {
-    
-  }[];
-  regimens_detail: {
-    code_regimen: string;
-    description: string;
-  }[];
-  town_detail: {
-    id: number;
-    code: string;
-    name: string;
-    city: {
-      id: number;
-      name: string;
-      state: {
-        id: number;
-        name: string;
-        country: {
-          id: number;
-          name: string;
-        };
-      };
     };
-  };
-  name: string;
-  street: string;
-  number: number;
+    income_tax_regimen: string | null;
+    default_tax_rate: string;
+    start_date: string;
+    valid_until: string;
+    tax_exemption: string | null;
+  }[];
+
+  contact_person: string | null;
+  phone: string | null;
+  email: string | null;
   website: string | null;
-  phone: string;
-  email: string;
-  suspended_subjects: number;
-  contact_person: string;
-  updated_date: string;
-  creation_date: string;
   is_active: boolean;
 }

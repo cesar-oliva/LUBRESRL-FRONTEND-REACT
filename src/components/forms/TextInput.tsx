@@ -39,7 +39,7 @@ export default function TextInput({
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         disabled={disabled}
-        {...inputProps} 
+        {...inputProps}
       />
     </div>
   );

@@ -1,0 +1,6 @@
+export { default as SupplierLocation } from './supplier_location_component';
+export { default as SupplierRegimens } from './supplier_regimens_component';
+export { default as SupplierDocumentInfo } from './supplier_document_info_component';
+export { default as SupplierContactInfo } from './supplier_contact_info_component';
+export { default as SupplierAddressTable } from './supplier_address_table_component';
+export { default as SupplierAddressForm } from './supplier_address_form_component';
