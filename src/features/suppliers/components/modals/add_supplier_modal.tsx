@@ -9,7 +9,7 @@ import {
 } from '@features/suppliers/types';
 import { TownType } from 'types/common/town_type';
 import { StreetOptionsType, AddressOptionsType } from 'types/common';
-import { DocumentType, TaxRegimenType, TaxConditionType } from 'types/supply';
+import { DocumentType, IncomeTaxRegimenType, TaxConditionType } from 'types/supply';
 import {
   SupplierLocation,
   SupplierRegimens,
@@ -50,6 +50,7 @@ export default function AddSupplierModal({
     addresses: [
       {
         address: {
+          id: 0,
           street: '',
           number: '',
           floor: '',
@@ -60,11 +61,11 @@ export default function AddSupplierModal({
           neighborhood: '',
           additional_reference: '',
           raw_address: '',
-          street_options_detail: {
+          street_type: {
             id: '',
             name: '',
           },
-          town_detail: {
+          town: {
             id: 0,
             code: '',
             name: '',
@@ -74,15 +75,15 @@ export default function AddSupplierModal({
               state: {
                 id: 0,
                 name: '',
-                country: {
+                country:{
                   id: 0,
                   name: '',
-                },
+                }
               },
             },
           },
         },
-        address_options_detail: {
+        address_type: {
           id: '',
           name: '',
         },
@@ -92,18 +93,6 @@ export default function AddSupplierModal({
     state: 0,
     code: '',
     town: { id: 0, name: '' },
-    // street_type: { id: '', name: '' },
-    // street: '',
-    // number: '',
-    // floor: '',
-    // apartment: '',
-    // block: '',
-    // lot: '',
-    // house: '',
-    // neighborhood: '',
-    // additional_reference: '',
-    // address_type: { id: '', name: '' },
-    // is_principal: false,
     contact_person: '',
     phone: '',
     email: '',
@@ -122,18 +111,15 @@ export default function AddSupplierModal({
   const [streetOptions, setStreetOptions] = useState<StreetOptionsType[]>([]);
   const [documents, setDocuments] = useState<DocumentType[]>([]);
   const [taxConditions, setTaxConditions] = useState<TaxConditionType[]>([]);
-  const [taxRegimens, setTaxRegimens] = useState<TaxRegimenType[]>([]);
+  const [taxRegimens, setTaxRegimens] = useState<IncomeTaxRegimenType[]>([]);
   const [loading, setLoading] = useState(true);
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
 
   const buildSupplierPayload = (data: typeof formData): SupplierPayload => {
-    // Mapear a objetos completos en lugar de strings
-    const regimenObjects: TaxRegimenType[] = data.regimens
+
+    const regimenCodes: string[] = data.regimens
       .filter((r) => r.code_regimen.length > 0)
-      .map((r) => ({
-        code_regimen: String(r.code_regimen),
-        description: r.description || '',
-      }));
+      .map((r) => String(r.code_regimen));
 
     // Mapear addresses al tipo SupplierAddressType
     const normalizedAddresses: SupplierAddressType[] = data.addresses.map(
@@ -149,11 +135,11 @@ export default function AddSupplierModal({
           neighborhood: item.address?.neighborhood || '',
           additional_reference: item.address?.additional_reference || '',
           raw_address: item.address?.raw_address || '',
-          street_options_detail: item.address?.street_options_detail || {
+          street_type: item.address?.street_type || {
             id: '',
             name: '',
           },
-          town_detail: item.address?.town_detail || {
+          town: item.address?.town || {
             id: 0,
             code: '',
             name: '',
@@ -163,12 +149,15 @@ export default function AddSupplierModal({
               state: {
                 id: 0,
                 name: '',
-                country: { id: 0, name: '' },
+                country:{
+                  id: 0,
+                  name: '',
+                }
               },
             },
           },
         },
-        address_options_detail: item.address_options_detail || {
+        address_options_detail: item.address_type || {
           id: '',
           name: '',
         },
@@ -179,10 +168,10 @@ export default function AddSupplierModal({
     return {
       document_type: data.document_type.id,
       tax_condition: data.tax_condition.id,
-      regimens_input: regimenObjects.map((r) => r.code_regimen),
+      regimens: regimenCodes,
       document_number: data.document_number.trim(),
       name: data.name.trim(),
-      addresses_input: normalizedAddresses,
+      addresses: normalizedAddresses,
       website: data.website ? data.website.trim() : null,
       phone: data.phone.trim(),
       email: data.email.trim(),
@@ -231,11 +220,11 @@ export default function AddSupplierModal({
         neighborhood: addr.address?.neighborhood ?? '',
         additional_reference: addr.address?.additional_reference ?? '',
         raw_address: addr.address?.raw_address ?? '',
-        street_options_detail: addr.address?.street_options_detail ?? {
+        street_type: addr.address?.street_type ?? {
           id: '',
           name: '',
         },
-        town_detail: addr.address?.town_detail ?? {
+        town: addr.address?.town ?? {
           id: 0,
           code: '',
           name: '',
@@ -245,12 +234,15 @@ export default function AddSupplierModal({
             state: {
               id: 0,
               name: '',
-              country: { id: 0, name: '' },
+              country:{
+                id: 0,
+                name: '',
+              }
             },
           },
         },
       },
-      address_options_detail: addr.address_options_detail ?? {
+      address_type: addr.address_type ?? {
         id: '',
         name: '',
       },
@@ -259,7 +251,7 @@ export default function AddSupplierModal({
 
     // Tomar primer address para los campos “flat”
     const firstAddr = normalizedAddresses[0]?.address || {};
-    const firstType = normalizedAddresses[0]?.address_options_detail || {
+    const firstType = normalizedAddresses[0]?.address_type || {
       id: 0,
       name: '',
     };
@@ -274,9 +266,9 @@ export default function AddSupplierModal({
       name: initialData.name ?? '',
       regimens: initialData.regimens ?? [],
       addresses: normalizedAddresses,
-      state: firstAddr.town_detail?.city?.state?.id ?? '',
-      code: firstAddr.town_detail?.code ?? '',
-      town: firstAddr.town_detail ?? { id: 0, name: '' },
+      state: firstAddr.town?.city?.state?.id ?? '',
+      code: firstAddr.town?.code ?? '',
+      town: firstAddr.town ?? { id: 0, name: '' },
       street_type: firstAddr.street_options_detail ?? { id: 0, name: '' },
       street: firstAddr.street ?? '',
       number: firstAddr.number ?? '',
@@ -384,17 +376,17 @@ export default function AddSupplierModal({
   const handleAddAddress = () => {
     // Construir raw_address
     const rawParts = [
-      formData.street_type?.name,
-      formData.street,
-      formData.number ? `Nº ${formData.number}` : '',
-      formData.floor ? `Piso ${formData.floor}` : '',
-      formData.apartment ? `Dpto ${formData.apartment}` : '',
-      formData.neighborhood ? `Barrio ${formData.neighborhood}` : '',
-      formData.block ? `Block ${formData.block}` : '',
-      formData.lot ? `Lote ${formData.lot}` : '',
-      formData.house ? `Casa ${formData.house}` : '',
-      formData.additional_reference
-        ? `Ref: ${formData.additional_reference}`
+      formData.addresses?.[0]?.address?.street_type?.name,
+      formData.addresses?.[0]?.address?.street,
+      formData.addresses?.[0]?.address?.number ? `Nº ${formData.addresses?.[0]?.address?.number}` : '',
+      formData.addresses?.[0]?.address?.floor ? `Piso ${formData.addresses?.[0]?.address?.floor}` : '',
+      formData.addresses?.[0]?.address?.apartment ? `Dpto ${formData.addresses?.[0]?.address?.apartment}` : '',
+      formData.addresses?.[0]?.address?.neighborhood ? `Barrio ${formData.addresses?.[0]?.address?.neighborhood}` : '',
+      formData.addresses?.[0]?.address?.block ? `Block ${formData.addresses?.[0]?.address?.block}` : '',
+      formData.addresses?.[0]?.address?.lot ? `Lote ${formData.addresses?.[0]?.address?.lot}` : '',
+      formData.addresses?.[0]?.address?.house ? `Casa ${formData.addresses?.[0]?.address?.house}` : '',
+      formData.addresses?.[0]?.address?.additional_reference
+        ? `Ref: ${formData.addresses?.[0]?.address?.additional_reference}`
         : '',
     ];
     const raw = rawParts.filter(Boolean).join(' ').trim();
@@ -406,33 +398,40 @@ export default function AddSupplierModal({
       address_type_detail?: AddressOptionsType;
     } = {
       address: {
-        street: formData.street,
-        number: formData.number,
-        floor: formData.floor,
-        apartment: formData.apartment,
-        block: formData.block,
-        lot: formData.lot,
-        house: formData.house,
-        neighborhood: formData.neighborhood,
-        additional_reference: formData.additional_reference,
+        street: formData.addresses?.[0]?.address?.street,
+        number: formData.addresses?.[0]?.address?.number,
+        floor: formData.addresses?.[0]?.address?.floor,
+        apartment: formData.addresses?.[0]?.address?.apartment,
+        block: formData.addresses?.[0]?.address?.block,
+        lot: formData.addresses?.[0]?.address?.lot,
+        house: formData.addresses?.[0]?.address?.house,
+        neighborhood: formData.addresses?.[0]?.address?.neighborhood,
+        additional_reference: formData.addresses?.[0]?.address?.additional_reference,
         raw_address: raw,
-        street_options_detail: formData.street_type || { id: '', name: '' },
-        town_detail: formData.town || {
+        street_type: formData.addresses?.[0]?.address?.street_type || { id: '', name: '' },
+        town: formData.addresses?.[0]?.address?.town || {
           id: 0,
           code: '',
           name: '',
           city: {
             id: 0,
             name: '',
-            state: { id: 0, name: '', country: { id: 0, name: '' } },
+            state: { 
+              id: 0, 
+              name: '',
+              country:{
+                id: 0, 
+                name: ''
+              }
+            },
           },
         },
       },
-      address_options_detail: formData.address_type || { id: '', name: '' },
-      is_primary: formData.is_primary || false,
+      address_type: formData.addresses?.[0]?.address_type || { id: '', name: '' },
+      is_primary: formData.addresses?.[0]?.is_primary || false,
       _uid: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
       raw_address: raw,
-      address_type_detail: formData.address_type,
+      address_type_detail: formData.addresses?.[0]?.address_type,
     };
 
     // 1. Agregar al estado `addresses` (para mostrar en tabla)

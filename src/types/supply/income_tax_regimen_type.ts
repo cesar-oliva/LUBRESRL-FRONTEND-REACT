@@ -1,4 +1,4 @@
-export interface TaxRegimenType {
+export interface IncomeTaxRegimenType {
   code_regimen: string;
   description: string;
 }

@@ -12,10 +12,10 @@ export const getColumns = ({
 }: Actions): TableColumn<SupplierType>[] => {
   return [
     {
-      name: '# Documento',
+      name: '# Cuit',
       selector: (row: SupplierType) => row.document_number,
       sortable: true,
-      width: '150px',
+      width: '120px',
       style: { textAlign: 'center' },
     },
     {
@@ -29,7 +29,7 @@ export const getColumns = ({
       name: 'Condición',
       selector: (row: SupplierType) => row.tax_condition?.name || '-',
       sortable: true,
-      width: '130px',
+      width: '120px',
       style: { textAlign: 'center' },
     },
     {
@@ -40,29 +40,14 @@ export const getColumns = ({
     },
     {
       name: 'Tipo',
-      selector: (row: SupplierType) => row.addresses?.[0]?.address_type_display,
-      width: '100px',
+      selector: (row: SupplierType) => row.addresses?.[0]?.address_type?.name,
+      width: '80px',
       style: { textAlign: 'center' },
     },
-    // {
-    //   name: 'C.Postal',
-    //   selector: (row: SupplierType) => row.addresses?.town_detail?.code || '-',
-
-    //   width: '100px',
-    //   style: { textAlign: 'center' },
-    //   //right: true,
-    // },
-    // {
-    //   name: 'Provincia',
-    //   selector: (row: SupplierType) =>
-    //     row.town_detail?.city?.state?.name || '-',
-    //   width: '100px',
-    //   style: { textAlign: 'center' },
-    // },
     {
       name: 'Localidad',
-      selector: (row: SupplierType) => row.addresses?.[0]?.address?.town_detail?.city?.name || '-',
-      width: '125px',
+      selector: (row: SupplierType) => row.addresses?.[0]?.address?.town?.name || '-',
+      width: '190px',
       style: { textAlign: 'center' },
     },
     {

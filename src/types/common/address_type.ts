@@ -12,6 +12,6 @@ export interface AddressType {
   neighborhood: string;
   additional_reference: string;
   raw_address: string;
-  street_options_detail: StreetOptionsType;
-  town_detail: TownType;
+  street_type: StreetOptionsType;
+  town: TownType;
 }

@@ -5,7 +5,7 @@ import { AddressOptionsType } from 'types/common/address_options_type';
 export interface SupplierAddressType {  
     _uid?: string;        
     address: AddressType;
-    address_options_detail: AddressOptionsType;
+    address_type: AddressOptionsType;
     is_primary: boolean;
 }
 
