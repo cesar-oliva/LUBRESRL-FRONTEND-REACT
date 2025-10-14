@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import BaseModal from '@components/modals/BaseModal';
-import TextInput from '@components/forms/TextInput';
-import SelectInput from '@components/forms/SelectInput';
+import BaseModal from '@components/modals/base_modal';
+import TextInput from '@components/forms/text_input';
+import SelectInput from '@components/forms/select_input';
 import { ReceiptType, PaymentPayload, PaymentType, RegimenType, RetentionType } from '@features/payments/types/';
 import { getSupplierByDocumentNumber } from '@apis/supplier_api';
 import { useReceiptTypeApi } from '@apis';

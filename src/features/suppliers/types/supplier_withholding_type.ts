@@ -1,6 +1,6 @@
 import { WithholdingType } from 'types/supply/withholding_type';
 import { IncomeTaxRegimenType } from 'types/supply/income_tax_regimen_type';
-
+import { TaxExemptionType } from 'types/supply/tax_exemption_type';
 
 export interface SupplierWithholdingType {  
     id?: number;   
@@ -9,5 +9,6 @@ export interface SupplierWithholdingType {
     default_tax_rate: string;
     start_date: string;
     valid_until: string;
-    tax_exemption: string;
+    tax_exemption: TaxExemptionType;
+    amount_not_subject:number;
 }

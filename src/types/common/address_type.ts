@@ -2,6 +2,7 @@ import { StreetOptionsType } from './street_options_type';
 import { TownType } from './town_type';
 
 export interface AddressType {
+  id?: number;
   street: string;
   number: string;
   floor: string;

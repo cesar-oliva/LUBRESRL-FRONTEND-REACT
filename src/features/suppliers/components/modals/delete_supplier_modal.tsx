@@ -1,4 +1,4 @@
-import BaseModal from '@components/modals/BaseModal';
+import BaseModal from '@components/modals/base_modal';
 
 interface DeleteSupplierModalProps {
   name: string;

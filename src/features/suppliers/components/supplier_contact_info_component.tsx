@@ -1,4 +1,3 @@
-import React from 'react';
 import { TextInput } from '@components/forms';
 
 type SupplierContactInfoProps = {
@@ -32,7 +31,7 @@ export default function SupplierContactInfo({
           />
         </div>
 
-        <div className="col-md-2 pe-2">
+        <div className="col-md-3 pe-2">
           <TextInput
             label="Teléfono"
             name="phone"
@@ -50,7 +49,7 @@ export default function SupplierContactInfo({
           />
         </div>
 
-        <div className="col-md-6">
+        <div className="col-md-5">
           <TextInput
             label="Email"
             name="email"

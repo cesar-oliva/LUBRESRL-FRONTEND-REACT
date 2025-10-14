@@ -1,4 +1,4 @@
-import { SupplierWithholdingType } from 'types/supplier_withholding_type';
+import { SupplierWithholdingType } from '@features/suppliers/types/supplier_withholding_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 export const fetchSupplierWithholdingTypesList = async () => {

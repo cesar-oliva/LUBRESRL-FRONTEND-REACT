@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSupplierApi } from '@apis/supplier_api';
-import BaseModal from '@components/modals/BaseModal'; // Ajusta el path si es necesario
+import BaseModal from '@components/modals/base_modal'; // Ajusta el path si es necesario
 
 interface Props {
   onCancel: () => void;

@@ -31,7 +31,7 @@ export default function SupplierWithholdingsCard({ withholdings }: Props) {
               </p>
               <p className="mb-2">
                 <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                <strong>Exclusión:</strong> ${/* pendiente de integración */}
+                <strong>Monto no sujeto:</strong> ${item.amount_not_subject}
               </p>
               <p className="mb-2">
                 <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>

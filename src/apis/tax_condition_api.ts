@@ -1,4 +1,4 @@
-import { TaxConditionType } from '@features/suppliers/types/tax_condition_type';
+import { TaxConditionType } from 'types/supply/tax_condition_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 export const useTaxConditionApi = () => {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { getSupplierJsonByCuit } from '@apis/supplier_api';
-import BaseModal from '@components/modals/BaseModal'; // Asegurate del path correcto
+import BaseModal from '@components/modals/base_modal'; // Asegurate del path correcto
 
 interface Props {
   onCancel: () => void;

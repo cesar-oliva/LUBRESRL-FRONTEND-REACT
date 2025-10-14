@@ -1,4 +1,4 @@
-import { WithholdingType } from 'types';
+import { WithholdingType } from 'types/supply';
 import createAxiosInstance from '@services/axios_instance_service';
 
 export const fetchWithholdings = async () => {

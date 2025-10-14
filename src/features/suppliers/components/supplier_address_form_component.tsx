@@ -1,78 +1,167 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+
+// 🧩 Components
 import { TextInput, SelectInput } from '@components/forms';
 import { SupplierAddressTable } from '@features/suppliers/components';
-import { AddressType, OptionType } from 'types/common'; // ajusta tus tipos
+import { SupplierLocation } from '@features/suppliers/components';
+
+// 🧠 Types
+import { SupplierAddressType, defaultSupplierAddress } from '@features/suppliers/types/';
+import {
+  TownType,
+  StreetOptionsType,
+  AddressOptionsType,
+} from 'types/common';
+
+// 🌐 API Hooks
+import {
+  useTownApi,
+  useStreetTypeApi,
+  useAddressTypeApi,
+} from '@apis';
 
 type SupplierAddressFormProps = {
-  formData: {
-    street_type?: OptionType;
-    street?: string;
-    neighborhood?: string;
-    block?: string;
-    lot?: string;
-    house?: string;
-    number?: string;
-    floor?: string;
-    apartment?: string;
-    additional_reference?: string;
-    address_type?: OptionType;
-    is_primary?: boolean;
-    addresses: AddressType[];
-  };
-  setFormData: React.Dispatch<
-    React.SetStateAction<{
-      street_type?: OptionType;
-      street?: string;
-      neighborhood?: string;
-      block?: string;
-      lot?: string;
-      house?: string;
-      number?: string;
-      floor?: string;
-      apartment?: string;
-      additional_reference?: string;
-      address_type?: OptionType;
-      is_primary?: boolean;
-      addresses: AddressType[];
-    }>
-  >;
-  streetOptions: OptionType[];
-  addressOptions: OptionType[];
-  handleAddAddress: () => void;
+  addresses: SupplierAddressType[];
+  setAddresses: React.Dispatch<React.SetStateAction<SupplierAddressType[]>>;
+  handleAddAddress?: () => void;
 };
 
 export default function SupplierAddressForm({
-  formData,
-  setFormData,
-  streetOptions,
-  addressOptions,
-  handleAddAddress,
+  addresses,
+  setAddresses,
 }: SupplierAddressFormProps) {
+
+
+  const [lists, setLists] = useState({
+    towns: [] as TownType[],
+    addressOptions: [] as AddressOptionsType[],
+    streetOptions: [] as StreetOptionsType[],
+  });
+
+  const [loading, setLoading] = useState(true);
+  const [newAddress, setNewAddress] = useState<SupplierAddressType>(defaultSupplierAddress);
+
+  useEffect(() => {
+      const loadData = async () => {
+        setLoading(true);
+        try {
+          const { fetchTownsList } = useTownApi();
+          const { fetchStreetTypesList } = useStreetTypeApi();
+          const { fetchAddressTypesList } = useAddressTypeApi();
+  
+          const [
+            townsData,
+            streetTypesData,
+            addressTypesData,
+          ] = await Promise.all([
+            fetchTownsList(),
+            fetchStreetTypesList(),
+            fetchAddressTypesList(),
+          ]);
+  
+          setLists({
+            towns: townsData,
+            addressOptions: addressTypesData,
+            streetOptions: streetTypesData,
+          });
+        } catch (err: any) {
+          alert('Error inesperado al cargar datos del formulario');
+        } finally {
+          setLoading(false);
+        }
+      };
+      loadData();
+    }, []);
+
+
+  const buildRawAddress = (address: SupplierAddressType['address']) => {
+  const rawParts = [
+    address.street_type?.name,
+    address.street,
+    address.number ? `Nº ${address.number}` : '',
+    address.floor ? `Piso ${address.floor}` : '',
+    address.apartment ? `Dpto ${address.apartment}` : '',
+    address.neighborhood ? `Barrio ${address.neighborhood}` : '',
+    address.block ? `Block ${address.block}` : '',
+    address.lot ? `Lote ${address.lot}` : '',
+    address.house ? `Casa ${address.house}` : '',
+    address.additional_reference ? `Ref: ${address.additional_reference}` : '',
+  ];
+
+  return rawParts.filter(Boolean).join(' ').trim();
+};
+
+
+  const handleAdd = () => {
+    const raw_address = buildRawAddress(newAddress.address);
+    const id = (newAddress.id || Date.now()).toString();
+    console.log('Agregando dirección...', newAddress);
+      const addressToAdd: SupplierAddressType = {
+      ...newAddress,
+      id,
+      address: {
+        ...newAddress.address,
+        raw_address,
+      },
+    };
+  console.log('Dirección final con raw:', addressToAdd);
+  setAddresses((prev) => [...prev, addressToAdd]);
+  setNewAddress(defaultSupplierAddress);
+};
+
+      if (loading) return <p>Cargando datos del formulario...</p>;
+
   return (
     <>
+      <div className="row">
+        {/* Town*/}
+        <SupplierLocation
+          towns={lists.towns}
+          value={{
+            state: newAddress.state,
+            code: newAddress.code,
+            town: newAddress.town,
+          }}
+          onChange={(val) =>
+            setNewAddress((prev) => ({
+              ...prev,
+              state: val.state !== undefined ? Number(val.state) : prev.state,
+              code: val.code ?? prev.code,
+              town: val.town !== undefined ? val.town : prev.town,
+            }))
+          }
+        />
+      </div>
       <div className="row">
         <div className="col-md-2 pe-2">
           <SelectInput
             label="Tipo"
             name="street_type"
-            value={formData.street_type?.id ?? ''}
-            options={streetOptions}
+            value={newAddress.address.street_type?.id ?? ''}
+            options={lists.streetOptions}
             getOptionValue={(d) => d.id}
             getOptionLabel={(d) => d.name}
-            onChange={(sel) => setFormData({ ...formData, street_type: sel })}
+            onChange={(sel) => setNewAddress((prev) => ({
+                ...prev,
+                address: { ...prev.address, street_type: sel },
+              }))
+            }
           />
         </div>
 
         {/* Fila condicional */}
-        {formData.street_type?.id === 'ba' ? (
+        {newAddress.address.street_type?.id === 'ba' ? (
           <>
             <div className="col-md-4 pe-2">
               <TextInput
                 label="Calle"
                 name="street"
-                value={formData.street}
+                value={newAddress.address.street ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, street: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, street: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -80,9 +169,12 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Barrio"
                 name="neighborhood"
-                value={formData.neighborhood}
+                value={newAddress.address.neighborhood ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, neighborhood: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, neighborhood: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -90,9 +182,12 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Block"
                 name="block"
-                value={formData.block}
+                value={newAddress.address.block ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, block: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, block: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -100,9 +195,12 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Lote"
                 name="lot"
-                value={formData.lot}
+                value={newAddress.address.lot ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, lot: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, lot: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -110,9 +208,12 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Casa"
                 name="house"
-                value={formData.house}
+                value={newAddress.address.house ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, house: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, house: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -123,9 +224,12 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Calle"
                 name="street"
-                value={formData.street}
+                value={newAddress.address.street ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, street: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, street: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -133,11 +237,14 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Número"
                 name="number"
-                value={formData.number}
+                value={newAddress.address.number ?? 0}
                 onChange={(e) => {
                   const onlyNums = e.target.value.replace(/\D/g, '');
                   const limited = onlyNums.slice(0, 11);
-                  setFormData({ ...formData, number: limited });
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, number: limited  },
+                  }))
                 }}
                 inputProps={{
                   maxLength: 4,
@@ -150,9 +257,12 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Piso"
                 name="floor"
-                value={formData.floor}
+                value={newAddress.address.floor ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, floor: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, floor: e.target.value },
+                  }))
                 }
               />
             </div>
@@ -160,9 +270,13 @@ export default function SupplierAddressForm({
               <TextInput
                 label="Dpto"
                 name="apartment"
-                value={formData.apartment}
+                value={newAddress.address.apartment ?? ''}
                 onChange={(e) =>
-                  setFormData({ ...formData, apartment: e.target.value })
+                  setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, apartment: e.target.value },
+                  }))
+                  
                 }
               />
             </div>
@@ -175,9 +289,12 @@ export default function SupplierAddressForm({
           <TextInput
             label="Referencia Adicional"
             name="additional_reference"
-            value={formData.additional_reference}
+            value={newAddress.address.additional_reference ?? ''}
             onChange={(e) =>
-              setFormData({ ...formData, additional_reference: e.target.value })
+              setNewAddress((prev) => ({
+                    ...prev,
+                    address: { ...prev.address, additional_reference: e.target.value },
+                  }))
             }
           />
         </div>
@@ -185,11 +302,15 @@ export default function SupplierAddressForm({
           <SelectInput
             label="Tipo de Dirección"
             name="address_type"
-            value={formData.address_type?.id ?? ''}
-            options={addressOptions}
+            value={newAddress.address_type?.id ?? ''}
+            options={lists.addressOptions}
             getOptionValue={(d) => d.id}
             getOptionLabel={(d) => d.name}
-            onChange={(sel) => setFormData({ ...formData, address_type: sel })}
+            onChange={(sel) => setNewAddress((prev) => ({
+                ...prev,
+                  address_type: sel,
+              }))
+            }
           />
         </div>
         <div className="col-md-2 d-flex align-items-center">
@@ -198,9 +319,12 @@ export default function SupplierAddressForm({
               type="checkbox"
               className="form-check-input"
               id="is_primary"
-              checked={formData.is_primary ?? false}
+              checked={newAddress.is_primary ?? false}
               onChange={(e) =>
-                setFormData({ ...formData, is_primary: e.target.checked })
+                setNewAddress((prev) => ({
+                  ...prev,
+                  is_primary: e.target.checked,
+                }))
               }
             />
             <label className="form-check-label" htmlFor="is_primary">
@@ -212,7 +336,7 @@ export default function SupplierAddressForm({
           <button
             type="button"
             className="btn btn-sm btn-outline-success mt-2 btn-icon"
-            onClick={handleAddAddress}
+            onClick={handleAdd}
           >
             <i className="fas fa-plus"></i>
           </button>
@@ -220,14 +344,11 @@ export default function SupplierAddressForm({
       </div>
 
       <SupplierAddressTable
-        addresses={formData.addresses}
-        handleDeleteAddress={(key) => {
-          setFormData((prev) => ({
-            ...prev,
-            addresses: prev.addresses.filter(
-              (_, idx) => _._uid !== key && idx !== key
-            ),
-          }));
+        addresses={addresses}
+        handleDeleteAddress={(idToDelete) => {
+          setAddresses((prev) =>
+            prev.filter((address) => address.id !== idToDelete)
+          );
         }}
       />
     </>

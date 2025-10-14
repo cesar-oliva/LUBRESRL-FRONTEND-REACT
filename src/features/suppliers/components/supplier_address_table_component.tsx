@@ -1,7 +1,7 @@
-import { AddressType } from 'types/common'; // ajustá según tu tipo
+import { SupplierAddressType } from '@features/suppliers/types/supplier_address_type';
 
 type AddressTableProps = {
-  addresses: AddressType[];
+  addresses: SupplierAddressType[];
   handleDeleteAddress: (key: string | number) => void;
 };
 
@@ -23,9 +23,9 @@ export default function SupplierAddressTable({
       </thead>
       <tbody>
         {addresses.map((addr, idx) => (
-          <tr key={addr._uid ?? idx}>
-            <td>{addr.raw_address}</td>
-            <td>{addr.address_type_detail?.name ?? '-'}</td>
+          <tr key={addr.id ?? idx}>
+            <td>{addr.address.raw_address}</td>
+            <td>{addr.address_type?.name ?? '-'}</td>
             <td>{addr.is_primary ? 'Sí' : 'No'}</td>
             <td>
               <button
@@ -33,7 +33,7 @@ export default function SupplierAddressTable({
                 className="btn btn-sm btn-outline-danger btn-icon"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleDeleteAddress(addr._uid ?? idx);
+                  handleDeleteAddress(addr.id ?? idx); // Se usa _uid para la eliminación
                 }}
               >
                 <i className="fas fa-trash"></i>

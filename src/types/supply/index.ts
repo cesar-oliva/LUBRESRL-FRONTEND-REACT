@@ -7,3 +7,4 @@ export * from './tax_condition_type';
 export * from './withholding_type';
 export * from './supplier_type';
 export * from './income_tax_regimen_type';
+export * from './tax_payer_type';
