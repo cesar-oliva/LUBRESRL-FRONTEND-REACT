@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { ErrorBoundary } from '@components/error_boundary';
 import { RouterProvider } from 'react-router-dom';
 import { router } from './routers/router';
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -9,6 +10,8 @@ import '@styles/index_style.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <ErrorBoundary>
+      <RouterProvider router={router} />
+    </ErrorBoundary>
   </React.StrictMode>
 );

@@ -62,6 +62,7 @@ export default function SupplierLocation({
               });
             }
           }}
+          required
         />
       </div>
       {/* Código */}
@@ -78,6 +79,7 @@ export default function SupplierLocation({
               onChange({ ...value, code: selected.id, town: undefined });
           }}
           disabled={!value.state}
+          required
         />
       </div>
       {/* Localidad */}
@@ -93,6 +95,7 @@ export default function SupplierLocation({
             if (selected) onChange({ ...value, town: selected.id });
           }}
           disabled={!value.code}
+          required
         />
       </div>
     </>

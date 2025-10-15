@@ -11,6 +11,8 @@ export interface TextInputProps {
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
   type?: string;
   disabled?: boolean;
+  error?: string | string[];
+  required?: boolean;
 }
 
 export default function TextInput({
@@ -24,10 +26,12 @@ export default function TextInput({
   inputProps,
   type = 'text',
   disabled = false,
+  error,
+  required = false,
 }: TextInputProps) {
   return (
     <div className="mb-2">
-      <label htmlFor={name}>{label}</label>
+      {label} {required && <span className="text-danger">*</span>}
       <input
         id={name}
         name={name}
@@ -39,8 +43,14 @@ export default function TextInput({
         onKeyDown={onKeyDown}
         onFocus={onFocus}
         disabled={disabled}
+        required={required}
         {...inputProps}
       />
+      {error && (
+        <div className="invalid-feedback d-block">
+          {Array.isArray(error) ? error.join(', ') : error}
+        </div>
+      )}
     </div>
   );
 }

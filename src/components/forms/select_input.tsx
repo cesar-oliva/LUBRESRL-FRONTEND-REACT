@@ -6,6 +6,8 @@ interface SelectInputProps<T> {
   getOptionValue: (option: T) => number | string;
   getOptionLabel: (option: T) => string;
   onChange: (value: T) => void;
+  error?: string | string[];
+  required?: boolean;
 }
 
 export default function SelectInput<T>({
@@ -16,10 +18,14 @@ export default function SelectInput<T>({
   getOptionValue,
   getOptionLabel,
   onChange,
+  error,
+  required = false,
 }: SelectInputProps<T>) {
   return (
     <div className="mb-2">
-      <label>{label}</label>
+      <label>
+        {label} {required && <span className="text-danger">*</span>}
+      </label>
       <select
         name={name}
         className="form-select"
@@ -38,6 +44,11 @@ export default function SelectInput<T>({
           </option>
         ))}
       </select>
+      {error && (
+        <div className="invalid-feedback d-block">
+          {Array.isArray(error) ? error.join(', ') : error}
+        </div>
+      )}
     </div>
   );
 }

@@ -7,6 +7,8 @@ interface CheckboxGroupProps<T> {
   onChange: (newSelection: T[]) => void;
   getOptionKey: (item: T) => string;
   getOptionLabel: (item: T) => string;
+  error?: string | string[];
+  required?: boolean;
 }
 
 export default function CheckboxGroup<T>({
@@ -16,6 +18,8 @@ export default function CheckboxGroup<T>({
   onChange,
   getOptionKey,
   getOptionLabel,
+  error,
+  required = false,
 }: CheckboxGroupProps<T>) {
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -37,7 +41,9 @@ export default function CheckboxGroup<T>({
 
   return (
     <div className="mb-3">
-      <label>{label}</label>
+      <label>
+        {label} {required && <span className="text-danger">*</span>}
+      </label>
       <input
         type="text"
         className="form-control mb-2"
@@ -71,6 +77,11 @@ export default function CheckboxGroup<T>({
           <div className="text-muted small">No hay opciones disponibles</div>
         )}
       </div>
+      {error && (
+        <div className="invalid-feedback d-block">
+          {Array.isArray(error) ? error.join(', ') : error}
+        </div>
+      )}
     </div>
   );
 }

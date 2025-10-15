@@ -44,7 +44,7 @@ export default function SupplierContactInfo({
             inputProps={{
               maxLength: 10,
               inputMode: 'numeric',
-              pattern: '[0-9]*',
+              pattern: '[0-9]{0,10}',
             }}
           />
         </div>

@@ -1,4 +1,4 @@
-import { SupplierType } from 'types/supplier_type';
+import { SupplierType } from 'types/supply/supplier_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 /** ─────────────────────────── CRUD Proveedores ─────────────────────────── */

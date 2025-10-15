@@ -1,16 +1,18 @@
-import { TaxRegimenType } from 'types/supply';
+import { IncomeTaxRegimenType } from 'types/supply/income_tax_regimen_type';
 import { CheckboxGroup } from '@components/forms';
 
 type SupplierRegimensProps = {
-  taxRegimens: TaxRegimenType[];
-  selectedRegimens: TaxRegimenType[];
-  onChange: (items: TaxRegimenType[]) => void;
+  taxRegimens: IncomeTaxRegimenType[];
+  selectedRegimens: IncomeTaxRegimenType[];
+  onChange: (items: IncomeTaxRegimenType[]) => void;
+  formErrors?: Record<string, string[]>;
 };
 
 export default function SupplierRegimens({
   taxRegimens,
   selectedRegimens,
   onChange,
+  formErrors,
 }: SupplierRegimensProps) {
   return (
     <CheckboxGroup
@@ -20,6 +22,8 @@ export default function SupplierRegimens({
       getOptionKey={(r) => r.code_regimen}
       getOptionLabel={(r) => r.description}
       onChange={onChange}
+      required
+      error={formErrors?.regimens ?? []}
     />
   );
 }

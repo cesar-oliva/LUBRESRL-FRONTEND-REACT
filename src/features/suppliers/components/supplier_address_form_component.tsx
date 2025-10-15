@@ -6,32 +6,27 @@ import { SupplierAddressTable } from '@features/suppliers/components';
 import { SupplierLocation } from '@features/suppliers/components';
 
 // 🧠 Types
-import { SupplierAddressType, defaultSupplierAddress } from '@features/suppliers/types/';
 import {
-  TownType,
-  StreetOptionsType,
-  AddressOptionsType,
-} from 'types/common';
+  SupplierAddressType,
+  defaultSupplierAddress,
+} from '@features/suppliers/types/';
+import { TownType, StreetOptionsType, AddressOptionsType } from 'types/common';
 
 // 🌐 API Hooks
-import {
-  useTownApi,
-  useStreetTypeApi,
-  useAddressTypeApi,
-} from '@apis';
+import { useTownApi, useStreetTypeApi, useAddressTypeApi } from '@apis';
 
 type SupplierAddressFormProps = {
   addresses: SupplierAddressType[];
   setAddresses: React.Dispatch<React.SetStateAction<SupplierAddressType[]>>;
   handleAddAddress?: () => void;
+  error?: string | string[];
 };
 
 export default function SupplierAddressForm({
   addresses,
   setAddresses,
+  error,
 }: SupplierAddressFormProps) {
-
-
   const [lists, setLists] = useState({
     towns: [] as TownType[],
     addressOptions: [] as AddressOptionsType[],
@@ -39,64 +34,80 @@ export default function SupplierAddressForm({
   });
 
   const [loading, setLoading] = useState(true);
-  const [newAddress, setNewAddress] = useState<SupplierAddressType>(defaultSupplierAddress);
+  const [newAddress, setNewAddress] = useState<SupplierAddressType>(
+    defaultSupplierAddress
+  );
 
   useEffect(() => {
-      const loadData = async () => {
-        setLoading(true);
-        try {
-          const { fetchTownsList } = useTownApi();
-          const { fetchStreetTypesList } = useStreetTypeApi();
-          const { fetchAddressTypesList } = useAddressTypeApi();
-  
-          const [
-            townsData,
-            streetTypesData,
-            addressTypesData,
-          ] = await Promise.all([
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const { fetchTownsList } = useTownApi();
+        const { fetchStreetTypesList } = useStreetTypeApi();
+        const { fetchAddressTypesList } = useAddressTypeApi();
+
+        const [townsData, streetTypesData, addressTypesData] =
+          await Promise.all([
             fetchTownsList(),
             fetchStreetTypesList(),
             fetchAddressTypesList(),
           ]);
-  
-          setLists({
-            towns: townsData,
-            addressOptions: addressTypesData,
-            streetOptions: streetTypesData,
-          });
-        } catch (err: any) {
-          alert('Error inesperado al cargar datos del formulario');
-        } finally {
-          setLoading(false);
-        }
-      };
-      loadData();
-    }, []);
 
+        setLists({
+          towns: townsData,
+          addressOptions: addressTypesData,
+          streetOptions: streetTypesData,
+        });
+      } catch (err: any) {
+        alert('Error inesperado al cargar datos del formulario');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
 
   const buildRawAddress = (address: SupplierAddressType['address']) => {
-  const rawParts = [
-    address.street_type?.name,
-    address.street,
-    address.number ? `Nº ${address.number}` : '',
-    address.floor ? `Piso ${address.floor}` : '',
-    address.apartment ? `Dpto ${address.apartment}` : '',
-    address.neighborhood ? `Barrio ${address.neighborhood}` : '',
-    address.block ? `Block ${address.block}` : '',
-    address.lot ? `Lote ${address.lot}` : '',
-    address.house ? `Casa ${address.house}` : '',
-    address.additional_reference ? `Ref: ${address.additional_reference}` : '',
-  ];
+    const rawParts = [
+      address.street_type?.name,
+      address.street,
+      address.number ? `Nº ${address.number}` : '',
+      address.floor ? `Piso ${address.floor}` : '',
+      address.apartment ? `Dpto ${address.apartment}` : '',
+      address.neighborhood ? `Barrio ${address.neighborhood}` : '',
+      address.block ? `Block ${address.block}` : '',
+      address.lot ? `Lote ${address.lot}` : '',
+      address.house ? `Casa ${address.house}` : '',
+      address.additional_reference
+        ? `Ref: ${address.additional_reference}`
+        : '',
+    ];
 
-  return rawParts.filter(Boolean).join(' ').trim();
-};
+    return rawParts.filter(Boolean).join(' ').trim();
+  };
 
+  const [localError, setLocalError] = useState<string>(''); // estado para errores de dirección
 
   const handleAdd = () => {
+    // Validación de campos obligatorios
+    const addrErrors: string[] = [];
+
+    if (!newAddress.address.street_type?.id)
+      addrErrors.push('Tipo de calle obligatorio');
+    if (!newAddress.address.street) addrErrors.push('Calle obligatoria');
+    if (!newAddress.address_type?.id)
+      addrErrors.push('Tipo de dirección obligatorio');
+
+    if (addrErrors.length > 0) {
+      setLocalError(`Dirección inválida: ${addrErrors.join(', ')}`);
+      return; // No agregar si hay errores
+    }
+
+    // Construir raw_address
     const raw_address = buildRawAddress(newAddress.address);
     const id = (newAddress.id || Date.now()).toString();
-    console.log('Agregando dirección...', newAddress);
-      const addressToAdd: SupplierAddressType = {
+
+    const addressToAdd: SupplierAddressType = {
       ...newAddress,
       id,
       address: {
@@ -104,12 +115,21 @@ export default function SupplierAddressForm({
         raw_address,
       },
     };
-  console.log('Dirección final con raw:', addressToAdd);
-  setAddresses((prev) => [...prev, addressToAdd]);
-  setNewAddress(defaultSupplierAddress);
-};
 
-      if (loading) return <p>Cargando datos del formulario...</p>;
+    // Agregar dirección y limpiar formulario
+    setAddresses((prev) => [...prev, addressToAdd]);
+    setNewAddress(defaultSupplierAddress);
+    setLocalError(''); // Limpiar error si pasó la validación
+  };
+
+  // Timeout para que el error desaparezca después de 5 segundos
+  useEffect(() => {
+    if (!localError) return;
+    const timer = setTimeout(() => setLocalError(''), 5000);
+    return () => clearTimeout(timer);
+  }, [localError]);
+
+  if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (
     <>
@@ -141,11 +161,13 @@ export default function SupplierAddressForm({
             options={lists.streetOptions}
             getOptionValue={(d) => d.id}
             getOptionLabel={(d) => d.name}
-            onChange={(sel) => setNewAddress((prev) => ({
+            onChange={(sel) =>
+              setNewAddress((prev) => ({
                 ...prev,
                 address: { ...prev.address, street_type: sel },
               }))
             }
+            required
           />
         </div>
 
@@ -163,6 +185,7 @@ export default function SupplierAddressForm({
                     address: { ...prev.address, street: e.target.value },
                   }))
                 }
+                required
               />
             </div>
             <div className="col-md-3 pe-2">
@@ -231,6 +254,7 @@ export default function SupplierAddressForm({
                     address: { ...prev.address, street: e.target.value },
                   }))
                 }
+                required
               />
             </div>
             <div className="col-md-2 pe-2">
@@ -243,14 +267,15 @@ export default function SupplierAddressForm({
                   const limited = onlyNums.slice(0, 11);
                   setNewAddress((prev) => ({
                     ...prev,
-                    address: { ...prev.address, number: limited  },
-                  }))
+                    address: { ...prev.address, number: limited },
+                  }));
                 }}
                 inputProps={{
                   maxLength: 4,
                   inputMode: 'numeric',
                   pattern: '[0-9]*',
                 }}
+                required
               />
             </div>
             <div className="col-md-1 pe-2">
@@ -276,7 +301,6 @@ export default function SupplierAddressForm({
                     ...prev,
                     address: { ...prev.address, apartment: e.target.value },
                   }))
-                  
                 }
               />
             </div>
@@ -292,9 +316,12 @@ export default function SupplierAddressForm({
             value={newAddress.address.additional_reference ?? ''}
             onChange={(e) =>
               setNewAddress((prev) => ({
-                    ...prev,
-                    address: { ...prev.address, additional_reference: e.target.value },
-                  }))
+                ...prev,
+                address: {
+                  ...prev.address,
+                  additional_reference: e.target.value,
+                },
+              }))
             }
           />
         </div>
@@ -306,11 +333,13 @@ export default function SupplierAddressForm({
             options={lists.addressOptions}
             getOptionValue={(d) => d.id}
             getOptionLabel={(d) => d.name}
-            onChange={(sel) => setNewAddress((prev) => ({
+            onChange={(sel) =>
+              setNewAddress((prev) => ({
                 ...prev,
-                  address_type: sel,
+                address_type: sel,
               }))
             }
+            required
           />
         </div>
         <div className="col-md-2 d-flex align-items-center">
@@ -326,6 +355,7 @@ export default function SupplierAddressForm({
                   is_primary: e.target.checked,
                 }))
               }
+              required
             />
             <label className="form-check-label" htmlFor="is_primary">
               Principal
@@ -342,6 +372,15 @@ export default function SupplierAddressForm({
           </button>
         </div>
       </div>
+      {localError && (
+        <div className="invalid-feedback d-block">{localError}</div>
+      )}
+
+      {error && (
+        <div className="invalid-feedback d-block">
+          {Array.isArray(error) ? error.join(', ') : error}
+        </div>
+      )}
 
       <SupplierAddressTable
         addresses={addresses}
