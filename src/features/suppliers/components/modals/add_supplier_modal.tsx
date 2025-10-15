@@ -297,7 +297,7 @@ export default function AddSupplierModal({
               required
             />
           </div>
-          <div className="col-md-4 pe-2">
+          <div className="col-md-4 pe-2 py-2">
             <SelectInput
               label="Contribuyente"
               name="tax_payer"

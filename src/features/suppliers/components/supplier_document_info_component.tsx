@@ -26,7 +26,7 @@ export default function SupplierDocumentInfo({
 }: SupplierDocumentInfoProps) {
   return (
     <>
-      <div className="col-md-3 pe-2">
+      <div className="col-md-3 pe-2 py-2">
         <SelectInput
           label="Tipo de Documento"
           name="document_type"
@@ -60,7 +60,7 @@ export default function SupplierDocumentInfo({
         />
       </div>
 
-      <div className="col-md-6 pe-2">
+      <div className="col-md-6 pe-2 py-2">
         <SelectInput
           label="Condición Tributaria"
           name="tax_condition"

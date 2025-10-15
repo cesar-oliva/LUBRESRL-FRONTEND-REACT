@@ -153,7 +153,7 @@ export default function SupplierAddressForm({
         />
       </div>
       <div className="row">
-        <div className="col-md-2 pe-2">
+        <div className="col-md-2 pe-2 py-2">
           <SelectInput
             label="Tipo"
             name="street_type"
@@ -325,7 +325,7 @@ export default function SupplierAddressForm({
             }
           />
         </div>
-        <div className="col-md-4 pe-2">
+        <div className="col-md-4 pe-2 py-2">
           <SelectInput
             label="Tipo de Dirección"
             name="address_type"
