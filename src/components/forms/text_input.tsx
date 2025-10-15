@@ -29,11 +29,12 @@ export default function TextInput({
   error,
   required = false,
 }: TextInputProps) {
+  const inputId = name;
   return (
     <div className="mb-2">
-      {label} {required && <span className="text-danger">*</span>}
+      <label htmlFor={inputId}className="form-label">{label}{required && <span className="text-danger">*</span>}</label>
       <input
-        id={name}
+        id={inputId}
         name={name}
         type={type}
         className="form-control"
