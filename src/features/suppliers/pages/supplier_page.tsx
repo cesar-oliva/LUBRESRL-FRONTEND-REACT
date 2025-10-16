@@ -10,57 +10,23 @@ import ModalWrapper from '@components/wrapper_component';
 import useTenant from '@hooks/use_tenant_hook';
 import { SupplierType, SupplierPayload } from '@features/suppliers/types';
 
-/**
- * SuppliersPage: Página principal de proveedores.
- * Maneja la lista de proveedores y modales CRUD.
- */
 export default function SuppliersPage() {
-  // ======== ESTADOS ========
-  const tenant = useTenant(); // Tenant actual
-  const [suppliers, setSuppliers] = useState<SupplierType[]>([]); // Lista de proveedores
-  const [loading, setLoading] = useState<boolean>(true); // Loading general
-  const [error, setError] = useState<string | null>(null); // Error global
-  const [statusMessage, setStatusMessage] = useState<string | null>(null); // Mensajes temporales de operación
+  const tenant = useTenant();
+  const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  // Estados de modales
   const [showAddModal, setShowAddModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
-  const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(
-    null
-  );
+  const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(null);
 
-  // API hooks
-  const { createSupplier, updateSupplier, fetchSuppliersList } =
-    useSupplierApi();
+  const { createSupplier, updateSupplier } = useSupplierApi();
 
-  // ======== FUNCIONES PRINCIPALES ========
-
-  /**
-   * loadSuppliers: Carga todos los proveedores desde el backend
-   */
-  const loadSuppliers = async () => {
-    try {
-      setLoading(true);
-      const data = await fetchSuppliersList();
-      setSuppliers(data);
-      setError(null);
-    } catch (err) {
-      setError('No se pudieron cargar los proveedores.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * handleAddSupplier: Agrega un proveedor y recarga la lista
-   */
   const handleAddSupplier = async (newSupplier: SupplierPayload) => {
     try {
-      const createdSupplier = await createSupplier(newSupplier);
-      setSuppliers((prev) => [...prev, createdSupplier]); // createdSupplier sí es SupplierType
+      await createSupplier(newSupplier);
       setShowAddModal(false);
       setStatusMessage('Proveedor agregado correctamente.');
       setError(null);
@@ -69,36 +35,19 @@ export default function SuppliersPage() {
     }
   };
 
-  /**
-   * handleDeleteSupplier: Elimina un proveedor y recarga la lista
-   */
   const handleDeleteSupplier = async (supplier: SupplierType) => {
     try {
       await deleteSupplier(supplier.document_number);
-      await loadSuppliers();
       setShowDeleteModal(false);
       setStatusMessage(`Proveedor ${supplier.name} eliminado correctamente.`);
     } catch (err) {
       setError('No se pudo eliminar el proveedor.');
     }
   };
-  /**
-   * handleUpdateSupplier: actualiza un proveedor y recarga la lista
-   */
+
   const handleUpdateSupplier = async (updatedSupplierData: any) => {
     try {
-      const updatedSupplier = await updateSupplier(
-        updatedSupplierData.document_number,
-        updatedSupplierData
-      );
-      setSuppliers((prev) =>
-        prev.map((s) =>
-          s.document_number === updatedSupplier.document_number
-            ? updatedSupplier
-            : s
-        )
-      );
-
+      await updateSupplier(updatedSupplierData.document_number, updatedSupplierData);
       setShowUpdateModal(false);
       setStatusMessage('Proveedor actualizado correctamente.');
       setError(null);
@@ -107,17 +56,11 @@ export default function SuppliersPage() {
     }
   };
 
-  /**
-   * handleUpload: Recibe un archivo para subir proveedores y recarga la lista
-   */
   const handleUpload = async () => {
     setShowUploadModal(false);
-    await loadSuppliers();
+    setStatusMessage('Archivo procesado correctamente.');
   };
 
-  /**
-   * handleSearch: Simulación de búsqueda por CUIT
-   */
   const handleSearch = async (document_number: string) => {
     return {
       status: 'success',
@@ -125,33 +68,22 @@ export default function SuppliersPage() {
     };
   };
 
-  /**
-   * openDeleteModal: Abre el modal de eliminación de proveedor
-   */
   const openDeleteModal = (supplier: SupplierType) => {
-    setSelectedSupplier(supplier); // Guardamos todo el proveedor
+    setSelectedSupplier(supplier);
     setShowDeleteModal(true);
   };
-  /**
-   * openUpdateModal: Abre el modal de actualización de proveedor
-   */
+
   const openUpdateModal = (supplier: SupplierType) => {
     setSelectedSupplier(supplier);
     setShowUpdateModal(true);
   };
 
-  // ======== USE EFFECT ========
-  // Cargar proveedores al montar la página
   useEffect(() => {
-    if (tenant) {
-      loadSuppliers();
-    } else {
+    if (!tenant) {
       setError('No se detectó el tenant.');
-      setLoading(false);
     }
   }, [tenant]);
 
-  // Limpiar mensajes temporales de estado
   useEffect(() => {
     if (statusMessage) {
       const timer = setTimeout(() => setStatusMessage(null), 5000);
@@ -165,37 +97,29 @@ export default function SuppliersPage() {
     }
   }, [showUpdateModal]);
 
-  // ======== RENDER ========
   return (
     <div className="container-fluid mt-4">
-      {/* HEADER CON BOTONES CRUD */}
       <SuppliersHeader
         onAdd={() => setShowAddModal(true)}
         onUpload={() => setShowUploadModal(true)}
         onSearch={() => setShowSearchModal(true)}
       />
 
-      {/* Mensajes de operación */}
       {statusMessage && (
         <div className="alert alert-success">{statusMessage}</div>
       )}
-      {loading && <p>Cargando proveedores...</p>}
       {error && <p>{error}</p>}
 
-      {/* TABLA DE PROVEEDORES */}
       <div className="card">
         <div className="card-body">
-          {!loading && !error && (
+          {tenant && (
             <SuppliersTable
-              suppliers={suppliers}
               onDelete={openDeleteModal}
               onUpdate={openUpdateModal}
             />
           )}
         </div>
       </div>
-
-      {/* MODALES */}
 
       {showAddModal && (
         <ModalWrapper onClose={() => setShowAddModal(false)}>
@@ -210,34 +134,30 @@ export default function SuppliersPage() {
       {showDeleteModal && selectedSupplier && (
         <ModalWrapper onClose={() => setShowDeleteModal(false)}>
           <DeleteSupplierModal
-            name={selectedSupplier.name} // Ahora pasamos el nombre
-            cuit={selectedSupplier.document_number} // Y el CUIT
+            name={selectedSupplier.name}
+            cuit={selectedSupplier.document_number}
             onCancel={() => setShowDeleteModal(false)}
-            onDelete={() => {
-              handleDeleteSupplier(selectedSupplier);
-            }}
+            onDelete={() => handleDeleteSupplier(selectedSupplier)}
           />
         </ModalWrapper>
       )}
+
       {showUpdateModal && selectedSupplier && (
         <ModalWrapper onClose={() => setShowUpdateModal(false)}>
           <AddSupplierModal
-            initialData={selectedSupplier} // proveedor seleccionado
+            initialData={selectedSupplier}
             onCancel={() => setShowUpdateModal(false)}
             onSuccess={(msg: string) => setStatusMessage(msg)}
-            onSubmit={(updatedData) => handleUpdateSupplier(updatedData)} // <--- renombrado
+            onSubmit={handleUpdateSupplier}
           />
         </ModalWrapper>
       )}
+
       {showUploadModal && (
         <ModalWrapper onClose={() => setShowUploadModal(false)}>
           <UploadSupplierModal
             onCancel={() => setShowUploadModal(false)}
-            onSuccess={async () => {
-              setShowUploadModal(false); // cerramos el modal
-              setStatusMessage('Archivo procesado correctamente.'); // mensaje de éxito
-              await loadSuppliers(); // recargamos la lista de proveedores
-            }}
+            onSuccess={handleUpload}
           />
         </ModalWrapper>
       )}

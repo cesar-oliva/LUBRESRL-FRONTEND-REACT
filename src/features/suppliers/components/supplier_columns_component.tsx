@@ -1,92 +1,98 @@
 import { SupplierType } from '@features/suppliers/types';
 import type { TableColumn } from 'react-data-table-component';
+import { useCallback } from 'react';
 
 interface Actions {
   onDelete: (supplier: SupplierType) => void;
   onUpdate: (supplier: SupplierType) => void;
 }
 
+// Este tipo evita reevaluaciones innecesarias en cada fila
+const renderAddress = (supplier: SupplierType) =>
+  supplier.addresses?.[0]?.address?.raw_address ?? '-';
+
+const renderAddressType = (supplier: SupplierType) =>
+  supplier.addresses?.[0]?.address_type?.name ?? '-';
+
+const renderTown = (supplier: SupplierType) =>
+  supplier.addresses?.[0]?.address?.town?.name ?? '-';
+
 export const getColumns = ({
   onDelete,
   onUpdate,
 }: Actions): TableColumn<SupplierType>[] => {
+  // Reutilizamos handlers para evitar funciones inline por fila
+  const handleUpdate = (supplier: SupplierType) => () => onUpdate(supplier);
+  const handleDelete = (supplier: SupplierType) => () => onDelete(supplier);
+
   return [
     {
       name: '# Cuit',
-      selector: (row: SupplierType) => row.document_number,
+      selector: (row) => row.document_number,
       sortable: true,
       width: '120px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Razón Social',
-      selector: (row: SupplierType) => row.name,
+      selector: (row) => row.name,
       sortable: true,
       width: '200px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Condición',
-      selector: (row: SupplierType) => row.tax_condition?.name || '-',
+      selector: (row) => row.tax_condition?.name ?? '-',
       sortable: true,
       width: '120px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Domicilio',
-      selector: (row: SupplierType) => row.addresses?.[0]?.address?.raw_address,
+      selector: renderAddress,
       width: '250px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Tipo',
-      selector: (row: SupplierType) => row.addresses?.[0]?.address_type?.name,
+      selector: renderAddressType,
       width: '80px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Localidad',
-      selector: (row: SupplierType) => row.addresses?.[0]?.address?.town?.name || '-',
+      selector: renderTown,
       width: '190px',
       style: { textAlign: 'center' },
     },
     {
       name: 'Opciones',
-      cell: (row: SupplierType) => (
-        <div className="d-flex gap-1">
-          {/* Botones de acciones */}
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-secondary me-1"
-            onClick={() => onUpdate(row)}
+      cell: (row) => (
+        <div className="d-flex gap-1 justify-content-center">
+          <ActionButton
+            icon="fa-ban"
+            className="btn-outline-secondary"
             disabled={!row.is_active}
-          >
-            <i className="fa-solid fa-ban"></i>
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-primary me-1"
-            onClick={() => onUpdate(row)}
+            onClick={handleUpdate(row)}
+          />
+          <ActionButton
+            icon="fa-sack-dollar"
+            className="btn-outline-primary"
             disabled={!row.is_active}
-          >
-            <i className="fa-solid fa-sack-dollar"></i>
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-warning me-1"
-            onClick={() => onUpdate(row)}
+            onClick={handleUpdate(row)}
+          />
+          <ActionButton
+            icon="fa-pencil"
+            className="btn-outline-warning"
             disabled={!row.is_active}
-          >
-            <i className="fa-solid fa-pencil"></i>
-          </button>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline-danger"
-            onClick={() => onDelete(row)}
+            onClick={handleUpdate(row)}
+          />
+          <ActionButton
+            icon="fa-trash"
+            className="btn-outline-danger"
             disabled={!row.is_active}
-          >
-            <i className="fa-solid fa-trash"></i>
-          </button>
+            onClick={handleDelete(row)}
+          />
         </div>
       ),
       style: {
@@ -95,3 +101,27 @@ export const getColumns = ({
     },
   ];
 };
+
+// Subcomponente reutilizable para reducir el trabajo del render
+function ActionButton({
+  icon,
+  className,
+  onClick,
+  disabled,
+}: {
+  icon: string;
+  className?: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={`btn btn-sm ${className} me-1`}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      <i className={`fa-solid ${icon}`}></i>
+    </button>
+  );
+}

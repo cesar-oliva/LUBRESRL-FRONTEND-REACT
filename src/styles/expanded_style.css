@@ -75,8 +75,9 @@
 }
 
 .card.expanded-card {
-  font-size: 0.85rem; /* o prueba con 0.75rem para más pequeño */
+  font-size: 0.85rem;
 }
+
 
 /* Responsive */
 @media (max-width: 764px) {
@@ -87,3 +88,4 @@
     font-size: 10px;
   }
 }
+

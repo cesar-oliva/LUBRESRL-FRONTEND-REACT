@@ -80,10 +80,38 @@ export const getSupplierJsonByCuit = async (cuit: string) => {
   );
   return response.data;
 };
+/** ─────────────────────────── Paginations ─────────────────────────── */
+export const fetchPaginatedSuppliers = async ({
+  limit,
+  offset,
+  search,
+  ordering,
+}: {
+  limit: number;
+  offset: number;
+  search?: string;
+  ordering?: string;
+}) => {
+  const axiosInstance = createAxiosInstance();
+  const response = await axiosInstance.get('/supply/suppliers/', {
+    params: {
+      limit,
+      offset,
+      search,
+      ordering,
+    },
+  });
+
+  return {
+    results: response.data.results,
+    total: parseInt(response.headers['x-total-count'], 10),
+  };
+};
 /** ─────────────────────────── Hook personalizado ─────────────────────────── */
 export const useSupplierApi = () => {
   return {
     fetchSuppliersList,
+    fetchPaginatedSuppliers,
     createSupplier,
     updateSupplier,
     deleteSupplier,

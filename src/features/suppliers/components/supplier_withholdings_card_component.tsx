@@ -19,7 +19,7 @@ export default function SupplierWithholdingsCard({ withholdings }: Props) {
     <div className="row g-3">
       {withholdings.map((item) => (
         <div key={item.id} className="col-md-4">
-          <div className="card expanded-card shadow-lg border-0 mb-4">
+          <div className="card expanded-card shadow-lg border-0 mb-4 pb-8">
             <h5 className="card-header"> {item.withholding.tax_code}-{item.withholding.name}</h5>
             <div className="card-body">
               <h5 className="card-title fs-6">
@@ -27,7 +27,7 @@ export default function SupplierWithholdingsCard({ withholdings }: Props) {
               </h5>
               <p className="mb-2">
                 <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
-                <strong>Régimen:</strong> {item.income_tax_regimen.code_regimen}
+                <strong>Régimen:</strong> {item.income_tax_regimen?.code_regimen || ''}
               </p>
               <p className="mb-2">
                 <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
@@ -54,7 +54,7 @@ export default function SupplierWithholdingsCard({ withholdings }: Props) {
                 <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                 <strong>Válido desde: </strong>
                 {item.start_date
-                  ? new Date(item.start_date).toLocaleDateString('es-AR', {
+                  ? new Date(item.start_date + 'T00:00:00').toLocaleDateString('es-AR', {
                       day: '2-digit',
                       month: '2-digit',
                       year: 'numeric',
@@ -65,7 +65,7 @@ export default function SupplierWithholdingsCard({ withholdings }: Props) {
                 <i className="bi bi-file-earmark-text-fill me-2 text-secondary"></i>
                 <strong>Válido hasta: </strong>
                 {item.valid_until
-                  ? new Date(item.valid_until).toLocaleDateString('es-AR', {
+                  ? new Date(item.valid_until + 'T00:00:00').toLocaleDateString('es-AR', {
                       day: '2-digit',
                       month: '2-digit',
                       year: 'numeric',

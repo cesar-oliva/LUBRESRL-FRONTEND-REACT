@@ -7,7 +7,7 @@ interface Props {
 
 export default function SupplierDetailCard({ data }: Props) {
   return (
-    <div className="card expanded-card shadow-lg border-0 mb-4">
+    <div className="card expanded-card shadow-lg border-0 mb-4 pb-4">
       <h5 className="card-header">Contacto: {data.contact_person}</h5>
       <div className="card-body">
         <h5 className="card-title fs-6">
