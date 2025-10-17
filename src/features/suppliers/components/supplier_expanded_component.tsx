@@ -3,7 +3,7 @@ import { SupplierType } from '@features/suppliers/types';
 import SupplierDetailCard from '@features/suppliers/components/supplier_detail_card_component';
 import SupplierWithholdings from '@features/suppliers/components/supplier_withholdings_card_component';
 import SupplierWithholdingsCarousel from '@features/suppliers/components/supplier_withholdings_carousel_component';
-
+import { SupplierAddressTable } from '@features/suppliers/components';
 import '@styles/expanded_style.css';
 
 interface ExpandedComponentProps {
@@ -22,10 +22,25 @@ export default function SuppliersExpandedComponent({ data }: ExpandedComponentPr
                 <SupplierDetailCard data={data} />
               </div>
 
-              {/* Columna derecha */}
+              {/* Columna media */}
               <div className="col-md-4">
-                {/* <SupplierWithholdings withholdings={data.withholdings} /> */}
                 <SupplierWithholdingsCarousel withholdings={data.withholdings} />
+              </div>
+              {/* Columna derecha */}
+              <div className="col-md-5">
+                <div className="card expanded-card shadow-lg border-0 mb-4 pb-8">
+                  <h5 className="card-header">Domicilios Registrados: {data.name}</h5>
+                  <div className="card-body">
+                    <SupplierAddressTable
+                    addresses={data.addresses}
+                    handleDeleteAddress={(idToDelete) => {
+                      setAddresses((prev) =>
+                        prev.filter((address) => address.id !== idToDelete)
+                      );
+                    }}
+                    />
+                </div>
+              </div>
               </div>
             </div>
           </div>

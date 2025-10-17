@@ -23,11 +23,20 @@ export const refreshToken = async () => {
   if (!refresh) throw new Error('No refresh token');
 
   const axios = createAxiosInstance();
-  const response = await axios.post('/token/refresh/', { refresh });
+  const response = await axios.post('/api/token/refresh/', { refresh });
   const data = response.data;
   localStorage.setItem(TOKEN_KEY, data.access);
   return data.access;
 };
+
+// ───── Validación de token ─────
+export async function validateToken(token: string) {
+  const res = await fetch('/api/auth/validate', {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error('Token inválido');
+  return res.json();
+}
 
 // ───── Login ─────
 export const login = async (username: string, password: string) => {
