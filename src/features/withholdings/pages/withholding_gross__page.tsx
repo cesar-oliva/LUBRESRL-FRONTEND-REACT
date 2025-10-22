@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { WithholdingType } from 'types/withholding_type';
-import { useWithholdingApi } from '@apis/withholding_api';
+import { useWithholdingApi } from '@features/suppliers/apis/withholding_api';
 
 import useTenant from '@hooks/use_tenant_hook';
 

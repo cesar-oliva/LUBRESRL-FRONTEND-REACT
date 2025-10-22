@@ -2,15 +2,16 @@ import { useEffect, useState, useRef, useMemo  } from 'react';
 import { GenericDataTable } from '@components/datatables/data_table_component';
 import { getColumns } from '@features/suppliers/components/supplier_columns_component';
 import SuppliersExpandedComponent from '@features/suppliers/components/supplier_expanded_component';
-import { SupplierType } from './types';
-import { useSupplierApi } from '@apis/supplier_api';
+import { SupplierType } from '@features/suppliers/types';
+import { useSupplierApi } from '@features/suppliers/apis/supplier_api';
 
 interface Props {
   onDelete: (supplier: SupplierType) => void;
   onUpdate: (supplier: SupplierType) => void;
+  refreshKey: number;
 }
 
-export default function SuppliersTable({ onDelete, onUpdate }: Props) {
+export default function SuppliersTable({ onDelete, onUpdate, refreshKey }: Props) {
   const { fetchPaginatedSuppliers } = useSupplierApi();
 
   const [data, setData] = useState<SupplierType[]>([]);
@@ -45,7 +46,7 @@ export default function SuppliersTable({ onDelete, onUpdate }: Props) {
     searchTimeout.current = setTimeout(() => {
       fetchSuppliers();
     }, 400);
-  }, [page, perPage, searchText]);
+  }, [page, perPage, searchText, refreshKey]);
 
   const handlePageChange = (newPage: number) => setPage(newPage);
   const handlePerRowsChange = (newPerPage: number, newPage: number) => {

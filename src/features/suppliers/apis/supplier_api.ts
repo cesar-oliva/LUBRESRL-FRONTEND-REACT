@@ -1,17 +1,20 @@
-import { SupplierType } from 'types/supply/supplier_type';
+import { SupplierType } from '@features/suppliers/types/supplier_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
 /** ─────────────────────────── CRUD Proveedores ─────────────────────────── */
-export const fetchSuppliersList = async () => {
+export const fetchSuppliersList = async (): Promise<SupplierType[]> => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get('/supply/suppliers/');
+  const response = await axiosInstance.get<SupplierType[]>('/supply/suppliers/');
   return response.data;
 };
 
-export const createSupplier = async (data: Partial<SupplierType>) => {
+
+export const createSupplier = async (
+  data: SupplierType
+): Promise<SupplierType> => {
   const axiosInstance = createAxiosInstance();
   try {
-    const response = await axiosInstance.post('/supply/suppliers/', data);
+    const response = await axiosInstance.post<SupplierType>('/supply/suppliers/', data);
     return response.data;
   } catch (error: any) {
     if (error.response) {
@@ -24,10 +27,10 @@ export const createSupplier = async (data: Partial<SupplierType>) => {
 
 export const updateSupplier = async (
   document_number: string,
-  data: Partial<SupplierType>
-) => {
+  data: SupplierType
+): Promise<SupplierType> => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.put(
+  const response = await axiosInstance.put<SupplierType>(
     `/supply/suppliers/${document_number}/`,
     data
   );
@@ -49,7 +52,7 @@ export const uploadSupplierFile = async (
   formData.append('supplierFile', file); // coincide con Django
   const axiosInstance = createAxiosInstance();
   const response = await axiosInstance.post(
-    '/supply/supplier-files/upload/',
+    '/supply/suppliers-files/upload/',
     formData,
     {
       headers: { 'Content-Type': 'multipart/form-data' },
@@ -64,9 +67,11 @@ export const uploadSupplierFile = async (
   return response.data;
 };
 /** ─────────────────────────── Search Supplier by cuil ─────────────────────────── */
-export const getSupplierByDocumentNumber = async (document_number: string) => {
+export const getSupplierByDocumentNumber = async (
+  document_number: string
+): Promise<SupplierType> => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get(
+  const response = await axiosInstance.get<SupplierType>(
     `/supply/suppliers/${document_number}/`
   );
   return response.data;
@@ -76,7 +81,7 @@ export const getSupplierByDocumentNumber = async (document_number: string) => {
 export const getSupplierJsonByCuit = async (cuit: string) => {
   const axiosInstance = createAxiosInstance();
   const response = await axiosInstance.get(
-    `/supply/supplier-files/search-by-cuit/${cuit}/`
+    `/supply/suppliers-files/search-by-cuit/${cuit}/`
   );
   return response.data;
 };

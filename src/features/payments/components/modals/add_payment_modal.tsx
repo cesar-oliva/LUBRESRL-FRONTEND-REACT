@@ -3,8 +3,8 @@ import BaseModal from '@components/modals/base_modal';
 import TextInput from '@components/forms/text_input';
 import SelectInput from '@components/forms/select_input';
 import { ReceiptType, PaymentPayload, PaymentType, RegimenType, RetentionType } from '@features/payments/types/';
-import { getSupplierByDocumentNumber } from '@apis/supplier_api';
-import { useReceiptTypeApi } from '@apis';
+import { getSupplierByDocumentNumber } from '@features/suppliers/apis/supplier_api';
+import { useReceiptTypeApi } from '@features/payments/apis/receipt_type_api';
 
 export interface PaymentFormProps {
   onSubmit: (data: PaymentPayload) => void;

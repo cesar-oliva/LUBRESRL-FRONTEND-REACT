@@ -32,7 +32,7 @@ export default function SuppliersExpandedComponent({ data }: ExpandedComponentPr
                   <h5 className="card-header">Domicilios Registrados: {data.name}</h5>
                   <div className="card-body">
                     <SupplierAddressTable
-                    addresses={data.addresses}
+                    addresses={data.addresses_details}
                     handleDeleteAddress={(idToDelete) => {
                       setAddresses((prev) =>
                         prev.filter((address) => address.id !== idToDelete)

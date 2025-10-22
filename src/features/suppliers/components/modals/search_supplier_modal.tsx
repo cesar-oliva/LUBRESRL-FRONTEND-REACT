@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getSupplierJsonByCuit } from '@apis/supplier_api';
+import { getSupplierJsonByCuit } from '@features/suppliers/apis/supplier_api';
 import BaseModal from '@components/modals/base_modal'; // Asegurate del path correcto
 
 interface Props {

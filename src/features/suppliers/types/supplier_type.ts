@@ -1,21 +1,21 @@
-import { SupplierAddressType } from '@features/suppliers/types/supplier_address_type';
-import { SupplierWithholdingType } from '@features/suppliers/types/supplier_withholding_type';
-import { TaxConditionType } from 'types/supply/tax_condition_type';
-import { DocumentType } from 'types/supply/document_type';
-import { IncomeTaxRegimenType } from 'types/supply/income_tax_regimen_type';
-import { TaxPayerType } from 'types/supply/tax_payer_type';
-import { SuspendedSubjectType } from 'types/supply/suspended_subject_type';
+import { SupplierAddressType } from './supplier_address_type';
+import { SupplierWithholdingType } from './supplier_withholding_type';
+import { TaxConditionType } from './tax_condition_type';
+import { DocumentType } from './document_type';
+import { IncomeTaxRegimenType } from './income_tax_regimen_type';
+import { TaxPayerType } from './tax_payer_type';
+import { SuspendedSubjectType } from './suspended_subject_type';
 
 export interface SupplierType {
   document_number: string;
   name: string;
-  tax_condition: TaxConditionType;
-  tax_payer: TaxPayerType;
-  document_type: DocumentType;
-  suspended_subjects: SuspendedSubjectType;
-  addresses: SupplierAddressType[];
+  tax_condition_choice: TaxConditionType;
+  tax_payer_choice: TaxPayerType;
+  document_type_choice: DocumentType;
+  suspended_subjects_choice: SuspendedSubjectType;
+  addresses_details: SupplierAddressType[];
   withholdings: SupplierWithholdingType[];
-  regimens: IncomeTaxRegimenType[];
+  regimens_details: IncomeTaxRegimenType[];
   contact_person: string | null;
   phone: string | null;
   email: string | null;

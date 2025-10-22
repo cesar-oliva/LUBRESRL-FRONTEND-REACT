@@ -19,25 +19,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const token = AuthService.getAccessToken();
-      if (!token) {
-        setIsAuthenticated(false);
-        setLoading(false);
-        return;
-      }
+  const checkAuth = async () => {
+    const token = AuthService.getAccessToken();
+    if (!token) {
+      setIsAuthenticated(false);
+      setLoading(false);
+      return;
+    }
 
-      try {
-        await AuthService.validateToken(token);
-          setIsAuthenticated(true);
-        } catch {
-          AuthService.logout();
-          setIsAuthenticated(false);
-        }
-            };
+    try {
+      console.log("Validando token...");
+      await AuthService.validateToken(token); 
+      setIsAuthenticated(true);
+    } catch {
+      AuthService.logout(); 
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    checkAuth();
-  }, []);
+  checkAuth();
+}, []);
 
   return (
     <AuthContext.Provider

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { useSupplierApi } from '@apis/supplier_api';
+import { useSupplierApi } from '@features/suppliers/apis/supplier_api';
 import BaseModal from '@components/modals/base_modal'; // Ajusta el path si es necesario
 
 interface Props {
   onCancel: () => void;
   onSuccess?: () => void; // callback cuando termine upload
-  onUpload: () => Promise<void>;
+  //onUpload: () => Promise<void>;
 }
 
 export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {

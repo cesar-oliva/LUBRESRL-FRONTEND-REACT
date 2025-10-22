@@ -1,4 +1,4 @@
-import { StateType } from 'types/common/state_type';
+import { StateType } from '@features/common/types/state_type';
 
 export interface CityType {
   id: number;

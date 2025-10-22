@@ -5,7 +5,7 @@ import AddSupplierModal from '@features/suppliers/components/modals/add_supplier
 import DeleteSupplierModal from '@features/suppliers/components/modals/delete_supplier_modal';
 import UploadSupplierModal from '@features/suppliers/components/modals/upload_supplier_modal';
 import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
-import { useSupplierApi, deleteSupplier } from '@apis/supplier_api';
+import { useSupplierApi, deleteSupplier } from '@features/suppliers/apis/supplier_api';
 import ModalWrapper from '@components/wrapper_component';
 import useTenant from '@hooks/use_tenant_hook';
 import { SupplierType, SupplierPayload } from '@features/suppliers/types';
@@ -21,7 +21,7 @@ export default function SuppliersPage() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(null);
-
+  const [refreshTable, setRefreshTable] = useState(0);  
   const { createSupplier, updateSupplier } = useSupplierApi();
 
   const handleAddSupplier = async (newSupplier: SupplierPayload) => {
@@ -40,6 +40,7 @@ export default function SuppliersPage() {
       await deleteSupplier(supplier.document_number);
       setShowDeleteModal(false);
       setStatusMessage(`Proveedor ${supplier.name} eliminado correctamente.`);
+      setRefreshTable(prev => prev + 1);
     } catch (err) {
       setError('No se pudo eliminar el proveedor.');
     }
@@ -116,6 +117,7 @@ export default function SuppliersPage() {
             <SuppliersTable
               onDelete={openDeleteModal}
               onUpdate={openUpdateModal}
+              refreshKey={refreshTable} 
             />
           )}
         </div>

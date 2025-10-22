@@ -1,4 +1,4 @@
-import { CityType } from 'types/common/city_type';
+import { CityType } from '@features/common/types/city_type';
 
 export interface TownType {
   id: number;

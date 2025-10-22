@@ -2,10 +2,10 @@ import React, { useState, useEffect } from "react";
 import { TownType } from 'types/town_type';
 import { DocumentType } from 'types/document_type';
 import { TaxConditionType } from 'types/tax_condition_type';
-import { useTaxConditionApi } from "@apis/tax_condition_api";
-import { useDocumentApi } from "@apis/document_type_api";
-import { useSupplierApi } from "@apis/supplier_api";
-import { useTownApi } from "@apis/town_api";
+import { useTaxConditionApi } from "@features/suppliers/apis/tax_condition_api";
+import { useDocumentApi } from "@features/suppliers/apis/document_type_api";
+import { useSupplierApi } from "@features/suppliers/apis/supplier_api";
+import { useTownApi } from "@features/common/apis/town_api";
 import { SupplierType } from 'types/supplier_type';
 
 // Props que recibe el modal

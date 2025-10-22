@@ -1,4 +1,4 @@
-import { TownType } from 'types/common';
+import { TownType } from '@features/common/types';
 import { SelectInputAnidate } from '@components/forms';
 
 type LocationSelectProps = {

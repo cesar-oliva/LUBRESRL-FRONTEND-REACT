@@ -42,12 +42,12 @@ export default function SupplierWithholdingsCard({ withholdings }: Props) {
                 </strong>{' '}
                 <span
                   className={
-                    parseFloat(item.withholding.default_tax_rate) > 10
+                    parseFloat(item.default_tax_rate) > 10
                       ? 'text-danger fw-bold'
                       : 'text-success fw-bold'
                   }
                 >
-                  {parseFloat(item.withholding.default_tax_rate).toFixed(3)}%
+                  {parseFloat(item.default_tax_rate).toFixed(3)}%
                 </span>
               </p>
               <p className="mb-2">

@@ -1,7 +1,7 @@
-import { WithholdingType } from '@types/supply/withholding_type';
+import { WithholdingType } from '@features/suppliers/types/withholding_type';
 import { SupplierType } from 'types/supplier_type';
-import { DocumentType } from '@types/supply/document_type';
-import { ReceiptType } from '@types/supply/receipt_type';
+import { DocumentType } from '@features/suppliers/types/document_type';
+import { ReceiptType } from '@features/suppliers/types/receipt_type';
 //import { LetterType } from "types/letter_type";
 import { TaxConditionType } from './tax_condition_type';
 

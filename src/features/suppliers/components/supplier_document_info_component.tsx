@@ -1,5 +1,5 @@
 import { TextInput, SelectInput } from '@components/forms';
-import { DocumentType, TaxConditionType } from 'types/supply';
+import { DocumentType, TaxConditionType } from '@features/suppliers/types';
 
 type SupplierDocumentInfoProps = {
   formData: {

@@ -9,13 +9,13 @@ interface Actions {
 
 // Este tipo evita reevaluaciones innecesarias en cada fila
 const renderAddress = (supplier: SupplierType) =>
-  supplier.addresses?.[0]?.address?.raw_address ?? '-';
+  supplier.addresses_details?.[0]?.address?.raw_address ?? '-';
 
 const renderAddressType = (supplier: SupplierType) =>
-  supplier.addresses?.[0]?.address_type?.name ?? '-';
+  supplier.addresses_details?.[0]?.address_type?.name ?? '-';
 
 const renderTown = (supplier: SupplierType) =>
-  supplier.addresses?.[0]?.address?.town?.name ?? '-';
+  supplier.addresses_details?.[0]?.address?.town?.name ?? '-';
 
 export const getColumns = ({
   onDelete,
@@ -32,6 +32,16 @@ export const getColumns = ({
       sortable: true,
       width: '120px',
       style: { textAlign: 'center' },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
     {
       name: 'Razón Social',
@@ -39,31 +49,81 @@ export const getColumns = ({
       sortable: true,
       width: '200px',
       style: { textAlign: 'center' },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
     {
       name: 'Condición',
-      selector: (row) => row.tax_condition?.name ?? '-',
+      selector: (row) => row.tax_condition_choice?.name ?? '-',
       sortable: true,
       width: '120px',
       style: { textAlign: 'center' },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
     {
       name: 'Domicilio',
       selector: renderAddress,
       width: '250px',
       style: { textAlign: 'center' },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
     {
       name: 'Tipo',
       selector: renderAddressType,
       width: '80px',
       style: { textAlign: 'center' },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
     {
       name: 'Localidad',
       selector: renderTown,
       width: '190px',
       style: { textAlign: 'center' },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
     {
       name: 'Opciones',
@@ -98,6 +158,16 @@ export const getColumns = ({
       style: {
         textAlign: 'center',
       },
+      conditionalCellStyles: [
+        {
+          when: row => !row.is_active,
+          style: {
+            color: '#999',            // texto gris
+            backgroundColor: '#fab6bd', // fondo gris claro
+            fontStyle: 'italic'
+          }
+        }
+      ]
     },
   ];
 };

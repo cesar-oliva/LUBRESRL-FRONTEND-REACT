@@ -19,13 +19,13 @@ import {
   SupplierAddressType,
 } from '@features/suppliers/types';
 
-import { ErrorValue } from 'types/common/form_errors';
+import { ErrorValue } from '@features/common/types/form_errors';
 import {
   DocumentType,
   IncomeTaxRegimenType,
   TaxConditionType,
   TaxPayerType,
-} from 'types/supply';
+} from '@features/suppliers/types';
 
 // 🌐 API Hooks
 import {
@@ -33,7 +33,7 @@ import {
   useDocumentApi,
   useTaxRegimenApi,
   useTaxPayerApi,
-} from '@apis';
+} from '@features/suppliers/apis';
 
 // 🛠️ utils
 import {
@@ -177,6 +177,7 @@ export default function AddSupplierModal({
 
     try {
       const payload = buildSupplierPayload(updatedFormData);
+      console.log('Payload a enviar:', payload);
       await onSubmit(payload);
       onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
     } catch (err: any) {
@@ -195,7 +196,18 @@ export default function AddSupplierModal({
 
   useEffect(() => {
     if (initialData?.addresses && initialData.addresses.length > 0) {
-      setAddresses(initialData.addresses);
+      const parsedAddresses = initialData.addresses.map(addr => ({
+        ...addr,
+        address: {
+          ...addr.address,
+          town: addr.address.town ?? null,
+        }
+      }));
+      setAddresses(parsedAddresses);
+      setFormData(prev => ({
+        ...prev,
+        addresses: parsedAddresses,
+      }));
     }
   }, [initialData]);
 

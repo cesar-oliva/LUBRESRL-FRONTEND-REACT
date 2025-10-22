@@ -10,10 +10,10 @@ import {
   SupplierAddressType,
   defaultSupplierAddress,
 } from '@features/suppliers/types/';
-import { TownType, StreetOptionsType, AddressOptionsType } from 'types/common';
+import { TownType, StreetOptionsType, AddressOptionsType } from '@features/common/types';
 
 // 🌐 API Hooks
-import { useTownApi, useStreetTypeApi, useAddressTypeApi } from '@apis';
+import { useTownApi, useStreetTypeApi, useAddressTypeApi } from '@features/common/apis';
 
 type SupplierAddressFormProps = {
   addresses: SupplierAddressType[];
@@ -67,6 +67,24 @@ export default function SupplierAddressForm({
     loadData();
   }, []);
 
+  useEffect(() => {
+    if (addresses.length > 0) {
+      setNewAddress(addresses[0]);  // Carga el primer address en el formulario
+    } else {
+      setNewAddress(defaultSupplierAddress); // Si no hay direcciones, limpia
+    }
+  }, [addresses]);
+
+  const firstTownValue = addresses.length > 0
+    ? {
+        state: addresses[0].address?.town?.city?.state?.id,
+        code: addresses[0].address?.town.code,
+        town: addresses[0].address?.town,
+      }
+    : { state: '', code: '', town: undefined };
+
+  const [selectedTown, setSelectedTown] = useState(firstTownValue);
+
   const buildRawAddress = (address: SupplierAddressType['address']) => {
     const rawParts = [
       address.street_type?.name,
@@ -88,15 +106,20 @@ export default function SupplierAddressForm({
 
   const [localError, setLocalError] = useState<string>(''); // estado para errores de dirección
 
+  const isFirstAddress = addresses.length === 0;
   const handleAdd = () => {
     // Validación de campos obligatorios
     const addrErrors: string[] = [];
 
-    if (!newAddress.address.street_type?.id)
-      addrErrors.push('Tipo de calle obligatorio');
-    if (!newAddress.address.street) addrErrors.push('Calle obligatoria');
-    if (!newAddress.address_type?.id)
-      addrErrors.push('Tipo de dirección obligatorio');
+    if (isFirstAddress) {
+      if (!newAddress.address.street_type?.id)
+        addrErrors.push('Tipo de calle obligatorio');
+      if (!newAddress.address.street)
+        addrErrors.push('Calle obligatoria');
+      if (!newAddress.address_type?.id)
+        addrErrors.push('Tipo de dirección obligatorio');
+    }
+
 
     if (addrErrors.length > 0) {
       setLocalError(`Dirección inválida: ${addrErrors.join(', ')}`);
@@ -167,7 +190,7 @@ export default function SupplierAddressForm({
                 address: { ...prev.address, street_type: sel },
               }))
             }
-            required
+            required={isFirstAddress}
           />
         </div>
 
@@ -185,7 +208,7 @@ export default function SupplierAddressForm({
                     address: { ...prev.address, street: e.target.value },
                   }))
                 }
-                required
+                required={isFirstAddress}
               />
             </div>
             <div className="col-md-3 pe-2">
@@ -254,7 +277,7 @@ export default function SupplierAddressForm({
                     address: { ...prev.address, street: e.target.value },
                   }))
                 }
-                required
+                required={isFirstAddress}
               />
             </div>
             <div className="col-md-2 pe-2">
@@ -275,7 +298,7 @@ export default function SupplierAddressForm({
                   inputMode: 'numeric',
                   pattern: '[0-9]*',
                 }}
-                required
+                required={isFirstAddress}
               />
             </div>
             <div className="col-md-1 pe-2">
@@ -339,7 +362,7 @@ export default function SupplierAddressForm({
                 address_type: sel,
               }))
             }
-            required
+            required={isFirstAddress}
           />
         </div>
         <div className="col-md-2 d-flex align-items-center">
@@ -355,7 +378,7 @@ export default function SupplierAddressForm({
                   is_primary: e.target.checked,
                 }))
               }
-              required
+              required={isFirstAddress}
             />
             <label className="form-check-label" htmlFor="is_primary">
               Principal

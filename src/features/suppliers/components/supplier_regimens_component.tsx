@@ -1,4 +1,4 @@
-import { IncomeTaxRegimenType } from 'types/supply/income_tax_regimen_type';
+import { IncomeTaxRegimenType } from '@features/suppliers/types/income_tax_regimen_type';
 import { CheckboxGroup } from '@components/forms';
 
 type SupplierRegimensProps = {
