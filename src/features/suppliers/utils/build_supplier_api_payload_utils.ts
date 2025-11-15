@@ -1,15 +1,15 @@
 import {
   SupplierType,
-  SupplierPayload,
+  SupplierApiPayload,
   SupplierAddressType,
 } from '@features/suppliers/types';
 
-export const buildSupplierPayload = (data: SupplierType): SupplierPayload => {
-  const regimenCodes = data.regimens
+export const buildSupplierApiPayload = (data: SupplierType): SupplierApiPayload => {
+  const regimenCodes = data.regimens_details
     .filter((r) => r.code_regimen)
     .map((r) => String(r.code_regimen));
 
-  const normalizedAddresses: SupplierAddressType[] = data.addresses.map(
+  const normalizedAddresses: SupplierAddressType[] = data.addresses_details.map(
     (addr) => ({
       address: {
         ...addr.address,
@@ -27,16 +27,17 @@ export const buildSupplierPayload = (data: SupplierType): SupplierPayload => {
         street_type: addr.address?.street_type?.id ?? '',
         town: addr.town ?? 0, 
       },
-      address_type: addr.address_type.id ?? 0,
+      address_type: addr.address_type.id ?? '',
       is_primary: addr.is_primary ?? false,
     })
   );
+  
 
   return {
-    document_type: data.document_type.id,
-    tax_condition: data.tax_condition.id,
-    tax_payer: data.tax_payer.id,
-    suspended_subjects: data.suspended_subjects.id,
+    document_type: data.document_type_choice.id,
+    tax_condition: data.tax_condition_choice.id,
+    tax_payer: data.tax_payer_choice.id,
+    suspended_subjects: data.suspended_subjects_choice.id,
     regimens: regimenCodes,
     document_number: data.document_number.trim(),
     name: data.name.trim(),

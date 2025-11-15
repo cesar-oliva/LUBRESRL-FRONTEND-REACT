@@ -15,7 +15,7 @@ import {
 import { defaultSupplier } from '@features/suppliers/types/supplier_default_type';
 import {
   SupplierType,
-  SupplierPayload,
+  SupplierApiPayload,
   SupplierAddressType,
 } from '@features/suppliers/types';
 
@@ -37,7 +37,7 @@ import {
 
 // 🛠️ utils
 import {
-  buildSupplierPayload,
+  buildSupplierApiPayload,
   buildRawAddress,
 } from '@features/suppliers/utils';
 
@@ -46,7 +46,7 @@ import {
 // ----------------------
 
 export interface SupplierFormProps {
-  onSubmit: (data: SupplierPayload) => void;
+  onSubmit: (data: SupplierApiPayload) => void;
   onCancel: () => void;
   onSuccess: (message: string) => void;
   initialData?: SupplierType;
@@ -144,7 +144,7 @@ export default function AddSupplierModal({
     }
 
     // Validación de campos obligatorios
-    if (!formData.regimens || formData.regimens.length === 0) {
+    if (!formData.regimens_details || formData.regimens_details.length === 0) {
       errors.regimens = ['Debe seleccionar al menos un Régimen'];
     }
 
@@ -152,16 +152,16 @@ export default function AddSupplierModal({
       errors.name = ['La razón social es obligatoria'];
     }
 
-    if (!formData.tax_payer || !formData.tax_payer.id) {
+    if (!formData.tax_payer_choice || !formData.tax_payer_choice.id) {
       errors.tax_payer = ['Debe ingresar tipo de contribuyente'];
     }
 
-    if (!formData.document_type || !formData.document_type.id) {
+    if (!formData.document_type_choice || !formData.document_type_choice.id) {
       errors.document_type = ['Debe ingresar tipo de documento'];
     }
 
-    if (!formData.tax_condition || !formData.tax_condition.id) {
-      errors.tax_condition = ['Debe ingresar Csondición Tributaria'];
+    if (!formData.tax_condition_choice || !formData.tax_condition_choice.id) {
+      errors.tax_condition = ['Debe ingresar Condición Tributaria'];
     }
 
     if (!formData.document_number) {
@@ -176,7 +176,7 @@ export default function AddSupplierModal({
     const updatedFormData = { ...formData, addresses };
 
     try {
-      const payload = buildSupplierPayload(updatedFormData);
+      const payload = buildSupplierApiPayload(updatedFormData);
       console.log('Payload a enviar:', payload);
       await onSubmit(payload);
       onSuccess(`Proveedor ${initialData ? 'actualizado' : 'agregado'} ✅`);
@@ -195,8 +195,8 @@ export default function AddSupplierModal({
   // ----------------------
 
   useEffect(() => {
-    if (initialData?.addresses && initialData.addresses.length > 0) {
-      const parsedAddresses = initialData.addresses.map(addr => ({
+    if (initialData?.addresses_details && initialData.addresses_details.length > 0) {
+      const parsedAddresses = initialData.addresses_details.map(addr => ({
         ...addr,
         address: {
           ...addr.address,
@@ -212,7 +212,7 @@ export default function AddSupplierModal({
   }, [initialData]);
 
   const handleAddAddress = () => {
-    const lastAddress = formData.addresses?.[formData.addresses.length - 1];
+    const lastAddress = formData.addresses_details?.[formData.addresses_details.length - 1];
     const raw_address = buildRawAddress(lastAddress?.address ?? {});
 
     const newAddress: SupplierAddressType & {
@@ -231,9 +231,9 @@ export default function AddSupplierModal({
     setFormData((prev) => ({
       ...prev,
       addresses: [
-        ...prev.addresses,
+        ...prev.addresses_details,
         {
-          address: { ...defaultSupplier.addresses[0].address },
+          address: { ...defaultSupplier.addresses_details[0].address },
           address_type: { id: '', name: '' },
           is_primary: false,
         },
@@ -284,14 +284,18 @@ export default function AddSupplierModal({
           {/* Document */}
           <SupplierDocumentInfo
             formData={{
-              document_type: formData.document_type,
+              document_type: formData.document_type_choice,
               document_number: formData.document_number,
-              tax_condition: formData.tax_condition,
+              tax_condition: formData.tax_condition_choice,
             }}
             documents={lists.documents}
             taxConditions={lists.taxConditions}
             onChange={(newData) =>
-              setFormData((prev) => ({ ...prev, ...newData }))
+              setFormData((prev) => ({ ...prev,   
+                document_type_choice: newData.document_type ?? prev.document_type_choice,
+                document_number: newData.document_number ?? prev.document_number,
+                tax_condition_choice: newData.tax_condition ?? prev.tax_condition_choice,
+              }))
             }
             formErrors={normalizeFormErrorsForDocumentInfo(formErrors)}
           />
@@ -313,11 +317,11 @@ export default function AddSupplierModal({
             <SelectInput
               label="Contribuyente"
               name="tax_payer"
-              value={formData.tax_payer?.id ?? 0}
+              value={formData.tax_payer_choice?.id ?? 0}
               options={lists.taxPayers}
               getOptionValue={(d: TaxPayerType) => d.id}
               getOptionLabel={(d: TaxPayerType) => d.name}
-              onChange={(sel) => setFormData({ ...formData, tax_payer: sel })}
+              onChange={(sel) => setFormData({ ...formData, tax_payer_choice: sel })}
               required
               error={formErrors?.tax_payer as string | string[]}
             />
@@ -327,8 +331,8 @@ export default function AddSupplierModal({
         {/* Regimen */}
         <SupplierRegimens
           taxRegimens={lists.taxRegimens}
-          selectedRegimens={formData.regimens}
-          onChange={(items) => setFormData({ ...formData, regimens: items })}
+          selectedRegimens={formData.regimens_details}
+          onChange={(items) => setFormData({ ...formData, regimens_details: items })}
         />
         <hr />
         {/* Address */}

@@ -6,8 +6,9 @@ import ProtectedLayout from './protected_layout';
 import SupplierPage from '@features/suppliers/pages/supplier_page';
 import NotFound from '@pages/not_found_page';
 import LoginForm from '@features/auths/pages/login_page';
-import WithholdingGrossPage from '@features/withholdings/pages/withholding_gross__page';
-import WithholdingIncomePage from '@features/withholdings/pages/withholding_income__page';
+import WithholdingGrossPage from '@features/withholdings/pages/withholding_gross_page';
+import WithholdingIncomePage from '@features/withholdings/pages/withholding_income_page';
+import ShowVacationTripPage from '@features/rrhh/pages/vacation_trip_timeline_page';
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
           { path: 'payments', element: <PaymentsPage /> },
           { path: 'withholding/gross', element: <WithholdingGrossPage /> },
           { path: 'withholding/income', element: <WithholdingIncomePage /> },
+          { path: 'rrhh', element: <ShowVacationTripPage /> },
           { path: '*', element: <NotFound /> },
         ],
       },

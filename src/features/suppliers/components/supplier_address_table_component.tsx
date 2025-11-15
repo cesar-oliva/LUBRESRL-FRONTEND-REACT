@@ -33,7 +33,7 @@ export default function SupplierAddressTable({
                 className="btn btn-sm btn-outline-danger btn-icon"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleDeleteAddress(addr.id ?? idx); // Se usa _uid para la eliminación
+                  handleDeleteAddress(addr.id ?? idx); 
                 }}
               >
                 <i className="fas fa-trash"></i>

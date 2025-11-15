@@ -1,5 +1,4 @@
 export const getDefaultAxiosConfig = (tenant?: string) => {
-  const port = import.meta.env.VITE_PORT;
 
   const baseURL =
     tenant && import.meta.env.DEV

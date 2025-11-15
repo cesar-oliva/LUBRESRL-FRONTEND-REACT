@@ -7,6 +7,10 @@
   font-size: 14px;
 }
 
+.grow {
+  flex-grow: 1;
+}
+
 /* Header */
 .suppliers-expanded-header {
   background-color: #f8f9fa;

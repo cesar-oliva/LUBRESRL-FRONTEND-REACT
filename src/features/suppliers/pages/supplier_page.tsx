@@ -8,7 +8,7 @@ import SearchSupplierModal from '@features/suppliers/components/modals/search_su
 import { useSupplierApi, deleteSupplier } from '@features/suppliers/apis/supplier_api';
 import ModalWrapper from '@components/wrapper_component';
 import useTenant from '@hooks/use_tenant_hook';
-import { SupplierType, SupplierPayload } from '@features/suppliers/types';
+import { SupplierType, SupplierApiPayload } from '@features/suppliers/types';
 
 export default function SuppliersPage() {
   const tenant = useTenant();
@@ -21,10 +21,10 @@ export default function SuppliersPage() {
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [selectedSupplier, setSelectedSupplier] = useState<SupplierType | null>(null);
-  const [refreshTable, setRefreshTable] = useState(0);  
+  const [refreshTable, setRefreshTable] = useState(0);
   const { createSupplier, updateSupplier } = useSupplierApi();
 
-  const handleAddSupplier = async (newSupplier: SupplierPayload) => {
+  const handleAddSupplier = async (newSupplier: SupplierApiPayload) => {
     try {
       await createSupplier(newSupplier);
       setShowAddModal(false);
@@ -117,7 +117,7 @@ export default function SuppliersPage() {
             <SuppliersTable
               onDelete={openDeleteModal}
               onUpdate={openUpdateModal}
-              refreshKey={refreshTable} 
+              refreshKey={refreshTable}
             />
           )}
         </div>

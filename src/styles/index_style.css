@@ -42,3 +42,7 @@ body {
     background 0.3s,
     color 0.3s;
 }
+
+.google-visualization-tooltip {
+  pointer-events: none !important;
+}

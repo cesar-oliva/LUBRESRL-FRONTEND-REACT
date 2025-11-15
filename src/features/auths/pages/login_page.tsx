@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import AuthService from '@services/auth_service';
-import useTenant from '@hooks/use_tenant_hook';
+import AuthService from '@features/auths/services/auth_service';
 import '@styles/login_style.css';
 
 export default function LoginForm() {
   const navigate = useNavigate();
-  const tenant = useTenant();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -24,7 +22,7 @@ export default function LoginForm() {
     setLoading(true);
 
     try {
-      await AuthService.login(username, password, tenant!);
+      await AuthService.login(username, password);
       navigate('/dashboard', { replace: true });
     } catch (err) {
       console.error('Login error:', err);

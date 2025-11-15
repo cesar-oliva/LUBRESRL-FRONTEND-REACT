@@ -1,6 +1,5 @@
 import { SupplierType } from '@features/suppliers/types';
 import type { TableColumn } from 'react-data-table-component';
-import { useCallback } from 'react';
 
 interface Actions {
   onDelete: (supplier: SupplierType) => void;

@@ -6,7 +6,7 @@ type LocationSelectProps = {
   value: {
     state?: number | string;
     code?: string;
-    town?: number; // id de la localidad
+    town?: number;
   };
   onChange: (value: {
     state?: number | string;
@@ -15,12 +15,11 @@ type LocationSelectProps = {
   }) => void;
 };
 
-export default function SupplierLocation({
+export default function Location({
   towns,
   value,
   onChange,
 }: LocationSelectProps) {
-  // 1. Estados únicos
   const states = Array.from(
     new Map(
       towns
@@ -29,21 +28,18 @@ export default function SupplierLocation({
     ).values()
   );
 
-  // 2. Códigos filtrados por state
   const filteredCodes = towns
     .filter((t) => t.city?.state?.id === Number(value.state))
     .map((t) => t.code)
     .filter((v, i, arr) => arr.indexOf(v) === i)
     .sort((a, b) => Number(a) - Number(b));
 
-  // 3. Localidades filtradas por state + code
   const filteredTowns = towns.filter(
     (t) => t.city?.state?.id === Number(value.state) && t.code === value.code
   );
 
   return (
     <>
-      {/* Estado */}
       <div className="col-md-4 pe-2">
         <SelectInputAnidate
           label="Estado"
@@ -65,7 +61,6 @@ export default function SupplierLocation({
           required
         />
       </div>
-      {/* Código */}
       <div className="col-md-4 pe-2">
         <SelectInputAnidate
           label="Código"
@@ -82,7 +77,6 @@ export default function SupplierLocation({
           required
         />
       </div>
-      {/* Localidad */}
       <div className="col-md-4">
         <SelectInputAnidate
           label="Localidad"

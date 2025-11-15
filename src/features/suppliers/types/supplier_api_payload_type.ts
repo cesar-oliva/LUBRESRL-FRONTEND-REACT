@@ -1,6 +1,6 @@
 import { SupplierAddressType} from './supplier_address_type';
 
-export interface SupplierPayload {
+export interface SupplierApiPayload {
   document_type: number;
   tax_condition: number;
   tax_payer: string;

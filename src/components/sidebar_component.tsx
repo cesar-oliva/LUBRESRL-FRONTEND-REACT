@@ -16,6 +16,7 @@ import {
   FaIdBadge,
   FaCoins,
   FaFileAlt,
+  FaSitemap,
 } from 'react-icons/fa';
 import '@styles/sidebar_style.css';
 
@@ -26,6 +27,9 @@ interface SidebarProps {
 
 export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const [openSubmenu, setOpenSubmenu] = useState(false);
+  const [openHrSubmenu, setOpenHrSubmenu] = useState(false);
+  const [openSupplierSubmenu, setOpenSupplierSubmenu] = useState(false);
+  const [openWithholdingSubmenu, setOpenWithholdingSubmenu] = useState(false);
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem('darkMode');
     return saved ? JSON.parse(saved) : false;
@@ -53,6 +57,26 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
     }
   };
 
+  // === Toggle HR submenu ===
+  const toggleRrhhSubmenu = () => {
+    if (collapsed) {
+      setCollapsed(false);
+      setTimeout(() => setOpenHrSubmenu(true), 300);
+    } else {
+      setOpenHrSubmenu((prev) => !prev);
+    }
+  };
+
+  // === Toggle Supplier submenu ===
+  const toggleSupplierSubmenu = () => {
+    if (collapsed) {
+      setCollapsed(false);
+      setTimeout(() => setOpenSupplierSubmenu(true), 300);
+    } else {
+      setOpenSupplierSubmenu((prev) => !prev);
+    }
+  };
+
   const handleLogout = () => {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
@@ -70,8 +94,6 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const toggleDarkMode = () => {
     setDarkMode((prev) => !prev);
   };
-  // Estado para submenu de retenciones
-  const [openWithholdingSubmenu, setOpenWithholdingSubmenu] = useState(false);
 
   // Función para toggle
   const toggleWithholdingSubmenu = () =>
@@ -96,17 +118,38 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
         </NavLink>
 
         <div className="submenu-group">
-          <div className="sidebar-link submenu-toggle" onClick={toggleSubmenu}>
-            <FaUserTie />
+          <div className="sidebar-link submenu-toggle" onClick={toggleRrhhSubmenu}>
+            <FaSitemap/>
             {!collapsed && (
               <div className="submenu-label">
-                <span>Suministro</span>
-                {openSubmenu ? <FaChevronUp /> : <FaChevronDown />}
+                <span>Recursos Humanos</span>
+                {openHrSubmenu ? <FaChevronUp /> : <FaChevronDown />}
               </div>
             )}
           </div>
 
-          {!collapsed && openSubmenu && (
+          {!collapsed && openHrSubmenu && (
+            <div className="submenu-items">
+              <NavLink to="/rrhh" className={linkClass}>
+                <FaIdBadge />
+                <span className="submenu-text">TimeLine</span>
+              </NavLink>
+            </div>
+          )}
+        </div>
+
+        <div className="submenu-group">
+          <div className="sidebar-link submenu-toggle" onClick={toggleSupplierSubmenu}>
+            <FaUserTie />
+            {!collapsed && (
+              <div className="submenu-label">
+                <span>Suministro</span>
+                {openSupplierSubmenu ? <FaChevronUp /> : <FaChevronDown />}
+              </div>
+            )}
+          </div>
+
+          {!collapsed && openSupplierSubmenu && (
             <div className="submenu-items">
               <NavLink to="/suppliers" className={linkClass}>
                 <FaIdBadge />

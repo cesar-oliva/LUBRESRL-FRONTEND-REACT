@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import AuthService from '@services/auth_service';
+import AuthService from '@features/auths/services/auth_service';
 import { useEffect, useState } from 'react';
 
 export default function ProtectedLayout() {
@@ -9,6 +9,7 @@ export default function ProtectedLayout() {
   useEffect(() => {
     const checkToken = async () => {
       const access = AuthService.getAccessToken();
+      console.log("accediendo al token")
 
       if (access) {
         setIsAuthenticated(true);
@@ -18,11 +19,12 @@ export default function ProtectedLayout() {
 
       // Intentar refrescar el token
       try {
-        const tenant = window.location.hostname.split('.')[0]; // extrae tenant del subdominio
-        await AuthService.refreshToken(tenant);
+        await AuthService.refreshToken();
+        console.log("refresque token")
         setIsAuthenticated(true);
       } catch (error) {
-        AuthService.logout(); // elimina todo si falla
+        console.log("cerrando la cesion y eliminando token")
+        AuthService.logout(); 
         setIsAuthenticated(false);
       } finally {
         setCheckingAuth(false);

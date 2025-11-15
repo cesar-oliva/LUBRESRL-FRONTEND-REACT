@@ -13,8 +13,8 @@ interface CheckboxGroupProps<T> {
 
 export default function CheckboxGroup<T>({
   label,
-  options,
-  selected,
+  options = [],
+  selected = [],
   onChange,
   getOptionKey,
   getOptionLabel,
@@ -44,6 +44,7 @@ export default function CheckboxGroup<T>({
       <label>
         {label} {required && <span className="text-danger">*</span>}
       </label>
+
       <input
         type="text"
         className="form-control mb-2"
@@ -51,13 +52,12 @@ export default function CheckboxGroup<T>({
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
       />
-      <div
-        className="border rounded p-2"
-        style={{ maxHeight: 65, overflowY: 'auto' }}
-      >
+
+      <div className="border rounded p-2" style={{ maxHeight: 65, overflowY: 'auto' }}>
         {filteredOptions.map((opt) => {
           const key = getOptionKey(opt);
           const checked = selected.some((sel) => getOptionKey(sel) === key);
+
           return (
             <div key={key} className="form-check">
               <input
@@ -73,10 +73,12 @@ export default function CheckboxGroup<T>({
             </div>
           );
         })}
+
         {filteredOptions.length === 0 && (
           <div className="text-muted small">No hay opciones disponibles</div>
         )}
       </div>
+
       {error && (
         <div className="invalid-feedback d-block">
           {Array.isArray(error) ? error.join(', ') : error}
@@ -85,3 +87,4 @@ export default function CheckboxGroup<T>({
     </div>
   );
 }
+

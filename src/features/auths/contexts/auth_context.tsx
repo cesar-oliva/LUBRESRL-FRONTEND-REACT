@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import AuthService from "@services/auth_service";
+import AuthService from "@features/auths/services/auth_service";
 import createAxiosInstance from "@services/axios_instance_service";
 
 type AuthContextType = {

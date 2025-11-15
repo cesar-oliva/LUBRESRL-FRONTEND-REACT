@@ -13,4 +13,4 @@ export * from './supplier_address_default_type'
 export * from './supplier_default_type';
 export * from './supplier_withholding_type';
 export * from './suspended_subject_type';
-export * from './supplier_payload_type';
+export * from './supplier_api_payload_type';

@@ -1,25 +1,9 @@
-// SupplierWithholdingsCarousel.tsx
 import Carousel from 'react-bootstrap/Carousel';
+import { SupplierWithholdingType } from '@features/suppliers/types'; 
 
-// Define un tipo mínimo para simular SupplierType['withholdings']
-interface Withholding {
-  id: string;
-  withholding: {
-    tax_code: string;
-    name: string;
-    default_tax_rate: string;
-  };
-  income_tax_regimen?: {
-    code_regimen?: string;
-  };
-  default_tax_rate: string;
-  amount_not_subject: number;
-  start_date?: string;   // ISO date string "YYYY-MM-DD"
-  valid_until?: string;  // ISO date string "YYYY-MM-DD"
-}
 
 interface Props {
-  withholdings: Withholding[];
+  withholdings: SupplierWithholdingType[];
 }
 
 export default function SupplierWithholdingsCarousel({ withholdings }: Props) {

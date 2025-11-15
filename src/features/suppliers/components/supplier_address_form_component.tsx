@@ -3,7 +3,9 @@ import React, { useState, useEffect } from 'react';
 // 🧩 Components
 import { TextInput, SelectInput } from '@components/forms';
 import { SupplierAddressTable } from '@features/suppliers/components';
-import { SupplierLocation } from '@features/suppliers/components';
+import Location from '@features/common/components/location_component';
+import AddressForm from '@features/common/components/address_form_component';
+
 
 // 🧠 Types
 import {
@@ -158,7 +160,7 @@ export default function SupplierAddressForm({
     <>
       <div className="row">
         {/* Town*/}
-        <SupplierLocation
+        <Location
           towns={lists.towns}
           value={{
             state: newAddress.state,

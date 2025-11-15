@@ -1,86 +1,86 @@
-import { useState } from 'react';
-import DataTable from 'react-data-table-component';
-import { PaymentType } from '@features/payments/types';
+import { useEffect, useState, useRef, useMemo } from 'react';
+import { GenericDataTable } from '@components/datatables/data_table_component';
 import { getColumns } from '@features/payments/components/payment_columns_component';
 import PaymentsExpandedComponent from './payment_expanded_component';
-import '@styles/table_style.css';
+import { PaymentType } from '@features/payments/types';
+import { usePaymentApi } from '@features/payments/apis/payment_api';
 
 interface Props {
-  payments: PaymentType[];
-  onDelete: (payment: PaymentType) => void; // ahora recibe todo el objeto
-  onUpdate: (payment: PaymentType) => void; // ahora recibe todo el objeto
+    onDelete: (payment: PaymentType) => void;
+    onUpdate: (payment: PaymentType) => void;
+    refreshKey: number;
 }
 
-export default function PaymentsTable({ payments, onDelete, onUpdate }: Props) {
-  const [filterText, setFilterText] = useState('');
+export default function PaymentsTable({ onDelete, onUpdate, refreshKey }: Props) {
+  const { fetchPaginatedPayments } = usePaymentApi()
 
-  // Filtrado de proveedores por nombre o CUIT
-  const filteredPayments = payments.filter(
-    (s) =>
-      s.document_number.toLowerCase().includes(filterText.toLowerCase()) ||
-      s.voucher_number.includes(filterText)
-  );
+  const [data, setData] = useState<PaymentType[]>([]);
+  const [totalRows, setTotalRows] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [perPage, setPerPage] = useState(50);
+  const [page, setPage] = useState(1);
+  const [searchText, setSearchText] = useState('');
 
-  // Estilos personalizados
-  const customStyles = {
-    headCells: {
-      style: {
-        fontSize: '0.9rem', // tamaño de fuente de encabezados
-        fontWeight: 'bold',
-      },
-    },
-    cells: {
-      style: {
-        fontSize: '0.85rem', // tamaño de fuente de celdas
-        whiteSpace: 'nowrap', // evita que botones o texto largo se rompa en varias líneas
-      },
-    },
+  const searchTimeout = useRef<NodeJS.Timeout | null>(null);
+
+  const fetchPayments = async () => {
+    setLoading(true);
+    try {
+      const offset = (page - 1) * perPage;
+      const { results, total } = await fetchPaginatedPayments({
+        limit: perPage,
+        offset,
+        search: searchText,
+      });
+      setData(results);
+      setTotalRows(total);
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
   };
 
+  useEffect(() => {
+    if (searchTimeout.current) clearTimeout(searchTimeout.current);
+    searchTimeout.current = setTimeout(() => {
+      fetchPayments();
+    }, 400);
+  }, [page, perPage, searchText, refreshKey]);
+
+  const handlePageChange = (newPage: number) => setPage(newPage);
+    const handlePerRowsChange = (newPerPage: number, newPage: number) => {
+      setPerPage(newPerPage);
+      setPage(newPage);
+    };
+  
+  const columns = useMemo(() => getColumns({ onDelete, onUpdate }), [onDelete, onUpdate]);
+    
+
   return (
-    <div>
-      {/* Input de búsqueda */}
+    <>
       <input
         type="text"
         placeholder="Buscar por nombre o CUIT"
-        value={filterText}
-        onChange={(e) => setFilterText(e.target.value)}
         className="form-control mb-2"
+        value={searchText}
+        onChange={(e) => {
+          setSearchText(e.target.value);
+          setPage(1);
+        }}
       />
 
-      {/* Tabla React */}
-      <DataTable
-        columns={getColumns({ onDelete, onUpdate })}
-        data={filteredPayments}
+      <GenericDataTable
+        data={data}
+        columns={columns} 
         pagination
-        responsive
-        highlightOnHover
-        fixedHeader
-        expandableRows
+        paginationServer
+        paginationTotalRows={totalRows}
+        onChangePage={handlePageChange}
+        onChangeRowsPerPage={handlePerRowsChange}
         expandableRowsComponent={PaymentsExpandedComponent}
-        striped
-        conditionalRowStyles={[
-          {
-            when: (row) => !row.is_active,
-            style: {
-              backgroundColor: '#e0e0e0',
-              color: '#999',
-              '&:hover': {
-                backgroundColor: '#4ab8ff',
-              },
-            },
-          },
-          {
-            when: (row) => row.is_active,
-            style: {
-              '&:hover': {
-                backgroundColor: '#4ab8ff',
-              },
-            },
-          },
-        ]}
-        customStyles={customStyles}
+        loading={loading}
+        enableFilter={false}
       />
-    </div>
+    </>
   );
 }

@@ -32,21 +32,25 @@ export const refreshToken = async () => {
 // ───── Validación de token ─────
 export async function validateToken(token: string) {
   const axios = createAxiosInstance();
+  console.log("validando token...")
   await axios.post('token/verify/', { token });
 }
 
 // ───── Login ─────
 export const login = async (username: string, password: string) => {
+  console.log("ingrese al login")
   const axios = createAxiosInstance();
   const response = await axios.post('token/', { username, password });
   const data = response.data;
   saveTokens(data.access, data.refresh);
+  console.log("guardo el token en localstorage")
   return data;
 };
 
 // ───── Logout ─────
 export const logout = () => {
   removeTokens();
+  console.log("elimine el token")
 };
 
 // ───── Export ─────

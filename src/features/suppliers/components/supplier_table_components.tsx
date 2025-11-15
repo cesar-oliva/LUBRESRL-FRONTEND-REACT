@@ -41,7 +41,6 @@ export default function SuppliersTable({ onDelete, onUpdate, refreshKey }: Props
   };
 
   useEffect(() => {
-    // Debounce manual
     if (searchTimeout.current) clearTimeout(searchTimeout.current);
     searchTimeout.current = setTimeout(() => {
       fetchSuppliers();

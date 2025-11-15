@@ -129,17 +129,18 @@ export default function AddPaymentModal({
     try {
       const supplier = await getSupplierByDocumentNumber(cuit);
       // Setear datos
+      console.log(supplier)
       setFormData((prev) => ({
         ...prev,
         supplier: supplier.id,
         razon_social: supplier.name || '',
-        tax_condition: supplier.tax_condition?.name || '',
+        tax_condition: supplier.tax_condition_choice?.name || '',
         tax_payer: supplier.document_type?.name || '',
-        supplier_withholdings: supplier.withholdings || [],
+        supplier_withholdings: supplier.withholdings.withholding || [],
       }));
 
       // Setear regímenes
-      setRegimenes(supplier.regimens_detail || []);
+      setRegimenes(supplier.regimens_details || []);
       setRegimenSeleccionado(null); // resetear selección previa si hubo
       setCuitError('');
     } catch (error) {
@@ -224,6 +225,7 @@ export default function AddPaymentModal({
 
 }, [formData.amount, formData.taxable_base, formData.supplier_withholdings]);
 
+  
   if (loading) return <p>Cargando datos del formulario...</p>;
 
   return (
@@ -493,7 +495,7 @@ export default function AddPaymentModal({
                   </tr>
                 </thead>
                 <tbody>
-                  {retentions.map((r) => (
+                  {withholding.map((r) => (
                     <tr key={r.id}>
                       <td>{r.name}</td>
                       <td>{r.rate} %</td>
@@ -506,6 +508,15 @@ export default function AddPaymentModal({
 
             {/* Monto neto separado debajo de la tabla */}
           </div>
+        </div>
+        <div className="col-md-4 pe-2">
+            <TextInput
+              label="Forma de Pago"
+              value={formData.payment_method}
+              onChange={(e) =>
+                setFormData({ ...formData, payment_method: e.target.value })
+              }
+            />
         </div>
         <hr />
         <div className="row">
