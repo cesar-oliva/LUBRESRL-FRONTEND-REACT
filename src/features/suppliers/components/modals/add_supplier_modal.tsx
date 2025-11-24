@@ -3,7 +3,7 @@ import '@styles/modal_style.css';
 
 // 🧩 Components
 import BaseModal from '@components/modals/base_modal';
-import { TextInput, FormErrorsDisplay, SelectInput } from '@components/forms';
+import { FormErrorsDisplay } from '@components/forms';
 import {
   SupplierRegimens,
   SupplierDocumentInfo,
@@ -17,6 +17,7 @@ import {
   SupplierType,
   SupplierApiPayload,
   SupplierAddressType,
+  SuspendedSubjectType,
 } from '@features/suppliers/types';
 
 import { ErrorValue } from '@features/common/types/form_errors';
@@ -33,6 +34,7 @@ import {
   useDocumentApi,
   useTaxRegimenApi,
   useTaxPayerApi,
+  useSuspendedSubjectApi,
 } from '@features/suppliers/apis';
 
 // 🛠️ utils
@@ -66,8 +68,9 @@ export default function AddSupplierModal({
     taxConditions: [] as TaxConditionType[],
     taxRegimens: [] as IncomeTaxRegimenType[],
     taxPayers: [] as TaxPayerType[],
+    suspendedSubjects: [] as SuspendedSubjectType[],
   });
-  const [addresses, setAddresses] = useState<SupplierAddressType[]>([]); // Asegúrate de mantener las direcciones en este estado
+  const [addresses_details, setAddresses] = useState<SupplierAddressType[]>([]); // Asegúrate de mantener las direcciones en este estado
   const [loading, setLoading] = useState(true);
   const [formErrors, setFormErrors] = useState<Record<string, ErrorValue>>({});
 
@@ -83,22 +86,26 @@ export default function AddSupplierModal({
         const { fetchTaxConditionsList } = useTaxConditionApi();
         const { fetchTaxRegimensList } = useTaxRegimenApi();
         const { fetchTaxPayersList } = useTaxPayerApi();
+        const { fetchSuspendedSubjectsList } = useSuspendedSubjectApi();
         const [
           documentsData,
           taxConditionsData,
           taxRegimensData,
           taxPayersData,
+          suspendedSubjectsData,
         ] = await Promise.all([
           fetchDocumentTypesList(),
           fetchTaxConditionsList(),
           fetchTaxRegimensList(),
           fetchTaxPayersList(),
+          fetchSuspendedSubjectsList(),
         ]);
 
         setLists({
           documents: documentsData,
           taxConditions: taxConditionsData,
           taxPayers: taxPayersData,
+          suspendedSubjects: suspendedSubjectsData,
           taxRegimens: taxRegimensData.map((tr) => ({
             code_regimen: tr.code_regimen,
             description: tr.description,
@@ -139,7 +146,7 @@ export default function AddSupplierModal({
     e.preventDefault();
     const errors: Record<string, string[]> = {};
 
-    if (!addresses || addresses.length === 0) {
+    if (!addresses_details || addresses_details.length === 0) {
       errors.addresses = ['Debe agregar al menos una dirección'];
     }
 
@@ -164,6 +171,13 @@ export default function AddSupplierModal({
       errors.tax_condition = ['Debe ingresar Condición Tributaria'];
     }
 
+    if (
+      !formData.suspended_subjects_choice ||
+      !formData.suspended_subjects_choice.id
+    ) {
+      errors.suspended_subjects = ['Debe ingresar Sujeto Suspendido'];
+    }
+
     if (!formData.document_number) {
       errors.document_number = ['Debe ingresar un número de documento'];
     }
@@ -173,7 +187,7 @@ export default function AddSupplierModal({
       return; // corta el submit
     }
 
-    const updatedFormData = { ...formData, addresses };
+    const updatedFormData = { ...formData, addresses_details };
 
     try {
       const payload = buildSupplierApiPayload(updatedFormData);
@@ -195,16 +209,19 @@ export default function AddSupplierModal({
   // ----------------------
 
   useEffect(() => {
-    if (initialData?.addresses_details && initialData.addresses_details.length > 0) {
-      const parsedAddresses = initialData.addresses_details.map(addr => ({
+    if (
+      initialData?.addresses_details &&
+      initialData.addresses_details.length > 0
+    ) {
+      const parsedAddresses = initialData.addresses_details.map((addr) => ({
         ...addr,
         address: {
           ...addr.address,
           town: addr.address.town ?? null,
-        }
+        },
       }));
       setAddresses(parsedAddresses);
-      setFormData(prev => ({
+      setFormData((prev) => ({
         ...prev,
         addresses: parsedAddresses,
       }));
@@ -212,7 +229,8 @@ export default function AddSupplierModal({
   }, [initialData]);
 
   const handleAddAddress = () => {
-    const lastAddress = formData.addresses_details?.[formData.addresses_details.length - 1];
+    const lastAddress =
+      formData.addresses_details?.[formData.addresses_details.length - 1];
     const raw_address = buildRawAddress(lastAddress?.address ?? {});
 
     const newAddress: SupplierAddressType & {
@@ -287,64 +305,52 @@ export default function AddSupplierModal({
               document_type: formData.document_type_choice,
               document_number: formData.document_number,
               tax_condition: formData.tax_condition_choice,
+              suspended_subjects: formData.suspended_subjects_choice,
+              name: formData.name,
+              tax_payer: formData.tax_payer_choice,
             }}
             documents={lists.documents}
             taxConditions={lists.taxConditions}
+            taxPayers={lists.taxPayers}
+            suspendedSubjects={lists.suspendedSubjects}
             onChange={(newData) =>
-              setFormData((prev) => ({ ...prev,   
-                document_type_choice: newData.document_type ?? prev.document_type_choice,
-                document_number: newData.document_number ?? prev.document_number,
-                tax_condition_choice: newData.tax_condition ?? prev.tax_condition_choice,
+              setFormData((prev) => ({
+                ...prev,
+                document_type_choice:
+                  newData.document_type ?? prev.document_type_choice,
+                document_number:
+                  newData.document_number ?? prev.document_number,
+                tax_condition_choice:
+                  newData.tax_condition ?? prev.tax_condition_choice,
+                suspended_subjects_choice:
+                  newData.suspended_subjects ?? prev.suspended_subjects_choice,
+                name: newData.name ?? prev.name,
+                tax_payer_choice: newData.tax_payer ?? prev.tax_payer_choice,
               }))
             }
             formErrors={normalizeFormErrorsForDocumentInfo(formErrors)}
           />
         </div>
-        <div className="row">
-          <div className="col-md-8">
-            <TextInput
-              label="Razón Social"
-              name="name"
-              value={formData.name}
-              error={formErrors?.name as string | string[]}
-              onChange={(e) =>
-                setFormData({ ...formData, name: e.target.value })
-              }
-              required
-            />
-          </div>
-          <div className="col-md-4 pe-2 py-2">
-            <SelectInput
-              label="Contribuyente"
-              name="tax_payer"
-              value={formData.tax_payer_choice?.id ?? 0}
-              options={lists.taxPayers}
-              getOptionValue={(d: TaxPayerType) => d.id}
-              getOptionLabel={(d: TaxPayerType) => d.name}
-              onChange={(sel) => setFormData({ ...formData, tax_payer_choice: sel })}
-              required
-              error={formErrors?.tax_payer as string | string[]}
-            />
-          </div>
-        </div>
-        <hr />
+
         {/* Regimen */}
         <SupplierRegimens
           taxRegimens={lists.taxRegimens}
           selectedRegimens={formData.regimens_details}
-          onChange={(items) => setFormData({ ...formData, regimens_details: items })}
+          onChange={(items) =>
+            setFormData({ ...formData, regimens_details: items })
+          }
         />
-        <hr />
+
         {/* Address */}
         <div className="row">
           <SupplierAddressForm
-            addresses={addresses}
+            addresses={addresses_details}
             setAddresses={setAddresses}
             handleAddAddress={handleAddAddress}
             error={formErrors?.addresses as string[]}
           />
         </div>
-        <hr />
+
         <div className="row">
           {/* Contact */}
           <SupplierContactInfo

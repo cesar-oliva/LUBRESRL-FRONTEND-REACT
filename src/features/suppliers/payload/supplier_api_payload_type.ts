@@ -1,13 +1,13 @@
-import { SupplierAddressType} from './supplier_address_type';
+import { SupplierAddressApiPayload } from '@features/suppliers/payload';
 
 export interface SupplierApiPayload {
   document_type: number;
   tax_condition: number;
   tax_payer: string;
-  regimens: string[]
+  regimens: string[];
   document_number: string;
   name: string;
-  addresses: SupplierAddressType[]
+  addresses: SupplierAddressApiPayload[];
   website: string | null;
   phone: string;
   email: string;

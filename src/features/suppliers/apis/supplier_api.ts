@@ -1,6 +1,59 @@
 import { SupplierType } from '@features/suppliers/types/supplier_type';
 import createAxiosInstance from '@services/axios_instance_service';
 
+/** ─────────────────────────── Utilidad global ─────────────────────────── */
+const extractBackendErrorMessage = (error: any): string => {
+  if (!error.response) return 'Error de red o servidor no disponible';
+
+  const data = error.response.data;
+
+  // Si backend envía un mensaje directo
+  if (typeof data === 'string') return data;
+  if (data.message) return data.message;
+  if (data.detail) return data.detail;
+
+  if (typeof data === 'object') {
+    const messages = [];
+    for (const key in data) {/** ─────────────────────────── Utilidad global ─────────────────────────── */
+const extractBackendErrorMessage = (error: any): string => {
+  if (!error.response) return 'Error de red o servidor no disponible';
+
+  const data = error.response.data;
+
+  // Si backend envía un mensaje directo
+  if (typeof data === 'string') return data;
+  if (data.message) return data.message;
+  if (data.detail) return data.detail;
+
+  // Si es un dict de errores de validación (DRF)
+  if (typeof data === 'object') {
+    const messages = [];
+    for (const key in data) {
+      const value = data[key];
+      if (Array.isArray(value)) {
+        messages.push(`${key}: ${value.join(', ')}`);
+      } else {
+        messages.push(`${key}: ${value}`);
+      }
+    }
+    return messages.join(' | ');
+  }
+
+  return 'Error desconocido del servidor';
+};
+      const value = data[key];
+      if (Array.isArray(value)) {
+        messages.push(`${key}: ${value.join(', ')}`);
+      } else {
+        messages.push(`${key}: ${value}`);
+      }
+    }
+    return messages.join(' | ');
+  }
+
+  return 'Error desconocido del servidor';
+};
+
 /** ─────────────────────────── CRUD Proveedores ─────────────────────────── */
 export const fetchSuppliersList = async (): Promise<SupplierType[]> => {
   const axiosInstance = createAxiosInstance();
@@ -18,8 +71,7 @@ export const createSupplier = async (
     return response.data;
   } catch (error: any) {
     if (error.response) {
-      console.error('Validation errors:', error.response.data);
-      throw new Error(JSON.stringify(error.response.data));
+      throw new Error(extractBackendErrorMessage(error));
     }
     throw error;
   }
@@ -30,17 +82,25 @@ export const updateSupplier = async (
   data: SupplierType
 ): Promise<SupplierType> => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.put<SupplierType>(
-    `/supply/suppliers/${document_number}/`,
-    data
-  );
-  return response.data;
+  try {
+    const response = await axiosInstance.put<SupplierType>(
+      `/supply/suppliers/${document_number}/`,
+      data
+    );
+    return response.data;
+  } catch (error: any) {
+    throw new Error(extractBackendErrorMessage(error));
+  }
 };
 
 export const deleteSupplier = async (cuit: string) => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.delete(`/supply/suppliers/${cuit}/`);
-  return response.data;
+  try {
+    const response = await axiosInstance.delete(`/supply/suppliers/${cuit}/`);
+    return response.data;
+  } catch (error: any) {
+    throw new Error(extractBackendErrorMessage(error));
+  }
 };
 
 /** ─────────────────────────── Upload Supplier File ─────────────────────────── */
@@ -49,42 +109,59 @@ export const uploadSupplierFile = async (
   onProgress?: (percent: number) => void
 ) => {
   const formData = new FormData();
-  formData.append('supplierFile', file); // coincide con Django
-  const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.post(
-    '/supply/suppliers-files/upload/',
-    formData,
-    {
-      headers: { 'Content-Type': 'multipart/form-data' },
-      onUploadProgress: (event) => {
-        if (!event.total) return;
-        const percent = Math.round((event.loaded * 100) / event.total);
-        if (onProgress) onProgress(percent);
-      },
-    }
-  );
+  formData.append('supplierFile', file);
 
-  return response.data;
+  const axiosInstance = createAxiosInstance();
+
+  try {
+    const response = await axiosInstance.post(
+      '/supply/suppliers-files/upload/',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (event) => {
+          if (!event.total) return;
+          const percent = Math.round((event.loaded * 100) / event.total);
+          if (onProgress) onProgress(percent);
+        },
+      }
+    );
+    return response.data;
+  } catch (error: any) {
+    throw new Error(extractBackendErrorMessage(error));
+  }
 };
-/** ─────────────────────────── Search Supplier by cuil ─────────────────────────── */
+
+/** ─────────────────────────── Search Supplier by CUIT ─────────────────────────── */
 export const getSupplierByDocumentNumber = async (
   document_number: string
 ): Promise<SupplierType> => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get<SupplierType>(
-    `/supply/suppliers/${document_number}/`
-  );
-  return response.data;
+  try {
+    const response = await axiosInstance.get<SupplierType>(
+      `/supply/suppliers/${document_number}/`
+    );
+    return response.data;
+  } catch (error: any) {
+    throw new Error(extractBackendErrorMessage(error));
+  }
 };
 
-/** ─────────────────────────── Json Tax Groos Supplier ─────────────────────────── */
+
+/** ─────────────────────────── Json Tax Supplier ─────────────────────────── */
 export const getSupplierJsonByCuit = async (cuit: string) => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get(
-    `/supply/suppliers-files/search-by-cuit/${cuit}/`
-  );
-  return response.data;
+  try {
+    const response = await axiosInstance.get(
+      `/supply/suppliers-files/search-by-cuit/${cuit}/`
+    );
+    return response.data;
+  } catch (error: any) {
+    throw new Error(extractBackendErrorMessage(error));
+  }
 };
+
+
 /** ─────────────────────────── Paginations ─────────────────────────── */
 export const fetchPaginatedSuppliers = async ({
   limit,
@@ -98,20 +175,20 @@ export const fetchPaginatedSuppliers = async ({
   ordering?: string;
 }) => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get('/supply/suppliers/', {
-    params: {
-      limit,
-      offset,
-      search,
-      ordering,
-    },
-  });
+  try {
+    const response = await axiosInstance.get('/supply/suppliers/', {
+      params: { limit, offset, search, ordering },
+    });
 
-  return {
-    results: response.data.results,
-    total: parseInt(response.headers['x-total-count'], 10),
-  };
+    return {
+      results: response.data.results,
+      total: parseInt(response.headers['x-total-count'], 10),
+    };
+  } catch (error: any) {
+    throw new Error(extractBackendErrorMessage(error));
+  }
 };
+
 /** ─────────────────────────── Hook personalizado ─────────────────────────── */
 export const useSupplierApi = () => {
   return {

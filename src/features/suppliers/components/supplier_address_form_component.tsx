@@ -6,16 +6,23 @@ import { SupplierAddressTable } from '@features/suppliers/components';
 import Location from '@features/common/components/location_component';
 import AddressForm from '@features/common/components/address_form_component';
 
-
 // 🧠 Types
 import {
   SupplierAddressType,
   defaultSupplierAddress,
 } from '@features/suppliers/types/';
-import { TownType, StreetOptionsType, AddressOptionsType } from '@features/common/types';
+import {
+  TownType,
+  StreetOptionsType,
+  AddressOptionsType,
+} from '@features/common/types';
 
 // 🌐 API Hooks
-import { useTownApi, useStreetTypeApi, useAddressTypeApi } from '@features/common/apis';
+import {
+  useTownApi,
+  useStreetTypeApi,
+  useAddressTypeApi,
+} from '@features/common/apis';
 
 type SupplierAddressFormProps = {
   addresses: SupplierAddressType[];
@@ -71,19 +78,20 @@ export default function SupplierAddressForm({
 
   useEffect(() => {
     if (addresses.length > 0) {
-      setNewAddress(addresses[0]);  // Carga el primer address en el formulario
+      setNewAddress(addresses[0]); // Carga el primer address en el formulario
     } else {
       setNewAddress(defaultSupplierAddress); // Si no hay direcciones, limpia
     }
   }, [addresses]);
 
-  const firstTownValue = addresses.length > 0
-    ? {
-        state: addresses[0].address?.town?.city?.state?.id,
-        code: addresses[0].address?.town.code,
-        town: addresses[0].address?.town,
-      }
-    : { state: '', code: '', town: undefined };
+  const firstTownValue =
+    addresses.length > 0
+      ? {
+          state: addresses[0].address?.town?.city?.state?.id,
+          code: addresses[0].address?.town.code,
+          town: addresses[0].address?.town,
+        }
+      : { state: '', code: '', town: undefined };
 
   const [selectedTown, setSelectedTown] = useState(firstTownValue);
 
@@ -116,12 +124,10 @@ export default function SupplierAddressForm({
     if (isFirstAddress) {
       if (!newAddress.address.street_type?.id)
         addrErrors.push('Tipo de calle obligatorio');
-      if (!newAddress.address.street)
-        addrErrors.push('Calle obligatoria');
+      if (!newAddress.address.street) addrErrors.push('Calle obligatoria');
       if (!newAddress.address_type?.id)
         addrErrors.push('Tipo de dirección obligatorio');
     }
-
 
     if (addrErrors.length > 0) {
       setLocalError(`Dirección inválida: ${addrErrors.join(', ')}`);
@@ -178,7 +184,7 @@ export default function SupplierAddressForm({
         />
       </div>
       <div className="row">
-        <div className="col-md-2 pe-2 py-2">
+        <div className="col-md-2 pe-2">
           <SelectInput
             label="Tipo"
             name="street_type"
@@ -350,7 +356,7 @@ export default function SupplierAddressForm({
             }
           />
         </div>
-        <div className="col-md-4 pe-2 py-2">
+        <div className="col-md-4 pe-2">
           <SelectInput
             label="Tipo de Dirección"
             name="address_type"

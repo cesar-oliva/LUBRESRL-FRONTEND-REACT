@@ -42,7 +42,7 @@ export default function UploadSupplierModal({ onCancel, onSuccess }: Props) {
   };
 
   return (
-    <BaseModal title="Actualizar Proveedores" onCancel={onCancel} width="sm">
+    <BaseModal title="Actualizar Proveedores" onCancel={onCancel} width="lg">
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <input

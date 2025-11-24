@@ -1,18 +1,21 @@
-import {
-  SupplierType,
-  SupplierApiPayload,
-  SupplierAddressType,
-} from '@features/suppliers/types';
+import { SupplierType } from '@features/suppliers/types';
+import { SupplierApiPayload } from '@features/suppliers/payload';
+import { SupplierAddressApiPayload } from '@features/suppliers/payload';
 
-export const buildSupplierApiPayload = (data: SupplierType): SupplierApiPayload => {
+export const buildSupplierApiPayload = (
+  data: SupplierType
+): SupplierApiPayload => {
   const regimenCodes = data.regimens_details
     .filter((r) => r.code_regimen)
     .map((r) => String(r.code_regimen));
 
-  const normalizedAddresses: SupplierAddressType[] = data.addresses_details.map(
-    (addr) => ({
+  console.log('buildSupplierApiPayload data:', data);
+  console.log('regimens_details:', data.regimens_details);
+  console.log('addresses_details:', data.addresses_details);
+
+  const normalizedAddresses: SupplierAddressApiPayload[] =
+    data.addresses_details?.map((addr) => ({
       address: {
-        ...addr.address,
         id: addr.address?.id ?? 0,
         street: addr.address?.street ?? '',
         number: addr.address?.number ?? '',
@@ -25,13 +28,11 @@ export const buildSupplierApiPayload = (data: SupplierType): SupplierApiPayload 
         additional_reference: addr.address?.additional_reference ?? '',
         raw_address: addr.address?.raw_address ?? '',
         street_type: addr.address?.street_type?.id ?? '',
-        town: addr.town ?? 0, 
+        town: addr.town ?? 0,
       },
-      address_type: addr.address_type.id ?? '',
+      address_type: addr.address_type?.id ?? '',
       is_primary: addr.is_primary ?? false,
-    })
-  );
-  
+    })) ?? [];
 
   return {
     document_type: data.document_type_choice.id,
@@ -50,4 +51,3 @@ export const buildSupplierApiPayload = (data: SupplierType): SupplierApiPayload 
     is_active: data.is_active,
   };
 };
-

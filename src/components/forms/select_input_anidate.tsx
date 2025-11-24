@@ -25,7 +25,7 @@ export default function SelectInput<T>({
 }: SelectInputProps<T>) {
   return (
     <div className="mb-2">
-      <label>
+      <label className="mb-2">
         {label} {required && <span className="text-danger">*</span>}
       </label>
       <select
