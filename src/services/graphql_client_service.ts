@@ -4,7 +4,7 @@ import useTenant from "@hooks/use_tenant_hook";
 export const createGraphQLClient = () => {
   const tenant = useTenant();
   const link = new HttpLink({
-    uri: tenant ? `http://${tenant}.local:9000/graphql` : "",
+    uri: tenant ? `http://${tenant}.local:8080/graphql` : "",
     headers: {
       Authorization: `Bearer ${localStorage.getItem("access_token") || ""}`,
     },
