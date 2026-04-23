@@ -29,10 +29,11 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: '0.0.0.0',
     allowedHosts: [
-      'lubresrl.local',
-      'intrasrl.local',
-      'tenant.local',
-      '192.168.20.253',
+      'sarha.lubresrl.local',
+      'sarha.intrasrl.local',
+      'sarha.tenant.local',
+      '192.168.1.13',
+      
     ],
      // Proxy para redirigir las peticiones API a tu backend HTTP
     proxy: {

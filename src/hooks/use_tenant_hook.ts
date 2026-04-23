@@ -1,7 +1,13 @@
 const useTenant = () => {
   const hostname = window.location.hostname;
-  const subdomain = hostname.split('.')[0];
-  return subdomain || null;
+  const parts = hostname.split('.');
+
+  if (parts.length >= 3) {
+    // sarha.lubresrl.local → lubresrl
+    return parts[1];
+  }
+
+  return null;
 };
 
 export default useTenant;

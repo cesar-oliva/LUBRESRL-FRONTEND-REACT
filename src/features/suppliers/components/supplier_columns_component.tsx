@@ -46,7 +46,7 @@ export const getColumns = ({
       name: 'Razón Social',
       selector: (row) => row.name,
       sortable: true,
-      width: '200px',
+      width: '220px',
       style: { textAlign: 'center' },
       conditionalCellStyles: [
         {
@@ -61,7 +61,7 @@ export const getColumns = ({
     },
     {
       name: 'Condición',
-      selector: (row) => row.tax_condition_choice?.name ?? '-',
+      selector: (row) => row.tax_condition.name ?? '-',
       sortable: true,
       width: '120px',
       style: { textAlign: 'center' },
@@ -77,25 +77,9 @@ export const getColumns = ({
       ]
     },
     {
-      name: 'Domicilio',
-      selector: renderAddress,
-      width: '250px',
-      style: { textAlign: 'center' },
-      conditionalCellStyles: [
-        {
-          when: row => !row.is_active,
-          style: {
-            color: '#999',            // texto gris
-            backgroundColor: '#fab6bd', // fondo gris claro
-            fontStyle: 'italic'
-          }
-        }
-      ]
-    },
-    {
       name: 'Tipo',
-      selector: renderAddressType,
-      width: '80px',
+      selector: (row) => row.tax_payer.name ?? '-',
+      width: '120px',
       style: { textAlign: 'center' },
       conditionalCellStyles: [
         {
@@ -109,9 +93,9 @@ export const getColumns = ({
       ]
     },
     {
-      name: 'Localidad',
-      selector: renderTown,
-      width: '190px',
+      name: 'Domicilio Fiscal',
+      selector: (row) => row.addresses?.[0]?.raw_address ?? '-',
+      width: '350px',
       style: { textAlign: 'center' },
       conditionalCellStyles: [
         {

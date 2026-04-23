@@ -1,5 +1,7 @@
 import { SupplierType } from '@features/suppliers/types/supplier_type';
 import createAxiosInstance from '@services/axios_instance_service';
+import { MessageResponse } from '@features/common/types/message_response_type';
+import { PaginatedResponse } from '@features/common/types/paginated_response_type';
 
 /** ─────────────────────────── Utilidad global ─────────────────────────── */
 const extractBackendErrorMessage = (error: any): string => {
@@ -14,7 +16,8 @@ const extractBackendErrorMessage = (error: any): string => {
 
   if (typeof data === 'object') {
     const messages = [];
-    for (const key in data) {/** ─────────────────────────── Utilidad global ─────────────────────────── */
+    for (const key in data) 
+{/** ─────────────────────────── Utilidad global ─────────────────────────── */
 const extractBackendErrorMessage = (error: any): string => {
   if (!error.response) return 'Error de red o servidor no disponible';
 
@@ -57,10 +60,18 @@ const extractBackendErrorMessage = (error: any): string => {
 /** ─────────────────────────── CRUD Proveedores ─────────────────────────── */
 export const fetchSuppliersList = async (): Promise<SupplierType[]> => {
   const axiosInstance = createAxiosInstance();
-  const response = await axiosInstance.get<SupplierType[]>('/supply/suppliers/');
-  return response.data;
-};
 
+  const response = await axiosInstance.get<
+    MessageResponse<PaginatedResponse<SupplierType>>
+  >('/supply/suppliers/');
+
+  console.log("FULL RESPONSE:", response);
+  console.log("DATA:", response.data);
+  console.log("INNER DATA:", response.data?.data);
+  console.log("RESULTS:", response.data?.data?.results);
+
+  return response.data.data.results;
+};
 
 export const createSupplier = async (
   data: SupplierType
@@ -115,7 +126,7 @@ export const uploadSupplierFile = async (
 
   try {
     const response = await axiosInstance.post(
-      '/supply/suppliers-files/upload/',
+      '/supply/supplier-files-upload/',
       formData,
       {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -153,7 +164,7 @@ export const getSupplierJsonByCuit = async (cuit: string) => {
   const axiosInstance = createAxiosInstance();
   try {
     const response = await axiosInstance.get(
-      `/supply/suppliers-files/search-by-cuit/${cuit}/`
+      `/supply/supplier-files-query/search-by-cuit/${cuit}/`
     );
     return response.data;
   } catch (error: any) {
@@ -163,6 +174,32 @@ export const getSupplierJsonByCuit = async (cuit: string) => {
 
 
 /** ─────────────────────────── Paginations ─────────────────────────── */
+// export const fetchPaginatedSuppliers = async ({
+//   limit,
+//   offset,
+//   search,
+//   ordering,
+// }: {
+//   limit: number;
+//   offset: number;
+//   search?: string;
+//   ordering?: string;
+// }) => {
+//   const axiosInstance = createAxiosInstance();
+//   try {
+//     const response = await axiosInstance.get('/supply/suppliers/', {
+//       params: { limit, offset, search, ordering },
+//     });
+
+//     return {
+//       results: response.data.results,
+//       total: parseInt(response.headers['x-total-count'], 10),
+//     };
+//   } catch (error: any) {
+//     throw new Error(extractBackendErrorMessage(error));
+//   }
+// };
+
 export const fetchPaginatedSuppliers = async ({
   limit,
   offset,
@@ -175,14 +212,19 @@ export const fetchPaginatedSuppliers = async ({
   ordering?: string;
 }) => {
   const axiosInstance = createAxiosInstance();
+
   try {
-    const response = await axiosInstance.get('/supply/suppliers/', {
+    const response = await axiosInstance.get<
+      MessageResponse<PaginatedResponse<SupplierType>>
+    >('/supply/suppliers/', {
       params: { limit, offset, search, ordering },
     });
 
+    console.log("PAGINATED RESPONSE:", response.data);
+
     return {
-      results: response.data.results,
-      total: parseInt(response.headers['x-total-count'], 10),
+      results: response.data.data.results,
+      total: response.data.data.count,
     };
   } catch (error: any) {
     throw new Error(extractBackendErrorMessage(error));
