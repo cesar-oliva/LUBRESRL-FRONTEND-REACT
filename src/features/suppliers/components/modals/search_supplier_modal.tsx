@@ -6,7 +6,7 @@ interface Props {
   onCancel: () => void;
   onSearch: (
     document_number: string
-  ) => Promise<{ status: string; message: string }>;
+  ) => Promise<{ status: string; message: string; messageType: 'info' | 'warning' | 'error' }>;
 }
 
 interface SupplierRecord {
@@ -22,6 +22,7 @@ interface SupplierRecord {
 export default function SearchSupplierModal({ onCancel }: Props) {
   const [cuit, setCuit] = useState('');
   const [message, setMessage] = useState('');
+  const [messageType, setMessageType] = useState<'info' | 'warning' | 'error'>('info');
   const [loading, setLoading] = useState(false);
 
   const formatDate = (str: string) => {
@@ -41,7 +42,8 @@ export default function SearchSupplierModal({ onCancel }: Props) {
       const data = await getSupplierJsonByCuit(cuit);
 
       if (!data || data.length === 0) {
-        setMessage('No se encontró el supplier');
+        setMessage(`El CUIT ${cuit} no está en el listado. Se aplica la alícuota más alta vigente.`);
+        setMessageType('error');
       } else {
         const supplier: SupplierRecord = data[0];
         setMessage(
@@ -52,6 +54,7 @@ export default function SearchSupplierModal({ onCancel }: Props) {
             `Hasta: ${formatDate(supplier.HASTA)}\n` +
             `Porcentaje: ${supplier.PORCENTAJE || 'N/A'}`
         );
+        setMessageType('info');
       }
     } catch (err) {
       setMessage('Ocurrió un error en la búsqueda');
@@ -83,9 +86,17 @@ export default function SearchSupplierModal({ onCancel }: Props) {
       </form>
 
       {message && (
-        <div className="alert alert-info mt-3" role="alert">
+        <div className={`alert mt-3 ${
+             messageType === 'warning'
+             ? 'alert-warning'
+             : messageType === 'error'
+             ? 'alert-danger'
+             : 'alert-info'
+          }`}
+          role="alert"
+        >
           {message.split('\n').map((line, idx) => (
-            <div key={idx}>{line}</div>
+             <div key={idx}>{line}</div>
           ))}
         </div>
       )}
