@@ -2,10 +2,11 @@ import { useState, useEffect } from 'react';
 import { WithholdingType } from 'types/withholding_type';
 import { useWithholdingApi } from '@features/suppliers/apis/withholding_api';
 
-import useTenant from '@hooks/use_tenant_hook';
+import { getTenantFromHost } from '@hooks/use_tenant_hook';
+
 
 export default function WithholdingGrossPage() {
-  const tenant = useTenant();
+  const tenant = getTenantFromHost();
 
   const [withholdings, setWithholdings] = useState<WithholdingType[]>([]);
   const [loading, setLoading] = useState<boolean>(true);

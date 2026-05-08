@@ -7,11 +7,11 @@ import UploadSupplierModal from '@features/suppliers/components/modals/upload_su
 import SearchSupplierModal from '@features/suppliers/components/modals/search_supplier_modal';
 import { useSupplierApi, deleteSupplier } from '@features/suppliers/apis/supplier_api';
 import ModalWrapper from '@components/wrapper_component';
-import useTenant from '@hooks/use_tenant_hook';
+import { getTenantFromHost } from '@hooks/use_tenant_hook';
 import { SupplierType, SupplierApiPayload } from '@features/suppliers/types';
 
 export default function SuppliersPage() {
-  const tenant = useTenant();
+  const tenant = getTenantFromHost();
   const [error, setError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 

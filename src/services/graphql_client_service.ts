@@ -1,8 +1,9 @@
 import { ApolloClient, InMemoryCache, HttpLink } from "@apollo/client";
-import useTenant from "@hooks/use_tenant_hook";
+import { getTenantFromHost } from '@hooks/use_tenant_hook';
+
 
 export const createGraphQLClient = () => {
-  const tenant = useTenant();
+  const tenant = getTenantFromHost();
 
   const tenantDomain = import.meta.env.VITE_TENANT_DOMAIN;
   const apiPort = import.meta.env.VITE_API_PORT;

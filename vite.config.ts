@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => ({
     allowedHosts: [
       'sarha.lubresrl.local',
       'sarha.intrasrl.local',
-      'sarha.tenant.local',
+      'sarha.tenantsrl.local',
       '192.168.1.13',
       
     ],

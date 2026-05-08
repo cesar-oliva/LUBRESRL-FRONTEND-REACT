@@ -1,9 +1,10 @@
 import axios, { AxiosInstance, AxiosError } from 'axios';
 import { getDefaultAxiosConfig } from './axios_config';
-import useTenant from '@hooks/use_tenant_hook';
+import { getTenantFromHost } from '@hooks/use_tenant_hook';
+
 
 const createAxiosInstance = (): AxiosInstance => {
-  const tenant = useTenant() ?? undefined;
+  const tenant = getTenantFromHost() ?? undefined;
   const instance = axios.create(getDefaultAxiosConfig(tenant));
 
   instance.interceptors.response.use(

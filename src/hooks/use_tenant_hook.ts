@@ -1,13 +1,6 @@
-const useTenant = () => {
+export const getTenantFromHost = () => {
   const hostname = window.location.hostname;
   const parts = hostname.split('.');
 
-  if (parts.length >= 3) {
-    // sarha.lubresrl.local → lubresrl
-    return parts[1];
-  }
-
-  return null;
+  return parts.length >= 3 ? parts[1] : null;
 };
-
-export default useTenant;

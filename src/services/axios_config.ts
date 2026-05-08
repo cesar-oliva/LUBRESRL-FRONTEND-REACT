@@ -1,13 +1,15 @@
+import { getTenantFromHost } from '@hooks/use_tenant_hook';
+
+const isDev = import.meta.env.DEV;
+
 export const getDefaultAxiosConfig = (tenant?: string) => {
+  const tenantResolved = tenant ?? getTenantFromHost();
 
-  const tenantDomain = import.meta.env.VITE_TENANT_DOMAIN;
-  const apiPort = import.meta.env.VITE_API_PORT;
-  const name = import.meta.env.VITE_APP_NAME;
-
-  const baseURL =
-    tenant && import.meta.env.DEV
-      ? `http://${name}.${tenant}.${tenantDomain}:${apiPort}/api`
-      : import.meta.env.VITE_API_URL || '/api';
+  const baseURL = isDev
+    ? 'http://192.168.1.13:9000/api'
+    : tenantResolved
+      ? `http://sarha-api.${tenantResolved}.local/api`
+      : '/api';
 
   const token = localStorage.getItem('access_token');
 
