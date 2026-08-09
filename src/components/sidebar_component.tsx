@@ -134,6 +134,10 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
                 <FaIdBadge />
                 <span className="submenu-text">TimeLine</span>
               </NavLink>
+              <NavLink to="/rrhh/employees" className={linkClass}>
+                <FaIdBadge />
+                <span className="submenu-text">Empleados</span>
+              </NavLink>
             </div>
           )}
         </div>

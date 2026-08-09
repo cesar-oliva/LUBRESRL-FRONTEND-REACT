@@ -9,6 +9,7 @@ import LoginForm from '@features/auths/pages/login_page';
 import WithholdingGrossPage from '@features/withholdings/pages/withholding_gross_page';
 import WithholdingIncomePage from '@features/withholdings/pages/withholding_income_page';
 import ShowVacationTripPage from '@features/rrhh/pages/vacation_trip_timeline_page';
+import EmployeeListPage from '@features/rrhh/pages/employee_list_page';
 
 export const router = createBrowserRouter([
   {
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
           { path: 'withholding/gross', element: <WithholdingGrossPage /> },
           { path: 'withholding/income', element: <WithholdingIncomePage /> },
           { path: 'rrhh', element: <ShowVacationTripPage /> },
+          { path: 'rrhh/employees', element: <EmployeeListPage /> },
           { path: '*', element: <NotFound /> },
         ],
       },

@@ -1,3 +1,12 @@
+export type EmployeeType = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  document_number?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  active?: boolean;
+};
 import { 
   GenderType  
 } from '@features/common/types'
