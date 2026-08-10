@@ -32,14 +32,23 @@ export const VacationTimeline: React.FC<VacationTimelineProps> = ({ data }) => {
   const endRange = new Date(Math.max(...allDates.map((d) => d.getTime())));
 
   // Calcular ancho total según días
-  const totalDays = Math.ceil(
-    (endRange.getTime() - startRange.getTime()) / (1000 * 60 * 60 * 24)
+  const totalDays = Math.max(
+    Math.ceil(
+      (endRange.getTime() - startRange.getTime()) / (1000 * 60 * 60 * 24)
+    ),
+    1
   );
   const widthPerDay = 20; // px por día
-  const chartWidth = totalDays * widthPerDay;
+  const chartWidth = Math.max(totalDays * widthPerDay, 300);
 
   data.forEach((summary) => {
-    const employeeName = summary.contract?.employee_name ?? 'Empleado';
+    const employeeName =
+      summary.contract?.employee_name ||
+      `${summary.contract?.employee?.first_name ?? ''} ${
+        summary.contract?.employee?.last_name ?? ''
+      }`
+        .trim() ||
+      'Empleado';
 
     summary.trips?.forEach((trip, index) => {
       const startDate = new Date(trip.start_date);

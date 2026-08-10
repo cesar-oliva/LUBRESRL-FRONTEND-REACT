@@ -78,8 +78,8 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
     navigate('/login', { replace: true });
   };
 

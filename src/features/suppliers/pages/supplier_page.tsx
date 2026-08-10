@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import SuppliersHeader from '@features/suppliers/components/supplier_header_components';
+import PageHeader from '@features/common/components/page_header_component';
 import SuppliersTable from '@features/suppliers/components/supplier_table_components';
 import AddSupplierModal from '@features/suppliers/components/modals/add_supplier_modal';
 import DeleteSupplierModal from '@features/suppliers/components/modals/delete_supplier_modal';
@@ -100,10 +100,33 @@ export default function SuppliersPage() {
 
   return (
     <div className="container-fluid mt-4">
-      <SuppliersHeader
-        onAdd={() => setShowAddModal(true)}
-        onUpload={() => setShowUploadModal(true)}
-        onSearch={() => setShowSearchModal(true)}
+      <PageHeader
+        title="Proveedores"
+        actions={
+          <>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => setShowSearchModal(true)}
+            >
+              <i className="fa-solid fa-search"></i> Consultar Proveedor
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-success"
+              onClick={() => setShowAddModal(true)}
+            >
+              <i className="fa-solid fa-add"></i> Agregar Proveedor
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              onClick={() => setShowUploadModal(true)}
+            >
+              <i className="fa-solid fa-cloud-arrow-up"></i> Actualizar Alicuota
+            </button>
+          </>
+        }
       />
 
       {statusMessage && (

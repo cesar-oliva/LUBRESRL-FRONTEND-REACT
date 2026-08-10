@@ -1,6 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import AuthService from "@features/auths/services/auth_service";
-import createAxiosInstance from "@services/axios_instance_service";
 
 type AuthContextType = {
   isAuthenticated: boolean;
@@ -19,28 +18,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-  const checkAuth = async () => {
-    const token = AuthService.getAccessToken();
-    if (!token) {
-      setIsAuthenticated(false);
-      setLoading(false);
-      return;
-    }
+    const checkAuth = async () => {
+      const accessToken = AuthService.getAccessToken();
+      const refreshToken = AuthService.getRefreshToken();
 
-    try {
-      console.log("Validando token...");
-      await AuthService.validateToken(token); 
-      setIsAuthenticated(true);
-    } catch {
-      AuthService.logout(); 
-      setIsAuthenticated(false);
-    } finally {
-      setLoading(false);
-    }
-  };
+      if (!accessToken && !refreshToken) {
+        setIsAuthenticated(false);
+        setLoading(false);
+        return;
+      }
 
-  checkAuth();
-}, []);
+      try {
+        if (accessToken) {
+          await AuthService.validateToken(accessToken);
+        } else {
+          await AuthService.refreshToken();
+        }
+        setIsAuthenticated(true);
+      } catch {
+        if (refreshToken) {
+          try {
+            await AuthService.refreshToken();
+            setIsAuthenticated(true);
+          } catch {
+            AuthService.logout();
+            setIsAuthenticated(false);
+          }
+        } else {
+          AuthService.logout();
+          setIsAuthenticated(false);
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
 
   return (
     <AuthContext.Provider

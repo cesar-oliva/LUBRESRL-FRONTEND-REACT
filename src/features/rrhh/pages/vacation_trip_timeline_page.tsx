@@ -9,6 +9,9 @@ export default function ShowVacationTripPageTimeline() {
   const [vacationSummaryData, setVacationSummaryData] = useState<
     VacationSummaryType[] | null
   >(null);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
 
   useEffect(() => {
     async function loadData() {

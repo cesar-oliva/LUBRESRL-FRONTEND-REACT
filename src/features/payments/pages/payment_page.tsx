@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import PaymentsHeader from '@features/payments/components/payment_header_components';
+import PageHeader from '@features/common/components/page_header_component';
 import PaymentsTable from '@features/payments/components/payment_table_components';
 import AddPaymentModal from '@features/payments/components/modals/add_payment_modal';
 import DeletePaymentModal from '@features/payments/components/modals/delete_payment_modal';
@@ -87,7 +87,18 @@ export default function PaymentsPage() {
 
   return (
     <div className="container-fluid mt-4">
-      <PaymentsHeader onAdd={() => setShowAddModal(true)} />
+      <PageHeader
+        title="Pagos"
+        actions={
+          <button
+            type="button"
+            className="btn btn-outline-success"
+            onClick={() => setShowAddModal(true)}
+          >
+            <i className="fa-solid fa-add"></i> Agregar Pagos
+          </button>
+        }
+      />
 
       {statusMessage && (
         <div className="alert alert-success">{statusMessage}</div>
@@ -100,7 +111,7 @@ export default function PaymentsPage() {
             <PaymentsTable
               onDelete={openDeleteModal}
               onUpdate={openUpdateModal}
-              refreshKey={refreshTable} 
+              refreshKey={refreshTable}
             />
           )}
         </div>

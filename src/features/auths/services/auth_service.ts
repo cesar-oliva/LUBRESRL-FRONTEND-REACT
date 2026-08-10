@@ -26,13 +26,17 @@ export const refreshToken = async () => {
   const response = await axios.post('token/refresh/', { refresh });
   const data = response.data;
   localStorage.setItem(TOKEN_KEY, data.access);
+
+  if (data.refresh) {
+    localStorage.setItem(REFRESH_KEY, data.refresh);
+  }
+
   return data.access;
 };
 
 // ───── Validación de token ─────
 export async function validateToken(token: string) {
   const axios = createAxiosInstance();
-  console.log("validando token...")
   await axios.post('token/verify/', { token });
 }
 

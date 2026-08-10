@@ -6,9 +6,9 @@ import {
 } from '@features/rrhh/types'
 
 
-export interface ContractType{
+export interface ContractType {
   employee: EmployeeType;
-  type_contract : TypeContractType;
+  type_contract: TypeContractType;
   employment_agreement: EmployeeAgreementType;
   social_security: SocialSecurityType;
   start_date: string;

@@ -2,9 +2,9 @@ import {
     VacationSummaryType
 } from '@features/rrhh/types'
 
-export interface VacationTripType{
+export interface VacationTripType {
   vacation_summary: VacationSummaryType;
-  start_date: number;
-  end_date : string;
+  start_date: string;
+  end_date: string;
   state: string;
 }
