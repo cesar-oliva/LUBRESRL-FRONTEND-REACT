@@ -23,7 +23,7 @@ export default function LoginForm() {
 
     try {
       await AuthService.login(username, password);
-      navigate('/dashboard', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       console.error('Login error:', err);
       setError('Credenciales inválidas o error en el servidor.');

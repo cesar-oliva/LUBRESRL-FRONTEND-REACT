@@ -4,6 +4,7 @@ import {
 } from '@features/rrhh/types';
 
 export interface VacationSummaryType {
+  id?: number;
   contract: ContractType;
   period: string;
   total_vacation_days: number;

@@ -10,6 +10,9 @@ import WithholdingGrossPage from '@features/withholdings/pages/withholding_gross
 import WithholdingIncomePage from '@features/withholdings/pages/withholding_income_page';
 import ShowVacationTripPage from '@features/rrhh/pages/vacation_trip_timeline_page';
 import EmployeeListPage from '@features/rrhh/pages/employee_list_page';
+import AdminPage from '@features/admin/pages/admin_page';
+import ResourcePage from '@features/admin/pages/resource_page';
+import RrhhDashboardPage from '@features/rrhh/pages/rrhh_dashboard_page';
 
 export const router = createBrowserRouter([
   {
@@ -25,8 +28,11 @@ export const router = createBrowserRouter([
           { path: 'payments', element: <PaymentsPage /> },
           { path: 'withholding/gross', element: <WithholdingGrossPage /> },
           { path: 'withholding/income', element: <WithholdingIncomePage /> },
-          { path: 'rrhh', element: <ShowVacationTripPage /> },
+          { path: 'rrhh', element: <RrhhDashboardPage /> },
+          { path: 'rrhh/vacaciones', element: <ShowVacationTripPage /> },
           { path: 'rrhh/employees', element: <EmployeeListPage /> },
+          { path: 'admin', element: <AdminPage /> },
+          { path: 'admin/:resourceKey', element: <ResourcePage /> },
           { path: '*', element: <NotFound /> },
         ],
       },

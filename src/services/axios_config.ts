@@ -1,15 +1,11 @@
-import { getTenantFromHost } from '@hooks/use_tenant_hook';
+const apiUrl = import.meta.env.VITE_API_URL?.trim();
 
-const isDev = import.meta.env.DEV;
+if (!apiUrl) {
+  throw new Error('VITE_API_URL no está configurada.');
+}
 
-export const getDefaultAxiosConfig = (tenant?: string) => {
-  const tenantResolved = tenant ?? getTenantFromHost();
-
-  const baseURL = isDev
-    ? 'http://192.168.1.13:9000/api'
-    : tenantResolved
-      ? `http://sarha-api.${tenantResolved}.local/api`
-      : '/api';
+export const getDefaultAxiosConfig = () => {
+  const baseURL = apiUrl.replace(/\/+$/, '');
 
   const token = localStorage.getItem('access_token');
 

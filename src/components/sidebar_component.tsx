@@ -17,6 +17,7 @@ import {
   FaCoins,
   FaFileAlt,
   FaSitemap,
+  FaCog,
 } from 'react-icons/fa';
 import '@styles/sidebar_style.css';
 
@@ -132,11 +133,19 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             <div className="submenu-items">
               <NavLink to="/rrhh" className={linkClass}>
                 <FaIdBadge />
-                <span className="submenu-text">TimeLine</span>
+                <span className="submenu-text">Panel RRHH</span>
               </NavLink>
-              <NavLink to="/rrhh/employees" className={linkClass}>
+              <NavLink to="/admin/employees" className={linkClass}>
                 <FaIdBadge />
                 <span className="submenu-text">Empleados</span>
+              </NavLink>
+              <NavLink to="/admin/contracts" className={linkClass}>
+                <FaIdBadge />
+                <span className="submenu-text">Contratos</span>
+              </NavLink>
+              <NavLink to="/rrhh/vacaciones" className={linkClass}>
+                <FaIdBadge />
+                <span className="submenu-text">Vacaciones</span>
               </NavLink>
             </div>
           )}
@@ -192,6 +201,11 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
             </div>
           )}
         </div>
+
+        <NavLink to="/admin" className={linkClass}>
+          <FaCog />
+          {!collapsed && <span>Administración</span>}
+        </NavLink>
 
         <button className="btn-logout" onClick={handleLogout}>
           <FaSignOutAlt />

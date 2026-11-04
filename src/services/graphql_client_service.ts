@@ -1,17 +1,13 @@
 import { ApolloClient, InMemoryCache, HttpLink } from "@apollo/client";
-import { getTenantFromHost } from '@hooks/use_tenant_hook';
-
 
 export const createGraphQLClient = () => {
-  const tenant = getTenantFromHost();
+  const apiUrl = import.meta.env.VITE_API_URL?.trim();
 
-  const tenantDomain = import.meta.env.VITE_TENANT_DOMAIN;
-  const apiPort = import.meta.env.VITE_API_PORT;
+  if (!apiUrl) {
+    throw new Error('VITE_API_URL no está configurada.');
+  }
 
-  const uri =
-    tenant && import.meta.env.DEV
-      ? `http://${tenant}.${tenantDomain}:${apiPort}/graphql`
-      : import.meta.env.VITE_GRAPHQL_URL || "";
+  const uri = `${apiUrl.replace(/\/api\/?$/, '')}/graphql`;
 
   const link = new HttpLink({
     uri,
