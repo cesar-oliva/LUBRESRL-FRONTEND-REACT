@@ -5,6 +5,7 @@ import {
   FaInfoCircle,
   FaEnvelope,
   FaUserTie,
+  FaRocket,   
   FaBars,
   FaChevronDown,
   FaChevronUp,
@@ -106,7 +107,16 @@ export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   return (
     <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
       <div className="sidebar-header">
-        {!collapsed && <h2 className="sidebar-title">SAMARHA</h2>}
+        {!collapsed && (
+          <div className="sidebar-brand">
+            <img 
+              src="https://img.magnific.com/vector-premium/vector-diseno-logotipo-minimalista-abstracto-creativo-elegante-cualquier-empresa-marca_1287271-12471.jpg?semt=ais_hybrid&w=740&q=80" 
+              alt="Logo" 
+              className="sidebar-logo" 
+            />
+            <h2 className="sidebar-title">{import.meta.env.VITE_APP_NAME}</h2>
+          </div>
+        )}
         <button className="toggle-btn" onClick={toggleSidebar}>
           <FaBars />
         </button>
